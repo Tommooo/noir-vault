@@ -1,6 +1,6 @@
 .expand {
   position: absolute;
-  z-index: 3;
+  z-index: 10;
   bottom: -8px;
   right: -52px;
   width: 44px;
@@ -10,7 +10,7 @@
   border-radius: 50%;
   color: #f4f1ea;
   border: 1px solid rgb(248 239 223 / 22%);
-  background: #0b0b0dcc;
+  background: #0b0b0d;
   cursor: zoom-in;
 }
 
