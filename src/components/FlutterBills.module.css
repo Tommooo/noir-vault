@@ -1,195 +1,188 @@
-.field,
-.drift {
-  pointer-events: none;
-}
-
 .field {
   position: absolute;
   inset: 0;
-  --gutter: calc((100% - var(--frame-width)) / 2);
-}
-
-.drift {
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-  opacity: 0;
-  transition: opacity 280ms ease;
-}
-
-.drift[data-active="true"] {
-  opacity: 1;
-}
-
-.field span,
-.drift span {
-  position: absolute;
-  display: block;
-  top: var(--y);
-  will-change: transform;
+  pointer-events: none;
+  z-index: 2;
 }
 
 .field span {
-  width: min(calc(var(--gutter) * var(--size)), 24cqh);
+  position: absolute;
+  display: block;
+  width: var(--bill-w);
+  transform: translate3d(0, 0, 0) rotate(var(--r0));
+  will-change: transform;
 }
 
-.drift span {
-  width: clamp(34px, 8.6vw, 44px);
-}
-
-.drift span[data-blocked="true"] {
-  opacity: 0;
-}
-
-.left {
-  left: calc(var(--gutter, 18px) * var(--offset, 0.08));
-}
-
-.right {
-  right: calc(var(--gutter, 18px) * var(--offset, 0.08));
-}
-
-.drift .left {
-  left: max(4px, env(safe-area-inset-left, 0px));
-}
-
-.drift .right {
-  right: max(4px, env(safe-area-inset-right, 0px));
-}
-
-.field img,
-.drift img {
+.field img {
   width: 100%;
   height: auto;
   opacity: var(--light);
-  will-change: transform;
-  transform: perspective(420px) rotate(var(--angle)) rotateY(var(--turn)) rotateX(14deg);
+}
+
+.left {
+  left: var(--bill-x);
+}
+
+.right {
+  right: var(--bill-x);
 }
 
 .field span:nth-child(1) {
-  --size: 0.8;
-  --offset: 0.08;
-  --y: 18%;
-  --angle: -17deg;
-  --turn: 12deg;
-  --light: 0.9;
-  --duration: 8s;
+  --bill-w: clamp(58px, 16.8vw, 80px);
+  --bill-x: max(10px, env(safe-area-inset-left, 0px));
+  --r0: -16deg;
+  --r1: -10deg;
+  --dx: 3px;
+  --dy: -6px;
+  --light: 0.94;
+  --duration: 16s;
+  top: 8%;
 }
 
 .field span:nth-child(2) {
-  --size: 0.5;
-  --offset: 0.34;
-  --y: 46%;
-  --angle: 48deg;
-  --turn: -18deg;
-  --light: 0.54;
-  --duration: 11s;
+  --bill-w: clamp(44px, 12.4vw, 60px);
+  --bill-x: max(14px, env(safe-area-inset-left, 0px));
+  --r0: 18deg;
+  --r1: 24deg;
+  --dx: 2px;
+  --dy: 5px;
+  --light: 0.62;
+  --duration: 19s;
+  top: 38%;
 }
 
 .field span:nth-child(3) {
-  --size: 0.78;
-  --offset: 0.1;
-  --y: 72%;
-  --angle: 42deg;
-  --turn: -24deg;
-  --light: 0.84;
-  --duration: 7s;
+  --bill-w: clamp(54px, 15.4vw, 74px);
+  --bill-x: max(10px, env(safe-area-inset-left, 0px));
+  --r0: 12deg;
+  --r1: 7deg;
+  --dx: 3px;
+  --dy: 5px;
+  --light: 0.88;
+  --duration: 14s;
+  top: 67%;
 }
 
 .field span:nth-child(4) {
-  --size: 0.62;
-  --offset: 0.22;
-  --y: 11%;
-  --angle: 22deg;
-  --turn: -20deg;
-  --light: 0.58;
-  --duration: 9s;
+  --bill-w: clamp(46px, 13vw, 64px);
+  --bill-x: max(12px, env(safe-area-inset-right, 0px));
+  --r0: 14deg;
+  --r1: 9deg;
+  --dx: -3px;
+  --dy: -5px;
+  --light: 0.66;
+  --duration: 18s;
+  top: 12%;
 }
 
 .field span:nth-child(5) {
-  --size: 0.82;
-  --offset: 0.08;
-  --y: 48%;
-  --angle: -42deg;
-  --turn: 16deg;
-  --light: 0.93;
-  --duration: 6s;
-}
-
-.drift span:nth-child(1) {
-  --angle: -22deg;
-  --turn: 16deg;
-  --light: 0.78;
-  --duration: 9s;
-}
-
-.drift span:nth-child(2) {
-  --angle: 28deg;
-  --turn: -18deg;
-  --light: 0.7;
-  --duration: 8s;
-}
-
-.drift span:nth-child(3) {
-  --angle: 16deg;
-  --turn: 12deg;
-  --light: 0.64;
-  --duration: 10s;
+  --bill-w: clamp(58px, 16.6vw, 82px);
+  --bill-x: max(12px, env(safe-area-inset-right, 0px));
+  --r0: -20deg;
+  --r1: -14deg;
+  --dx: -3px;
+  --dy: 5px;
+  --light: 0.95;
+  --duration: 15s;
+  top: 52%;
 }
 
 @media (min-width: 900px) {
-  .drift span {
-    width: clamp(64px, 5.6vw, 92px);
+  .field span:nth-child(1) {
+    --bill-w: clamp(108px, 9.4vw, 148px);
+    top: 10%;
+    left: 4%;
   }
 
-  .drift .left {
-    left: max(12px, env(safe-area-inset-left, 0px));
+  .field span:nth-child(2) {
+    --bill-w: clamp(78px, 6.6vw, 108px);
+    top: 42%;
+    left: 7%;
   }
 
-  .drift .right {
-    right: max(12px, env(safe-area-inset-right, 0px));
+  .field span:nth-child(3) {
+    --bill-w: clamp(102px, 8.8vw, 140px);
+    top: 70%;
+    left: 3.5%;
+  }
+
+  .field span:nth-child(4) {
+    --bill-w: clamp(84px, 7vw, 116px);
+    top: 14%;
+    right: 6%;
+  }
+
+  .field span:nth-child(5) {
+    --bill-w: clamp(112px, 9.8vw, 156px);
+    top: 54%;
+    right: 3.5%;
+  }
+}
+
+@media (max-height: 700px) {
+  .field span:nth-child(1),
+  .field span:nth-child(3),
+  .field span:nth-child(5) {
+    --bill-w: clamp(52px, 15vw, 70px);
+  }
+
+  .field span:nth-child(2),
+  .field span:nth-child(4) {
+    --bill-w: clamp(42px, 12vw, 56px);
+  }
+}
+
+@media (min-width: 680px) and (max-height: 500px) {
+  .field span:nth-child(1) {
+    --bill-w: 54px;
+    top: 8%;
+    left: 6px;
+  }
+
+  .field span:nth-child(2) {
+    --bill-w: 42px;
+    top: 40%;
+    left: 8px;
+  }
+
+  .field span:nth-child(3) {
+    --bill-w: 50px;
+    top: 70%;
+    left: 6px;
+  }
+
+  .field span:nth-child(4) {
+    --bill-w: 44px;
+    top: 10%;
+    right: 6px;
+  }
+
+  .field span:nth-child(5) {
+    --bill-w: 56px;
+    top: 52%;
+    right: 6px;
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: scroll(root)) {
-    .field span {
-      animation: parallax linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 100svh;
-    }
-
-    @keyframes parallax {
-      to {
-        transform: translate3d(0, var(--travel), 0);
-      }
-    }
+  .field span {
+    animation: drift var(--duration) ease-in-out infinite alternate;
   }
 
-  .field[data-visible="true"] img,
-  .drift[data-visible="true"] img,
-  .drift[data-active="true"] img {
-    animation: flutter var(--duration) ease-in-out infinite alternate;
-  }
+  @keyframes drift {
+    from {
+      transform: translate3d(0, 0, 0) rotate(var(--r0));
+    }
 
-  @keyframes flutter {
     to {
-      transform: perspective(420px) translateY(-12%) rotate(calc(var(--angle) + 14deg))
-        rotateY(calc(var(--turn) - 23deg)) rotateX(-20deg);
+      transform: translate3d(var(--dx), var(--dy), 0) rotate(var(--r1));
     }
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .field span,
-  .drift span,
-  .field img,
-  .drift img {
+  .field span {
     will-change: auto;
     animation: none;
-  }
-
-  .drift {
-    display: none;
   }
 }

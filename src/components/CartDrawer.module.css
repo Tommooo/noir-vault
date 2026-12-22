@@ -37,7 +37,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   border-radius: 18px 18px 0 0;
-  background: #0e0e0f;
+  background: #0a0a0c;
   box-shadow: inset 0 1px 0 var(--line);
   font-variant-numeric: tabular-nums;
 }
@@ -95,7 +95,6 @@
   height: auto;
   border: 4px solid #1b1b1c;
   outline: 1px solid var(--line);
-  box-shadow: 0 8px 16px #0008;
 }
 
 .line strong {

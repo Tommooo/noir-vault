@@ -14,9 +14,17 @@ export function BagIcon() {
 export default function BagButton() {
   const { count, setOpen } = useBag();
   return (
-    <button type="button" className="bag-btn" data-testid="bag-open" onClick={() => setOpen(true)} aria-haspopup="dialog">
+    <button
+      type="button"
+      className="bag-btn"
+      data-testid="bag-open"
+      onClick={() => setOpen(true)}
+      aria-haspopup="dialog"
+      aria-label={count > 0 ? `Bag, ${count} items` : "Bag"}
+    >
       <BagIcon />
-      Bag{count > 0 && <span>({count})</span>}
+      <span className="bag-label">Bag</span>
+      {count > 0 && <span className="bag-count">{count}</span>}
     </button>
   );
 }
