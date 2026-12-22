@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import ArtworkViewer from "@/components/ArtworkViewer";
 import { BagIcon } from "@/components/BagButton";
 import { useBag } from "@/components/BagProvider";
@@ -99,7 +99,7 @@ function PurchaseControls({
 function SizeDrawing({ sizeId }: { sizeId: SizeId }) {
   const large = overallMm(getSize("50x70"));
   return (
-    <div className={styles.drawing} aria-hidden="true">
+    <div className={styles.drawing} data-testid="size-drawing" aria-hidden="true">
       {SIZES.map((size) => {
         const { widthMm, heightMm } = overallMm(size);
         return (
@@ -153,17 +153,41 @@ export default function ProductShowcase() {
     },
   };
 
-  useEffect(() => {
-    if (CSS.supports("animation-timeline: view()")) return;
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        entry.target.classList.add(styles.revealed);
-        observer.unobserve(entry.target);
-      }
+  useLayoutEffect(() => {
+    const nodes = Array.from(story.current?.querySelectorAll<HTMLElement>("[data-phase]") ?? []);
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+    const reveal = (node: Element) => node.classList.add(styles.revealed);
+
+    if (reduce.matches) {
+      nodes.forEach(reveal);
+      return;
+    }
+
+    nodes.forEach((node) => {
+      const rect = node.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 0.96 && rect.bottom > 0) reveal(node);
     });
-    story.current?.querySelectorAll("[data-phase]").forEach((node) => observer.observe(node));
-    return () => observer.disconnect();
+    document.documentElement.dataset.motion = "on";
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          reveal(entry.target);
+          observer.unobserve(entry.target);
+        }
+      },
+      { threshold: 0.08, rootMargin: "0px 0px -4% 0px" },
+    );
+    nodes.forEach((node) => {
+      if (!node.classList.contains(styles.revealed)) observer.observe(node);
+    });
+    const fallback = window.setTimeout(() => nodes.forEach(reveal), 2200);
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(fallback);
+      delete document.documentElement.dataset.motion;
+    };
   }, []);
 
   return (
@@ -193,10 +217,10 @@ export default function ProductShowcase() {
 
       <div ref={story} className={styles.story}>
         <section id="details" className={styles.materials} aria-labelledby="details-title">
-          <div className={styles.macro} aria-hidden="true" data-phase>
+          <div className={styles.macro} data-testid="details-macro" aria-hidden="true" data-phase>
             <div><FramedPrint sizes="(max-width: 899px) min(98vw, 420px), 860px" /></div>
           </div>
-          <div className={styles.specs} data-phase>
+          <div className={styles.specs} data-testid="details-specs" data-phase>
             <p className="kicker">Framed in the UK</p>
             <h2 id="details-title">The <em>details</em></h2>
             <dl>
@@ -224,7 +248,7 @@ export default function ProductShowcase() {
           <div className={styles.comparison} data-phase>
             <SizeDrawing sizeId={sizeId} />
           </div>
-          <div className={styles.order} data-phase>
+          <div className={styles.order} data-testid="closing-cta" data-phase>
             <p className="kicker">{PRODUCT.name}</p>
             <h2 id="size-title">Size <em>guide</em></h2>
             <p className={styles.measure} aria-live="polite">
@@ -234,6 +258,7 @@ export default function ProductShowcase() {
           </div>
         </section>
       </div>
+      <FlutterBills variant="drift" />
     </>
   );
 }

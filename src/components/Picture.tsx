@@ -21,7 +21,7 @@ export default function Picture({
         sizes={sizes}
         fetchPriority={priority ? "high" : "auto"}
         loading={priority ? "eager" : "lazy"}
-        decoding={priority ? "sync" : "async"}
+        decoding="async"
       />
     </picture>
   );

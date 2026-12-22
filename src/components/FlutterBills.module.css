@@ -1,81 +1,154 @@
+.field,
+.drift {
+  pointer-events: none;
+}
+
 .field {
   position: absolute;
   inset: 0;
-  pointer-events: none;
   --gutter: calc((100% - var(--frame-width)) / 2);
 }
 
-.field span {
+.drift {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 280ms ease;
+}
+
+.drift[data-active="true"] {
+  opacity: 1;
+}
+
+.field span,
+.drift span {
   position: absolute;
-  width: min(calc(var(--gutter) * var(--size)), 20cqh);
-  top: var(--y);
   display: block;
+  top: var(--y);
+  will-change: transform;
+}
+
+.field span {
+  width: min(calc(var(--gutter) * var(--size)), 24cqh);
+}
+
+.drift span {
+  width: clamp(34px, 8.6vw, 44px);
+}
+
+.drift span[data-blocked="true"] {
+  opacity: 0;
 }
 
 .left {
-  left: calc(var(--gutter) * var(--offset));
+  left: calc(var(--gutter, 18px) * var(--offset, 0.08));
 }
 
 .right {
-  right: calc(var(--gutter) * var(--offset));
+  right: calc(var(--gutter, 18px) * var(--offset, 0.08));
 }
 
-.field img {
+.drift .left {
+  left: max(4px, env(safe-area-inset-left, 0px));
+}
+
+.drift .right {
+  right: max(4px, env(safe-area-inset-right, 0px));
+}
+
+.field img,
+.drift img {
   width: 100%;
   height: auto;
   opacity: var(--light);
-  mask-image: linear-gradient(115deg, #0004, #000 52%, #0008);
-  transform: perspective(420px) rotate(var(--angle)) rotateY(var(--turn)) rotateX(16deg);
+  will-change: transform;
+  transform: perspective(420px) rotate(var(--angle)) rotateY(var(--turn)) rotateX(14deg);
 }
 
 .field span:nth-child(1) {
-  --size: 0.76;
-  --offset: 0.12;
-  --y: 20%;
+  --size: 0.8;
+  --offset: 0.08;
+  --y: 18%;
   --angle: -17deg;
   --turn: 12deg;
-  --light: 0.52;
+  --light: 0.9;
   --duration: 8s;
 }
 
 .field span:nth-child(2) {
-  --size: 0.43;
-  --offset: 0.42;
+  --size: 0.5;
+  --offset: 0.34;
   --y: 46%;
-  --angle: 60deg;
-  --turn: -23deg;
-  --light: 0.26;
+  --angle: 48deg;
+  --turn: -18deg;
+  --light: 0.54;
   --duration: 11s;
 }
 
 .field span:nth-child(3) {
-  --size: 0.72;
-  --offset: 0.13;
-  --y: 74%;
-  --angle: 50deg;
-  --turn: -32deg;
-  --light: 0.46;
+  --size: 0.78;
+  --offset: 0.1;
+  --y: 72%;
+  --angle: 42deg;
+  --turn: -24deg;
+  --light: 0.84;
   --duration: 7s;
 }
 
 .field span:nth-child(4) {
-  --size: 0.59;
-  --offset: 0.28;
-  --y: 12%;
-  --angle: 26deg;
-  --turn: -28deg;
-  --light: 0.32;
+  --size: 0.62;
+  --offset: 0.22;
+  --y: 11%;
+  --angle: 22deg;
+  --turn: -20deg;
+  --light: 0.58;
   --duration: 9s;
 }
 
 .field span:nth-child(5) {
-  --size: 0.76;
-  --offset: 0.12;
-  --y: 49%;
-  --angle: -53deg;
-  --turn: 18deg;
-  --light: 0.56;
+  --size: 0.82;
+  --offset: 0.08;
+  --y: 48%;
+  --angle: -42deg;
+  --turn: 16deg;
+  --light: 0.93;
   --duration: 6s;
+}
+
+.drift span:nth-child(1) {
+  --angle: -22deg;
+  --turn: 16deg;
+  --light: 0.78;
+  --duration: 9s;
+}
+
+.drift span:nth-child(2) {
+  --angle: 28deg;
+  --turn: -18deg;
+  --light: 0.7;
+  --duration: 8s;
+}
+
+.drift span:nth-child(3) {
+  --angle: 16deg;
+  --turn: 12deg;
+  --light: 0.64;
+  --duration: 10s;
+}
+
+@media (min-width: 900px) {
+  .drift span {
+    width: clamp(64px, 5.6vw, 92px);
+  }
+
+  .drift .left {
+    left: max(12px, env(safe-area-inset-left, 0px));
+  }
+
+  .drift .right {
+    right: max(12px, env(safe-area-inset-right, 0px));
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -93,7 +166,9 @@
     }
   }
 
-  .field[data-visible="true"] img {
+  .field[data-visible="true"] img,
+  .drift[data-visible="true"] img,
+  .drift[data-active="true"] img {
     animation: flutter var(--duration) ease-in-out infinite alternate;
   }
 
@@ -102,5 +177,19 @@
       transform: perspective(420px) translateY(-12%) rotate(calc(var(--angle) + 14deg))
         rotateY(calc(var(--turn) - 23deg)) rotateX(-20deg);
     }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .field span,
+  .drift span,
+  .field img,
+  .drift img {
+    will-change: auto;
+    animation: none;
+  }
+
+  .drift {
+    display: none;
   }
 }
