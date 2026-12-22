@@ -3,8 +3,8 @@
 import { useEffect, useRef } from "react";
 import styles from "./FlutterBills.module.css";
 
-const BILL_FLAT = { width: 760, height: 319 };
-const BILL_CURLED = { width: 760, height: 436 };
+const BILL_FLAT = { width: 1400, height: 624 };
+const BILL_CURLED = { width: 1400, height: 829 };
 
 // Each plane moves inside one of the two gutters beside the frame.
 const notes = [

@@ -39,8 +39,8 @@ async function writeVariant(pipeline, dest, format) {
   return info.size;
 }
 
-const BILL_WIDTH = 760;
-const BILL_WEBP = { quality: 92, effort: 6, alphaQuality: 100, smartSubsample: false };
+const BILL_WIDTH = 1400;
+const BILL_WEBP = { quality: 94, effort: 6, alphaQuality: 100, smartSubsample: false };
 
 async function resolveBillSource(name) {
   const candidates = [
