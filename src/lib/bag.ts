@@ -1,4 +1,4 @@
-import { isArtworkSlug } from "@/lib/artworks";
+import { isArtworkSlug, isSizeAvailable } from "@/lib/artworks";
 import { DEFAULT_FINISH_ID, isPurchasableFinish, resolveFinishId, type FinishId } from "@/lib/finishes";
 import { isSizeId, MAX_LINES, MAX_QTY, type SizeId } from "@/lib/sizes";
 
@@ -37,7 +37,7 @@ export function restoreBag(raw: string | null): BagLine[] {
     const artworkId = typeof row.artworkId === "string" ? row.artworkId : "";
     const size = typeof row.size === "string" ? row.size : "";
     const quantity = Number(row.quantity);
-    if (!isArtworkSlug(artworkId) || !isSizeId(size)) continue;
+    if (!isArtworkSlug(artworkId) || !isSizeId(size) || !isSizeAvailable(artworkId, size)) continue;
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QTY) continue;
     const finish = resolveFinishId(row.finish ?? DEFAULT_FINISH_ID);
     const line: BagLine = { artworkId, size, finish, quantity };
@@ -54,6 +54,7 @@ export function restoreBag(raw: string | null): BagLine[] {
 
 export function addBagLine(lines: BagLine[], incoming: BagLine): BagLine[] {
   if (!isPurchasableFinish(incoming.finish)) return lines;
+  if (!isArtworkSlug(incoming.artworkId) || !isSizeAvailable(incoming.artworkId, incoming.size)) return lines;
   const key = lineKey(incoming);
   const existing = lines.find((line) => lineKey(line) === key);
   if (!existing) return [...lines, { ...incoming, quantity: Math.min(MAX_QTY, incoming.quantity) }];

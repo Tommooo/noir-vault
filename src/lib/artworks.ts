@@ -1,73 +1,119 @@
+import type { SizeId } from "@/lib/sizes";
+
+export const IMAGE_WIDTHS = [320, 640, 960, 1400] as const;
+
 export type Artwork = {
   slug: string;
   name: string;
   edition: string;
+  photographer: string;
+  year: string;
+  medium: "Archival pigment print";
+  orientation: "portrait" | "landscape";
+  width: number;
+  height: number;
   line: string;
   story: string;
-  room: string;
   alt: string;
+  sizes: readonly SizeId[];
 };
 
 export const artworks = [
   {
-    slug: "millionaire-loading",
-    name: "Millionaire Loading",
+    slug: "fog-study-toronto-dominion",
+    name: "Fog Study, Toronto-Dominion",
     edition: "01",
-    line: "A marble portrait, interrupted by gold leaf.",
+    photographer: "Balthazar Korab",
+    year: "1973",
+    medium: "Archival pigment print",
+    orientation: "portrait",
+    width: 5339,
+    height: 6878,
+    line: "Mies van der Rohe’s towers in fog, Toronto, 1973.",
     story:
-      "A classical bust in profile, the eyes covered by a torn band of gold leaf. Quiet, frontal, and made to hold a wall.",
-    room: "Home office or lounge",
-    alt: "Marble bust in profile with gold leaf across the eyes",
+      "Balthazar Korab photographed the Toronto-Dominion Centre in 1973. The towers dissolve into fog above the dark pavilion, and a long exposure draws the traffic as light trails.",
+    alt: "Toronto-Dominion Centre towers dissolving into fog above a dark glass pavilion, photographed by Balthazar Korab in 1973",
+    sizes: ["A3", "A2", "50x70", "A1", "70x100", "A0"],
   },
   {
-    slug: "silent-leverage",
-    name: "Silent Leverage",
+    slug: "rooftop-geometry",
+    name: "Rooftop Geometry",
     edition: "02",
-    line: "A black king, balanced on a gold beam.",
+    photographer: "Morton Schamberg",
+    year: "1917",
+    medium: "Archival pigment print",
+    orientation: "portrait",
+    width: 2752,
+    height: 3437,
+    line: "A downward view over New York rooftops, 1917.",
     story:
-      "A chess king in near-silhouette, lit along one edge, resting on a single gold plane. Still, exact, and spare.",
-    room: "Study or library wall",
-    alt: "Black chess king balanced on a gold beam",
+      "Morton Schamberg’s 1917 photograph looks steeply down across New York rooftops. Skylights, chimneys, and hard diagonal shadows make a study of light on ordinary buildings.",
+    alt: "Steep downward view of New York rooftops, skylights, and chimneys, photographed by Morton Schamberg in 1917",
+    sizes: ["A3", "A2"],
   },
   {
-    slug: "compounding-hours",
-    name: "Compounding Hours",
+    slug: "crystal-palace-upper-gallery",
+    name: "Crystal Palace, Upper Gallery",
     edition: "03",
-    line: "Gold dust falling through an hourglass.",
+    photographer: "Philip Henry Delamotte",
+    year: "1854",
+    medium: "Archival pigment print",
+    orientation: "portrait",
+    width: 3076,
+    height: 3680,
+    line: "Iron girders and circular openings, London, 1854.",
     story:
-      "An ornate hourglass with gold dust gathered in the lower chamber. A study of time, weight, and patience.",
-    room: "Office or dining room",
-    alt: "Ornate hourglass with falling gold dust",
+      "Philip Henry Delamotte photographed the upper gallery of the Crystal Palace in London in 1854. Iron girders and circular openings repeat down a long perspective, with scaffolding still in place.",
+    alt: "Upper gallery of the Crystal Palace in London, with iron girders and circular openings, photographed by Philip Henry Delamotte in 1854",
+    sizes: ["A3", "A2", "50x70"],
   },
   {
-    slug: "london-desk",
-    name: "London Desk — 05:30",
+    slug: "karnak-colonnade",
+    name: "Karnak Colonnade",
     edition: "04",
-    line: "The City at first light, in gold.",
+    photographer: "Félix Teynard",
+    year: "1851–52",
+    medium: "Archival pigment print",
+    orientation: "portrait",
+    width: 2862,
+    height: 3470,
+    line: "Carved columns and hard shadow at Karnak, 1851–52.",
     story:
-      "London’s skyline under a low gold sun, the river holding the reflection. A London piece for a desk or hallway.",
-    room: "Hallway or home office",
-    alt: "London skyline at sunrise in gold light",
+      "Félix Teynard photographed the central colonnade of the hypostyle hall at Karnak in 1851–52. Massive carved columns stand in hard cast shadow against a bright sky.",
+    alt: "Carved stone columns of the Karnak colonnade in hard shadow, photographed by Félix Teynard in 1851–52",
+    sizes: ["A3", "A2"],
   },
   {
-    slug: "asymmetric-risk",
-    name: "Asymmetric Risk",
+    slug: "mediterranean-horizon-mount-agde",
+    name: "Mediterranean Horizon, Mount Agde",
     edition: "05",
-    line: "A tightrope walker against a gold eclipse.",
+    photographer: "Gustave Le Gray",
+    year: "1857",
+    medium: "Archival pigment print",
+    orientation: "landscape",
+    width: 3922,
+    height: 2982,
+    line: "A dark sea under a high cloud sky, 1857.",
     story:
-      "A single figure on a wire, set against a dark disc with a gold corona. Scale, nerve, and a great deal of empty ground.",
-    room: "Living room or stair wall",
-    alt: "Tightrope walker silhouetted against a gold eclipse",
+      "Gustave Le Gray made this Mediterranean view in 1857 from two glass negatives. A calm, dark sea sits under a towering cloud sky, with a low horizon and a distant headland.",
+    alt: "Dark Mediterranean sea under a high cloud sky, with Mount Agde on the horizon, photographed by Gustave Le Gray in 1857",
+    sizes: ["A3", "A2", "50x70"],
   },
   {
-    slug: "zero-excuses",
-    name: "Zero Excuses",
+    slug: "el-capitan",
+    name: "El Capitan",
     edition: "06",
-    line: "A rearing horse with a golden mane.",
+    photographer: "Carleton E. Watkins",
+    year: "1865–66",
+    medium: "Archival pigment print",
+    orientation: "portrait",
+    width: 2966,
+    height: 3848,
+    line: "Granite cliff above the Merced River, Yosemite, 1865–66.",
     story:
-      "A black horse rising out of darkness, the mane catching gold. Strong at large sizes, and calm enough for a sitting room.",
-    room: "Living room or gym-office",
-    alt: "Rearing black horse with a golden mane",
+      "Carleton E. Watkins photographed El Capitan in Yosemite in 1865–66. The granite face rises above the river and pines, with a pale sky and a quiet foreground.",
+    alt: "El Capitan granite cliff above a river and pines in Yosemite, photographed by Carleton E. Watkins in 1865–66",
+    sizes: ["A3", "A2", "50x70"],
   },
 ] as const satisfies readonly Artwork[];
 
@@ -81,8 +127,35 @@ export function getArtwork(slug: string) {
   return artworks.find((artwork) => artwork.slug === slug);
 }
 
+export function artworkFile(slug: string, width: number, format: "avif" | "webp") {
+  return `/images/v4/${slug}-v4-${width}.${format}`;
+}
+
+export function artworkDetail(slug: string, format: "avif" | "webp" = "webp") {
+  return `/images/v4/${slug}-v4-detail.${format}`;
+}
+
+export function artworkSrcSet(slug: string, format: "avif" | "webp") {
+  return IMAGE_WIDTHS.map((width) => `${artworkFile(slug, width, format)} ${width}w`).join(", ");
+}
+
 export function artworkSrc(slug: string, size: "full" | "sm" = "full") {
-  return size === "sm" ? `/images/art/${slug}-sm.webp` : `/images/art/${slug}.webp`;
+  return artworkFile(slug, size === "sm" ? 320 : 960, "webp");
+}
+
+export function isSizeAvailable(slug: string, sizeId: string) {
+  const artwork = getArtwork(slug);
+  return Boolean(artwork && (artwork.sizes as readonly string[]).includes(sizeId));
+}
+
+export function defaultSizeFor(slug: string): SizeId {
+  const artwork = getArtwork(slug);
+  return artwork?.sizes[0] ?? "A3";
+}
+
+export function largestSizeFor(slug: string): SizeId {
+  const artwork = getArtwork(slug);
+  return artwork?.sizes[artwork.sizes.length - 1] ?? "A3";
 }
 
 export function adjacentArtworks(slug: string) {

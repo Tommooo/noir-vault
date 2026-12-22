@@ -1,6 +1,6 @@
 {
   "name": "noir-vault",
-  "version": "3.1.0",
+  "version": "4.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev --hostname 0.0.0.0 --port 3000",
@@ -11,6 +11,7 @@
     "check": "tsc --noEmit",
     "test:unit": "vitest run",
     "test:e2e": "playwright test",
+    "images": "node scripts/build-images.mjs",
     "test": "vitest run && playwright test"
   },
   "dependencies": {
@@ -29,6 +30,7 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "playwright-core": "1.66.1",
+    "sharp": "^0.35.6",
     "typescript": "5.9.3",
     "vitest": "4.1.12"
   }

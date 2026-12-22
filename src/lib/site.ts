@@ -1,7 +1,7 @@
 export const SITE_NAME = "Noir Vault";
-export const SITE_TITLE = "Noir Vault — Collection 01 · six studies";
+export const SITE_TITLE = "Noir Vault — Framed photographic prints, made in the UK";
 export const SITE_DESCRIPTION =
-  "Six framed photographic studies in black and gold. Hand-framed in the UK. From £89. Explore scale and light in the wall studio.";
+  "Photographic prints, framed to order in the UK in a 20 mm matte-black wood frame. Six editions, from £89, with free UK delivery.";
 export const CONTACT_EMAIL = "tmburningham-nbqnxx@mail.grokbot.com";
 export const FROM_PRICE_LABEL = "From £89";
 

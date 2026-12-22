@@ -5,7 +5,7 @@ const OG_IMAGE = {
   url: "/og.jpg",
   width: 1200,
   height: 630,
-  alt: "Noir Vault Collection 01 framed editions from £89",
+  alt: "Noir Vault framed photographic prints from £89",
 };
 
 export function pageMetadata({

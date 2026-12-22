@@ -5,7 +5,7 @@ import { CONTACT_EMAIL } from "@/lib/site";
 
 export const metadata = pageMetadata({
   title: "Terms",
-  description: "Terms of sale for Noir Vault Collection 01 framed editions.",
+  description: "Terms of sale for Noir Vault framed photographic editions.",
   path: "/terms",
 });
 
@@ -15,8 +15,8 @@ export default function TermsPage() {
       <p>These terms cover purchases from the Noir Vault storefront. UK law applies.</p>
       <h2>The editions</h2>
       <p>
-        Collection 01 is six photographic studies, printed as archival giclée and hand-framed in the UK. Matte Black 20 mm
-        UK timber is the finish available to order. Natural Oak and Smoked Walnut are shown as coming soon and cannot be
+        The current list is six photographic editions, printed on fine-art paper and framed in the UK. Matte Black 20 mm
+        wood is the finish available to order. Natural Oak and Smoked Walnut are shown as coming soon and cannot be
         purchased yet.
       </p>
       <h2>Prices and payment</h2>

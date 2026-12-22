@@ -1,3 +1,4 @@
+import { getArtwork } from "@/lib/artworks";
 import { DEFAULT_FINISH_ID, getFinish, isFinishId } from "@/lib/finishes";
 import { FRAME_FACE_MM } from "@/lib/sizes";
 import type { OrderSnapshot } from "@/lib/order";
@@ -38,7 +39,7 @@ const HEADERS = [
 
 function noteFor(finishId: string) {
   const finish = isFinishId(finishId) ? getFinish(finishId) : getFinish(DEFAULT_FINISH_ID);
-  return `White-label drop-ship via our UK framing workshop. Portrait giclée on fine-art paper. ${finish.moulding}. No mount. Clarity+ acrylic. Ready to hang. Do not include framer branding. Ship to the customer address.`;
+  return `White-label drop-ship via our UK framing workshop. Archival pigment print on fine-art paper. ${finish.moulding}. No mount. Clarity+ acrylic. Ready to hang. Do not include framer branding. Ship to the customer address.`;
 }
 
 function cell(value: string | number) {
@@ -54,6 +55,7 @@ export function toFulfilmentCsv(order: OrderSnapshot) {
   const rows = order.lines.map((line, index) => {
     const finishId = isFinishId(line.finishId) ? line.finishId : DEFAULT_FINISH_ID;
     const finish = getFinish(finishId);
+    const orientation = getArtwork(line.slug)?.orientation ?? "portrait";
     return [
       order.id,
       order.createdAt,
@@ -68,7 +70,7 @@ export function toFulfilmentCsv(order: OrderSnapshot) {
       customer?.country ?? "",
       skuFor(line.slug, line.sizeId, finishId),
       line.name,
-      "portrait",
+      orientation,
       line.widthMm,
       line.heightMm,
       line.widthMm + FRAME_FACE_MM * 2,
@@ -77,7 +79,7 @@ export function toFulfilmentCsv(order: OrderSnapshot) {
       finish.moulding,
       "None",
       "Clarity+ acrylic",
-      "Fine-art giclée",
+      "Archival pigment print",
       line.quantity,
       pounds(line.unitPence),
       pounds(line.linePence),

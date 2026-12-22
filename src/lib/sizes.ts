@@ -9,8 +9,9 @@ export const SIZES = [
 
 export type SizeId = (typeof SIZES)[number]["id"];
 export type FrameSize = (typeof SIZES)[number];
+export type Orientation = "portrait" | "landscape";
 
-export const DEFAULT_SIZE_ID: SizeId = "50x70";
+export const DEFAULT_SIZE_ID: SizeId = "A3";
 export const FRAME_FACE_MM = 20;
 export const MAX_QTY = 99;
 export const MAX_LINES = 30;
@@ -25,9 +26,40 @@ export function getSize(id: SizeId): FrameSize {
   return size;
 }
 
-export function overallMm(size: FrameSize) {
+export function orientedSize(size: FrameSize, orientation: Orientation) {
+  if (orientation === "landscape") {
+    return {
+      widthMm: size.heightMm,
+      heightMm: size.widthMm,
+      widthCm: size.heightCm,
+      heightCm: size.widthCm,
+    };
+  }
   return {
-    widthMm: size.widthMm + FRAME_FACE_MM * 2,
-    heightMm: size.heightMm + FRAME_FACE_MM * 2,
+    widthMm: size.widthMm,
+    heightMm: size.heightMm,
+    widthCm: size.widthCm,
+    heightCm: size.heightCm,
+  };
+}
+
+export function formatDimensions(size: FrameSize, orientation: Orientation) {
+  const oriented = orientedSize(size, orientation);
+  return `${oriented.widthCm} × ${oriented.heightCm} cm`;
+}
+
+export function longEdgeMm(size: FrameSize) {
+  return Math.max(size.widthMm, size.heightMm);
+}
+
+export function scaleAgainst(sizeId: SizeId, largestId: SizeId) {
+  return longEdgeMm(getSize(sizeId)) / longEdgeMm(getSize(largestId));
+}
+
+export function overallMm(size: FrameSize, orientation: Orientation = "portrait") {
+  const oriented = orientedSize(size, orientation);
+  return {
+    widthMm: oriented.widthMm + FRAME_FACE_MM * 2,
+    heightMm: oriented.heightMm + FRAME_FACE_MM * 2,
   };
 }

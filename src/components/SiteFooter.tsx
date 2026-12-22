@@ -6,7 +6,7 @@ export default function SiteFooter() {
     <footer className="site-footer">
       <div>
         <p>Noir Vault · London</p>
-        <p>Collection 01 · six studies · Hand-framed in the UK</p>
+        <p>Framed in the UK</p>
       </div>
       <nav aria-label="Store information">
         {LEGAL_LINKS.map((link) => (

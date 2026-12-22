@@ -11,8 +11,7 @@ export default function DeliveryPage() {
   return (
     <LegalPage kicker="Noir Vault · UK" title="Delivery">
       <p>
-        Every Collection 01 edition is made to order and hand-framed in the UK. We currently deliver to UK mainland
-        addresses only.
+        Every edition is made to order and framed in the UK. We currently deliver to UK mainland addresses only.
       </p>
       <h2>Timing</h2>
       <p>
