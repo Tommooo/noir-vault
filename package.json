@@ -1,6 +1,6 @@
 {
   "name": "noir-vault",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev --hostname 0.0.0.0 --port 3000",
@@ -30,6 +30,6 @@
     "eslint-config-next": "16.5.3",
     "playwright-core": "1.66.1",
     "typescript": "5.9.3",
-    "vitest": "^3.2.4"
+    "vitest": "4.1.12"
   }
 }

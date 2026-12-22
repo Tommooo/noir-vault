@@ -5,14 +5,14 @@ import TiltFrame from "@/components/TiltFrame";
 import WallStudio from "@/components/WallStudio";
 import { useBag } from "@/components/BagProvider";
 import type { Artwork } from "@/lib/artworks";
-import { FINISHES, type FinishId } from "@/lib/finishes";
+import { DEFAULT_FINISH_ID, FINISHES, type FinishId } from "@/lib/finishes";
 import { formatGBP } from "@/lib/pricing";
 import { DEFAULT_SIZE_ID, SIZES, getSize, type SizeId } from "@/lib/sizes";
 
 export default function EditionPurchase({ artwork }: { artwork: Artwork }) {
   const { add } = useBag();
   const [sizeId, setSizeId] = useState<SizeId>(DEFAULT_SIZE_ID);
-  const [finishId, setFinishId] = useState<FinishId>("matte-black");
+  const [finishId, setFinishId] = useState<FinishId>(DEFAULT_FINISH_ID);
   const size = getSize(sizeId);
   const finish = FINISHES.find((item) => item.id === finishId)!;
 
@@ -55,10 +55,15 @@ export default function EditionPurchase({ artwork }: { artwork: Artwork }) {
                   type="button"
                   data-testid={`finish-${item.id}`}
                   aria-pressed={finishId === item.id}
-                  onClick={() => setFinishId(item.id)}
+                  disabled={!item.confirmed}
+                  onClick={() => {
+                    if (!item.confirmed) return;
+                    setFinishId(item.id);
+                  }}
                 >
                   <i style={{ background: item.swatch }} />
                   <strong>{item.label}</strong>
+                  {!item.confirmed && <span className="coming-soon">Coming soon</span>}
                 </button>
               ))}
             </div>
@@ -76,7 +81,7 @@ export default function EditionPurchase({ artwork }: { artwork: Artwork }) {
             <li>20 mm wood frame, {finish.label.toLowerCase()}</li>
             <li>Clarity+ museum-grade acrylic</li>
             <li>Archival giclée print, no mount</li>
-            <li>Hand-framed in the UK to the eFrame spec</li>
+            <li>Hand-framed in the UK</li>
             <li>Free UK tracked courier</li>
           </ul>
         </div>

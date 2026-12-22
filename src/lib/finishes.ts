@@ -3,7 +3,7 @@ export const FINISHES = [
     id: "matte-black",
     label: "Matte Black",
     short: "Black",
-    note: "Default. 20 mm matte-black wood, matching the current eFrame spec.",
+    note: "Default. 20 mm UK timber, matte-black wood, ready to hang.",
     moulding: "Matte black wood gallery moulding, 20mm face",
     swatch: "#1a1917",
     edge: "#3a342c",
@@ -13,7 +13,7 @@ export const FINISHES = [
     id: "natural-oak",
     label: "Natural Oak",
     short: "Oak",
-    note: "Warm natural oak. Confirm eFrame trade fulfilment before enabling live orders.",
+    note: "Coming soon. Natural Oak is not available to order until UK trade framing confirms it.",
     moulding: "Natural oak wood gallery moulding, 20mm face",
     swatch: "#c4a574",
     edge: "#e2d0b0",
@@ -23,7 +23,7 @@ export const FINISHES = [
     id: "smoked-walnut",
     label: "Smoked Walnut",
     short: "Walnut",
-    note: "Smoked walnut. Confirm eFrame trade fulfilment before enabling live orders.",
+    note: "Coming soon. Smoked Walnut is not available to order until UK trade framing confirms it.",
     moulding: "Smoked walnut wood gallery moulding, 20mm face",
     swatch: "#4a3428",
     edge: "#6d5344",
@@ -46,6 +46,10 @@ export function getFinish(id: FinishId): FrameFinish {
   return finish;
 }
 
+export function isPurchasableFinish(value: unknown): value is FinishId {
+  return typeof value === "string" && isFinishId(value) && getFinish(value).confirmed;
+}
+
 export function resolveFinishId(value: unknown): FinishId {
-  return typeof value === "string" && isFinishId(value) ? value : DEFAULT_FINISH_ID;
+  return isPurchasableFinish(value) ? value : DEFAULT_FINISH_ID;
 }

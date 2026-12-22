@@ -1,11 +1,13 @@
-import type { Metadata } from "next";
 import { Suspense } from "react";
 import { SuccessView } from "@/components/success-view";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
-  title: "Order confirmed — Noir Vault",
-  description: "Your Noir Vault order, and the eFrame sheet for fulfilment.",
-};
+export const metadata = pageMetadata({
+  title: "Order confirmed",
+  description: "Your Noir Vault order is confirmed. Hand-framed in the UK.",
+  path: "/checkout/success",
+  index: false,
+});
 
 export default function Page() {
   return (

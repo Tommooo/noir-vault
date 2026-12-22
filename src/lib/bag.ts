@@ -1,5 +1,5 @@
 import { isArtworkSlug } from "@/lib/artworks";
-import { DEFAULT_FINISH_ID, resolveFinishId, type FinishId } from "@/lib/finishes";
+import { DEFAULT_FINISH_ID, isPurchasableFinish, resolveFinishId, type FinishId } from "@/lib/finishes";
 import { isSizeId, MAX_LINES, MAX_QTY, type SizeId } from "@/lib/sizes";
 
 export const BAG_STORAGE_KEY = "nv.bag.v3";
@@ -53,6 +53,7 @@ export function restoreBag(raw: string | null): BagLine[] {
 }
 
 export function addBagLine(lines: BagLine[], incoming: BagLine): BagLine[] {
+  if (!isPurchasableFinish(incoming.finish)) return lines;
   const key = lineKey(incoming);
   const existing = lines.find((line) => lineKey(line) === key);
   if (!existing) return [...lines, { ...incoming, quantity: Math.min(MAX_QTY, incoming.quantity) }];

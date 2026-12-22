@@ -27,7 +27,13 @@ export default function TiltFrame({
   const [gyro, setGyro] = useState(false);
   const gyroAvailable = useSyncExternalStore(
     () => () => undefined,
-    () => "DeviceOrientationEvent" in window,
+    () => {
+      const touch =
+        window.matchMedia("(pointer: coarse)").matches ||
+        window.matchMedia("(hover: none)").matches ||
+        navigator.maxTouchPoints > 0;
+      return touch && "DeviceOrientationEvent" in window;
+    },
     () => false,
   );
   const moulding = getFinish(finish);

@@ -1,5 +1,5 @@
 import { getArtwork, isArtworkSlug } from "@/lib/artworks";
-import { DEFAULT_FINISH_ID, getFinish, isFinishId, resolveFinishId } from "@/lib/finishes";
+import { DEFAULT_FINISH_ID, getFinish, isFinishId, isPurchasableFinish } from "@/lib/finishes";
 import { quoteCart, type CartQuote, type QuoteInput } from "@/lib/pricing";
 import { getSize, isSizeId, MAX_LINES, MAX_QTY } from "@/lib/sizes";
 
@@ -46,11 +46,17 @@ export function normalizeCheckoutItems(items: CheckoutItem[]): CheckoutBuild {
     if (item.finish != null && (typeof item.finish !== "string" || !isFinishId(item.finish))) {
       return { ok: false, error: "Choose a frame finish for each edition.", status: 400 };
     }
+    if (item.finish != null && !isPurchasableFinish(item.finish)) {
+      return { ok: false, error: "That frame finish is coming soon and cannot be ordered yet.", status: 400 };
+    }
     const quantity = Number(item.quantity);
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QTY) {
       return { ok: false, error: "Choose between 1 and 99 of each size.", status: 400 };
     }
-    const finishId = resolveFinishId(item.finish ?? DEFAULT_FINISH_ID);
+    const finishId = item.finish == null ? DEFAULT_FINISH_ID : item.finish;
+    if (!isPurchasableFinish(finishId)) {
+      return { ok: false, error: "That frame finish is coming soon and cannot be ordered yet.", status: 400 };
+    }
     const key = `${item.artworkId}:${item.size}:${finishId}`;
     const existing = merged.get(key);
     const nextQty = (existing?.quantity ?? 0) + quantity;
@@ -103,7 +109,7 @@ export function stripeLineItems(quote: CartQuote) {
             print_width_mm: String(line.widthMm),
             print_height_mm: String(line.heightMm),
             frame: finish.id,
-            fulfilment: "eframe-uk",
+            fulfilment: "uk-workshop",
           },
         },
       },
