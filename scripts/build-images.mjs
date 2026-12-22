@@ -39,91 +39,55 @@ async function writeVariant(pipeline, dest, format) {
   return info.size;
 }
 
-function billSvg(width, height) {
-  return `
-<svg width="${width}" height="${height}" viewBox="0 0 1200 512" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#f4efe0"/>
-      <stop offset="48%" stop-color="#e7f0dc"/>
-      <stop offset="100%" stop-color="#d7e4c8"/>
-    </linearGradient>
-    <linearGradient id="fold" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#1d3a24" stop-opacity="0.10"/>
-      <stop offset="18%" stop-color="#ffffff" stop-opacity="0.10"/>
-      <stop offset="46%" stop-color="#1a3320" stop-opacity="0.08"/>
-      <stop offset="72%" stop-color="#ffffff" stop-opacity="0.07"/>
-      <stop offset="100%" stop-color="#14281a" stop-opacity="0.12"/>
-    </linearGradient>
-    <radialGradient id="vignette" cx="50%" cy="50%" r="34%">
-      <stop offset="0%" stop-color="#dfead0"/>
-      <stop offset="70%" stop-color="#c5d6b4"/>
-      <stop offset="100%" stop-color="#8eaa7c"/>
-    </radialGradient>
-    <pattern id="engrave" width="10" height="10" patternUnits="userSpaceOnUse">
-      <path d="M0 10 L10 0" stroke="#2f5a38" stroke-opacity="0.18" stroke-width="0.7"/>
-    </pattern>
-    <pattern id="micro" width="18" height="8" patternUnits="userSpaceOnUse">
-      <path d="M0 4 H18" stroke="#1f4a2c" stroke-opacity="0.16" stroke-width="0.6"/>
-    </pattern>
-  </defs>
-  <rect x="8" y="8" width="1184" height="496" rx="10" fill="url(#paper)"/>
-  <rect x="8" y="8" width="1184" height="496" rx="10" fill="url(#engrave)"/>
-  <rect x="8" y="8" width="1184" height="496" rx="10" fill="url(#fold)"/>
-  <rect x="22" y="22" width="1156" height="468" rx="6" fill="none" stroke="#1d4a2c" stroke-width="7"/>
-  <rect x="34" y="34" width="1132" height="444" rx="4" fill="none" stroke="#2f6a40" stroke-width="2"/>
-  <rect x="42" y="42" width="1116" height="428" fill="url(#micro)"/>
-  <g fill="#163d24" font-family="Times New Roman, Georgia, serif" font-weight="700">
-    <text x="78" y="118" font-size="86">100</text>
-    <text x="980" y="118" font-size="86">100</text>
-    <text x="78" y="456" font-size="86">100</text>
-    <text x="980" y="456" font-size="86">100</text>
-  </g>
-  <g fill="#1b4a2a" font-family="Times New Roman, Georgia, serif" letter-spacing="4">
-    <text x="600" y="78" text-anchor="middle" font-size="28">THE UNITED STATES OF AMERICA</text>
-    <text x="600" y="458" text-anchor="middle" font-size="26">ONE HUNDRED DOLLARS</text>
-  </g>
-  <ellipse cx="600" cy="256" rx="118" ry="148" fill="url(#vignette)" stroke="#1d4a2c" stroke-width="5"/>
-  <ellipse cx="600" cy="256" rx="104" ry="134" fill="none" stroke="#2f6a40" stroke-width="1.6"/>
-  <g fill="none" stroke="#1a3f26" stroke-width="1.3" opacity="0.85">
-    <ellipse cx="600" cy="248" rx="46" ry="58"/>
-    <path d="M572 214 C578 188, 622 188, 628 214"/>
-    <path d="M560 268 C574 318, 626 318, 640 268"/>
-    <path d="M548 250 C556 236, 568 232, 578 240"/>
-    <path d="M622 240 C632 232, 644 236, 652 250"/>
-    <path d="M586 292 C596 304, 604 304, 614 292"/>
-  </g>
-  <g fill="#1a3f26" opacity="0.55">
-    <circle cx="586" cy="246" r="3.2"/>
-    <circle cx="614" cy="246" r="3.2"/>
-  </g>
-  <g fill="#1d4a2c" font-family="Times New Roman, Georgia, serif" font-size="15" letter-spacing="1.4">
-    <text x="168" y="168">FEDERAL RESERVE NOTE</text>
-    <text x="792" y="168">WASHINGTON, D.C.</text>
-    <text x="168" y="360">HB 39550831 A</text>
-    <text x="860" y="360">SERIES 2009 A</text>
-  </g>
-  <rect x="168" y="188" width="92" height="92" fill="none" stroke="#1d4a2c" stroke-width="2"/>
-  <circle cx="214" cy="234" r="28" fill="none" stroke="#1d4a2c" stroke-width="2"/>
-  <rect x="940" y="188" width="92" height="92" fill="none" stroke="#1d4a2c" stroke-width="2"/>
-  <circle cx="986" cy="234" r="28" fill="none" stroke="#1d4a2c" stroke-width="2"/>
-  <path d="M70 70 H150 M70 70 V150" stroke="#c9b27a" stroke-width="3"/>
-  <path d="M1130 70 H1050 M1130 70 V150" stroke="#c9b27a" stroke-width="3"/>
-  <path d="M70 442 H150 M70 442 V362" stroke="#c9b27a" stroke-width="3"/>
-  <path d="M1130 442 H1050 M1130 442 V362" stroke="#c9b27a" stroke-width="3"/>
-</svg>`;
+const BILL_WIDTH = 560;
+const BILL_WEBP = { quality: 91, effort: 6, alphaQuality: 100, smartSubsample: false };
+
+async function resolveBillSource(name) {
+  const candidates = [
+    path.join(root, "assets", name),
+    path.join("/cursor/stores/bot/noir-vault-v5", name),
+  ];
+  for (const candidate of candidates) {
+    try {
+      await stat(candidate);
+      return candidate;
+    } catch {
+      /* try the next path */
+    }
+  }
+  throw new Error(`Photoreal bill source ${name} was not found.`);
 }
 
-async function writeBillSprite() {
-  const width = 1200;
-  const height = 512;
-  const dest = path.join(outDir, "bill-100.webp");
-  await sharp(Buffer.from(billSvg(width, height)))
-    .resize(width, height, { kernel: sharp.kernel.lanczos3 })
-    .webp({ quality: 95, effort: 6, alphaQuality: 100 })
-    .toFile(dest);
-  const info = await stat(dest);
-  return info.size;
+async function writeBillSprite(name) {
+  const source = await resolveBillSource(`${name}.png`);
+  const archived = path.join(root, "assets", `${name}.png`);
+  if (path.resolve(source) !== path.resolve(archived)) {
+    await copyFile(source, archived);
+  }
+
+  const resized = sharp(source)
+    .ensureAlpha()
+    .resize({
+      width: BILL_WIDTH,
+      withoutEnlargement: true,
+      kernel: sharp.kernel.lanczos3,
+    })
+    .sharpen({ sigma: 0.45, m1: 0.7, m2: 0.22, x1: 2, y2: 10, y3: 20 });
+
+  const webpDest = path.join(outDir, `${name}.webp`);
+  const pngDest = path.join(outDir, `${name}.png`);
+  await resized.clone().webp(BILL_WEBP).toFile(webpDest);
+  await resized.clone().png({ compressionLevel: 9, adaptiveFiltering: true }).toFile(pngDest);
+  const webpInfo = await stat(webpDest);
+  const pngInfo = await stat(pngDest);
+  const meta = await sharp(webpDest).metadata();
+  return {
+    name,
+    width: meta.width,
+    height: meta.height,
+    webpBytes: webpInfo.size,
+    pngBytes: pngInfo.size,
+  };
 }
 
 async function framedOg(master) {
@@ -243,12 +207,20 @@ async function main() {
   await sharp(og).toFile(path.join(root, "public/og.jpg"));
   await sharp(og).toFile(path.join(root, "src/app/opengraph-image.jpg"));
   await sharp(og).toFile(path.join(root, "src/app/twitter-image.jpg"));
-  const billBytes = await writeBillSprite();
+  const bills = [];
+  for (const name of ["bill-flat", "bill-curled"]) {
+    bills.push(await writeBillSprite(name));
+  }
   await writeIcons();
 
   const ogInfo = await stat(path.join(outDir, "og.jpg"));
   console.log(report.join("\n"));
-  console.log(`bill-100.webp\t${(billBytes / 1024).toFixed(1)} KB`);
+  for (const bill of bills) {
+    console.log(
+      `${bill.name}.webp\t${(bill.webpBytes / 1024).toFixed(1)} KB\t${bill.width}x${bill.height}`,
+    );
+    console.log(`${bill.name}.png\t${(bill.pngBytes / 1024).toFixed(1)} KB`);
+  }
   console.log(`og.jpg\t${(ogInfo.size / 1024).toFixed(1)} KB`);
   console.log(`master\t${nativeWidth}x${meta.height}`);
 }
