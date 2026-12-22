@@ -1,8 +1,8 @@
 # NOIR VAULT
 
-Millionaire Loading is the single framed print in the vault: an archival shadow-box artwork in 20 mm matte-black wood, shown to scale on a dark gallery wall.
+Millionaire Loading is the single framed print in the vault: a 50 × 70 cm archival shadow-box artwork in 20 mm matte-black wood.
 
-Sizes: A3 £89, A2 £139, 50×70 cm £169, A1 £199. Default size is 50×70 cm. UK delivery is free.
+Price: £169. UK delivery is free. Framed to order in 3–5 days.
 
 ## Run
 
@@ -32,7 +32,7 @@ npm test
 
 Copy `.env.example` to `.env.local` and set `STRIPE_SECRET_KEY`.
 
-`POST /api/checkout` accepts `{ "items": [{ "artworkId", "size", "finish", "quantity" }] }`, looks up the print, size, and finish on the server, prices in GBP pence, and returns `{ "url" }` for Stripe Checkout. Distinct sizes stay as separate line items.
+`POST /api/checkout` accepts `{ "items": [{ "artworkId", "size", "finish", "quantity" }] }`, looks up the print, size, and finish on the server, prices in GBP pence, and returns `{ "url" }` for Stripe Checkout. The only size is 50×70 cm. If `size` is omitted, checkout defaults to 50×70 cm.
 
 Without the key, checkout returns 503 and the bag explains that Stripe is not configured. Test keys are reported as Stripe test mode. No payment is taken until a key is present.
 

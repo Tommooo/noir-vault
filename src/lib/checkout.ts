@@ -1,7 +1,7 @@
 import { getArtwork, isArtworkSlug, isSizeAvailable } from "@/lib/artworks";
 import { DEFAULT_FINISH_ID, getFinish, isFinishId, isPurchasableFinish } from "@/lib/finishes";
 import { quoteCart, type CartQuote, type QuoteInput } from "@/lib/pricing";
-import { getSize, isSizeId, MAX_LINES, MAX_QTY, orientedSize } from "@/lib/sizes";
+import { DEFAULT_SIZE_ID, getSize, isSizeId, MAX_LINES, MAX_QTY, orientedSize } from "@/lib/sizes";
 
 export type CheckoutItem = {
   artworkId?: unknown;
@@ -40,8 +40,9 @@ export function normalizeCheckoutItems(items: CheckoutItem[]): CheckoutBuild {
     if (!item || typeof item.artworkId !== "string" || !isArtworkSlug(item.artworkId)) {
       return { ok: false, error: "That print isn’t in the vault.", status: 400 };
     }
-    if (typeof item.size !== "string" || !isSizeId(item.size) || !isSizeAvailable(item.artworkId, item.size)) {
-      return { ok: false, error: "Choose a size for each print.", status: 400 };
+    const sizeId = item.size == null || item.size === "" ? DEFAULT_SIZE_ID : item.size;
+    if (typeof sizeId !== "string" || !isSizeId(sizeId) || !isSizeAvailable(item.artworkId, sizeId)) {
+      return { ok: false, error: "This print is sold as a 50 × 70 cm framed piece.", status: 400 };
     }
     if (item.finish != null && (typeof item.finish !== "string" || !isFinishId(item.finish))) {
       return { ok: false, error: "Choose the matte-black frame.", status: 400 };
@@ -51,19 +52,19 @@ export function normalizeCheckoutItems(items: CheckoutItem[]): CheckoutBuild {
     }
     const quantity = Number(item.quantity);
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QTY) {
-      return { ok: false, error: "Choose between 1 and 99 of each size.", status: 400 };
+      return { ok: false, error: "Choose between 1 and 99 of this print.", status: 400 };
     }
     const finishId = item.finish == null ? DEFAULT_FINISH_ID : item.finish;
     if (!isPurchasableFinish(finishId)) {
       return { ok: false, error: "Choose the matte-black frame.", status: 400 };
     }
-    const key = `${item.artworkId}:${item.size}:${finishId}`;
+    const key = `${item.artworkId}:${sizeId}:${finishId}`;
     const existing = merged.get(key);
     const nextQty = (existing?.quantity ?? 0) + quantity;
     if (nextQty > MAX_QTY) {
-      return { ok: false, error: "Choose between 1 and 99 of each size.", status: 400 };
+      return { ok: false, error: "Choose between 1 and 99 of this print.", status: 400 };
     }
-    merged.set(key, { slug: item.artworkId, sizeId: item.size, finishId, quantity: nextQty });
+    merged.set(key, { slug: item.artworkId, sizeId, finishId, quantity: nextQty });
   }
 
   const input: QuoteInput[] = [];

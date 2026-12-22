@@ -1,8 +1,5 @@
 export const SIZES = [
-  { id: "A3", label: "A3", widthMm: 297, heightMm: 420, widthCm: 29.7, heightCm: 42, pricePence: 8900 },
-  { id: "A2", label: "A2", widthMm: 420, heightMm: 594, widthCm: 42, heightCm: 59.4, pricePence: 13900 },
   { id: "50x70", label: "50×70", widthMm: 500, heightMm: 700, widthCm: 50, heightCm: 70, pricePence: 16900 },
-  { id: "A1", label: "A1", widthMm: 594, heightMm: 841, widthCm: 59.4, heightCm: 84.1, pricePence: 19900 },
 ] as const;
 
 export type SizeId = (typeof SIZES)[number]["id"];

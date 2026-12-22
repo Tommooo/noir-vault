@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { BagProvider } from "@/components/BagProvider";
 import BagChrome from "@/components/BagChrome";
@@ -56,16 +56,26 @@ export const metadata: Metadata = {
   },
 };
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#070709",
+};
+
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html className={`${manrope.variable} ${bodoni.variable}`} lang="en-GB">
       <body>
         <BagProvider>
-          <FlutterBills />
-          <SiteHeader />
-          {children}
-          <SiteFooter />
-          <BagChrome />
+          <div className="app-shell">
+            <div className="vault-bg" aria-hidden="true" />
+            <FlutterBills />
+            <SiteHeader />
+            {children}
+            <SiteFooter />
+            <BagChrome />
+          </div>
         </BagProvider>
       </body>
     </html>

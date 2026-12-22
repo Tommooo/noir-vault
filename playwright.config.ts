@@ -24,6 +24,7 @@ export default defineConfig({
       use: {
         ...devices["Pixel 7"],
         viewport: { width: 390, height: 844 },
+        deviceScaleFactor: 3,
         isMobile: true,
         hasTouch: true,
       },
@@ -32,6 +33,7 @@ export default defineConfig({
       name: "desktop",
       use: {
         viewport: { width: 1440, height: 900 },
+        deviceScaleFactor: 1,
       },
     },
   ],

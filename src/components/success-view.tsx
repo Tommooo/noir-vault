@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { BAG_STORAGE_KEY, LEGACY_BAG_STORAGE_KEY } from "@/lib/bag";
+import { BAG_STORAGE_KEY, LEGACY_BAG_STORAGE_KEYS } from "@/lib/bag";
 import { formatGBP } from "@/lib/pricing";
 
 type SessionOrder = {
@@ -48,7 +48,7 @@ export function SuccessView() {
       if (data.paid) {
         try {
           localStorage.removeItem(BAG_STORAGE_KEY);
-          localStorage.removeItem(LEGACY_BAG_STORAGE_KEY);
+          for (const key of LEGACY_BAG_STORAGE_KEYS) localStorage.removeItem(key);
         } catch {
           /* bag stays if storage is blocked */
         }
