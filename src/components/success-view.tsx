@@ -92,7 +92,7 @@ export function SuccessView() {
               : "The shipping address arrives with the Stripe payment."}
           </p>
           {order.paid && (
-            <p className="muted">Your edition will be framed in the UK. We will email tracking when it ships.</p>
+            <p className="muted">Your print will be framed in the UK. We will email tracking when it ships.</p>
           )}
         </div>
       )}

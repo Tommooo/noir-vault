@@ -6,6 +6,13 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
+  async redirects() {
+    return [
+      { source: "/editions", destination: "/", permanent: true },
+      { source: "/editions/:path*", destination: "/", permanent: true },
+      { source: "/delivery", destination: "/shipping", permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

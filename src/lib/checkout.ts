@@ -38,16 +38,16 @@ export function normalizeCheckoutItems(items: CheckoutItem[]): CheckoutBuild {
   const merged = new Map<string, NormalizedLine>();
   for (const item of items) {
     if (!item || typeof item.artworkId !== "string" || !isArtworkSlug(item.artworkId)) {
-      return { ok: false, error: "One of those editions isn’t in the vault.", status: 400 };
+      return { ok: false, error: "That print isn’t in the vault.", status: 400 };
     }
     if (typeof item.size !== "string" || !isSizeId(item.size) || !isSizeAvailable(item.artworkId, item.size)) {
-      return { ok: false, error: "Choose a size for each edition.", status: 400 };
+      return { ok: false, error: "Choose a size for each print.", status: 400 };
     }
     if (item.finish != null && (typeof item.finish !== "string" || !isFinishId(item.finish))) {
-      return { ok: false, error: "Choose a frame finish for each edition.", status: 400 };
+      return { ok: false, error: "Choose the matte-black frame.", status: 400 };
     }
     if (item.finish != null && !isPurchasableFinish(item.finish)) {
-      return { ok: false, error: "That frame finish is coming soon and cannot be ordered yet.", status: 400 };
+      return { ok: false, error: "Choose the matte-black frame.", status: 400 };
     }
     const quantity = Number(item.quantity);
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QTY) {
@@ -55,7 +55,7 @@ export function normalizeCheckoutItems(items: CheckoutItem[]): CheckoutBuild {
     }
     const finishId = item.finish == null ? DEFAULT_FINISH_ID : item.finish;
     if (!isPurchasableFinish(finishId)) {
-      return { ok: false, error: "That frame finish is coming soon and cannot be ordered yet.", status: 400 };
+      return { ok: false, error: "Choose the matte-black frame.", status: 400 };
     }
     const key = `${item.artworkId}:${item.size}:${finishId}`;
     const existing = merged.get(key);

@@ -2,8 +2,8 @@ import { isArtworkSlug, isSizeAvailable } from "@/lib/artworks";
 import { DEFAULT_FINISH_ID, isPurchasableFinish, resolveFinishId, type FinishId } from "@/lib/finishes";
 import { isSizeId, MAX_LINES, MAX_QTY, type SizeId } from "@/lib/sizes";
 
-export const BAG_STORAGE_KEY = "nv.bag.v3";
-export const LEGACY_BAG_STORAGE_KEY = "nv.bag.v2";
+export const BAG_STORAGE_KEY = "nv.bag.v5";
+export const LEGACY_BAG_STORAGE_KEY = "nv.bag.v3";
 
 export type BagLine = {
   artworkId: string;
