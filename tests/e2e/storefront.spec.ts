@@ -77,7 +77,19 @@ test.describe("single-product storefront", () => {
     await expect(page.getByTestId("wall-band")).toHaveCount(0);
     await expect(page.getByTestId("buy-now")).toBeVisible();
     await expect(page.getByTestId("add-to-bag")).toBeVisible();
-    await expect(page.locator('link[rel="preload"][as="image"]')).toHaveCount(1);
+    await expect(page.locator('link[rel="preload"][as="image"][type="image/avif"]')).toHaveCount(1);
+    await expect(page.locator('link[rel="preload"][href="/images/v5/bill-flat.webp"]').first()).toBeAttached();
+    await expect(page.locator('link[rel="preload"][href="/images/v5/bill-curled.webp"]').first()).toBeAttached();
+    await expect(page.locator('link[rel="preload"][href="/images/v5/bill-flat.webp"]').first()).toHaveAttribute("fetchpriority", "high");
+    await expect(page.getByTestId("hero-print").locator("img").first()).toHaveAttribute("fetchpriority", "high");
+    await expect(page.getByTestId("hero-print").locator("img").first()).toHaveAttribute("decoding", "async");
+    const billOpacity = await page.getByTestId("flutter-bills").locator("img").evaluateAll((images) =>
+      images.map((image) => Number.parseFloat(getComputedStyle(image).opacity)),
+    );
+    expect(Math.min(...billOpacity)).toBeGreaterThanOrEqual(0.45);
+    expect(Math.max(...billOpacity)).toBeGreaterThanOrEqual(0.72);
+    const billWidth = await page.getByTestId("flutter-bills").locator("img").first().evaluate((image) => (image as HTMLImageElement).naturalWidth);
+    expect(billWidth).toBeGreaterThanOrEqual(720);
     await expect(page.getByRole("link", { name: "NOIR VAULT" })).toBeVisible();
     await expectNoSupplierLeak(page);
     await expectNoEditionNumbers(page);

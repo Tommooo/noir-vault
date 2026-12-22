@@ -1,5 +1,7 @@
 .hero {
   --room: calc(100svh - var(--header) - var(--safe-top) - var(--safe-bottom));
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-rows: minmax(240px, 1fr) auto;
   min-height: var(--room);
@@ -12,7 +14,7 @@
   container-type: size;
   display: grid;
   place-items: center;
-  --frame-width: min(64cqw, 62cqh, 420px);
+  --frame-width: min(60cqw, 58cqh, 400px);
 }
 
 .scene::before {
@@ -179,6 +181,12 @@
   margin-right: 2px;
 }
 
+@media (max-width: 899px) {
+  .story .order {
+    width: min(calc(100% - 112px), 468px);
+  }
+}
+
 @media (max-width: 359px) {
   .sizes button {
     font-size: 12px;
@@ -214,6 +222,8 @@
 }
 
 .story {
+  position: relative;
+  z-index: 1;
   padding-top: clamp(50px, 10svh, 136px);
 }
 
@@ -248,7 +258,7 @@
 }
 
 .specs {
-  width: min(calc(100% - var(--left) - var(--right)), 468px);
+  width: min(calc(100% - max(var(--left), 68px) - max(var(--right), 68px)), 468px);
   margin: 24px auto 0;
 }
 
@@ -468,6 +478,7 @@
     grid-area: 1 / 1;
     justify-self: end;
     margin: 0;
+    padding-left: 28px;
   }
 
   .guide {
@@ -487,23 +498,18 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .revealed {
-    animation: appear 800ms cubic-bezier(0.22, 1, 0.36, 1);
+  :global(html[data-motion="on"]) .story [data-phase] {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+    transition:
+      opacity 560ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 560ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform, opacity;
   }
 
-  @supports (animation-timeline: view()) {
-    .story [data-phase] {
-      animation: appear linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 18%;
-    }
-  }
-
-  @keyframes appear {
-    from {
-      opacity: 0.12;
-      transform: translate3d(0, 18px, 0);
-    }
+  :global(html[data-motion="on"]) .story [data-phase].revealed {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
   }
 }
 

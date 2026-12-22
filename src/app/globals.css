@@ -152,7 +152,7 @@ button:active {
   justify-content: space-between;
   padding-inline: var(--left) var(--right);
   position: relative;
-  z-index: 1;
+  z-index: 2;
 }
 
 .site-header {
