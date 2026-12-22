@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { gbp } from "@/components/catalog";
+import { BAG_STORAGE_KEY, LEGACY_BAG_STORAGE_KEY } from "@/lib/bag";
+import { formatGBP } from "@/lib/pricing";
 
 type SessionOrder = {
   paid: boolean;
@@ -17,6 +18,7 @@ type SessionOrder = {
   lines: Array<{
     name: string;
     sizeLabel: string;
+    finishLabel?: string;
     quantity: number;
     linePence: number;
   }>;
@@ -36,12 +38,8 @@ export function SuccessView() {
     if (!sessionId) return;
     let cancelled = false;
     async function load() {
-      const response = await fetch(
-        `/api/orders/session?session_id=${encodeURIComponent(sessionId ?? "")}`,
-      );
-      const data = (await response.json().catch(() => null)) as
-        | (SessionOrder & { error?: string })
-        | null;
+      const response = await fetch(`/api/orders/session?session_id=${encodeURIComponent(sessionId ?? "")}`);
+      const data = (await response.json().catch(() => null)) as (SessionOrder & { error?: string }) | null;
       if (cancelled) return;
       if (!response.ok || !data) {
         setError(data?.error || "That Stripe session could not be read.");
@@ -50,7 +48,8 @@ export function SuccessView() {
       setOrder(data);
       if (data.paid) {
         try {
-          localStorage.removeItem("nv.bag.v2");
+          localStorage.removeItem(BAG_STORAGE_KEY);
+          localStorage.removeItem(LEGACY_BAG_STORAGE_KEY);
         } catch {
           /* bag stays if storage is blocked */
         }
@@ -67,13 +66,9 @@ export function SuccessView() {
     setBusy(true);
     setError("");
     try {
-      const response = await fetch(
-        `/api/orders/eframe-csv?session_id=${encodeURIComponent(sessionId)}`,
-      );
+      const response = await fetch(`/api/orders/eframe-csv?session_id=${encodeURIComponent(sessionId)}`);
       if (!response.ok) {
-        const data = (await response.json().catch(() => null)) as {
-          error?: string;
-        } | null;
+        const data = (await response.json().catch(() => null)) as { error?: string } | null;
         setError(data?.error || "The eFrame sheet could not be downloaded.");
         return;
       }
@@ -91,60 +86,44 @@ export function SuccessView() {
 
   return (
     <main className="confirm">
-      <p className="label kicker">Noir Vault</p>
+      <p className="kicker">Noir Vault</p>
       <h1>{order?.paid ? "The order is placed." : "Confirming the order."}</h1>
-      {!sessionId && (
-        <p>
-          Checkout starts from the bag, with Stripe. Nothing is confirmed on
-          this page without a paid session.
-        </p>
-      )}
+      {!sessionId && <p>Checkout starts from the bag, with Stripe. Nothing is confirmed on this page without a paid session.</p>}
       {sessionId && !order && !error && <p>Reading the Stripe session.</p>}
       {error && <p role="alert">{error}</p>}
       {order && (
-        <div className="confirmCard">
-          <p className="label">{order.orderId}</p>
-          <p className="confirmTotal">{gbp(order.totalPence / 100)}</p>
+        <div className="confirm-card">
+          <p className="kicker">{order.orderId}</p>
+          <p className="price">{formatGBP(order.totalPence)}</p>
           <ul>
             {order.lines.map((line) => (
-              <li key={`${line.name}-${line.sizeLabel}`}>
+              <li key={`${line.name}-${line.sizeLabel}-${line.finishLabel ?? ""}`}>
                 <span>
                   {line.name}
                   <small>
-                    {line.sizeLabel} · ×{line.quantity}
+                    {line.sizeLabel}
+                    {line.finishLabel ? ` · ${line.finishLabel}` : ""} · ×{line.quantity}
                   </small>
                 </span>
-                <span>{gbp(line.linePence / 100)}</span>
+                <span>{formatGBP(line.linePence)}</span>
               </li>
             ))}
           </ul>
-          <p>
-            UK courier{" "}
-            {order.shippingPence === 0
-              ? "included"
-              : gbp(order.shippingPence / 100)}
-          </p>
+          <p>UK courier {order.shippingPence === 0 ? "included" : formatGBP(order.shippingPence)}</p>
           <p>
             {order.customer.line1
               ? `${order.customer.name}, ${order.customer.line1}, ${order.customer.city} ${order.customer.postcode}`
               : "The shipping address arrives with the Stripe payment."}
           </p>
           {order.paid && (
-            <button
-              className="cta label"
-              disabled={busy}
-              onClick={() => void download()}
-            >
+            <button className="cta" disabled={busy} onClick={() => void download()}>
               {busy ? "Preparing sheet…" : "Download eFrame sheet"}
             </button>
           )}
-          <p className="scale">
-            White-label sheet for eFrame UK. The shop does not send the order to
-            the framer.
-          </p>
+          <p className="muted">White-label sheet for eFrame UK. The shop does not send the order to the framer.</p>
         </div>
       )}
-      <Link className="cta label" href="/">
+      <Link className="cta" href="/">
         Back to the vault
       </Link>
     </main>

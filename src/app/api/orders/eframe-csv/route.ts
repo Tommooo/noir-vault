@@ -1,5 +1,6 @@
 import Stripe from "stripe";
 import { toEframeCsv } from "@/lib/eframe";
+import { DEFAULT_FINISH_ID, getFinish, isFinishId, resolveFinishId } from "@/lib/finishes";
 import type { OrderCustomer, OrderSnapshot } from "@/lib/order";
 import { getSize, isSizeId } from "@/lib/sizes";
 
@@ -51,14 +52,18 @@ export async function GET(request: Request) {
       const sizeId = product.metadata?.size_id ?? "";
       const slug = product.metadata?.artwork_id ?? "";
       if (!slug || !isSizeId(sizeId)) continue;
+      const finishId = resolveFinishId(product.metadata?.finish_id ?? DEFAULT_FINISH_ID);
+      const finish = getFinish(isFinishId(finishId) ? finishId : DEFAULT_FINISH_ID);
       const size = getSize(sizeId);
       const quantity = line.quantity ?? 0;
       const unitPence = line.price?.unit_amount ?? size.pricePence;
       snapshotLines.push({
         slug,
         sizeId,
+        finishId: finish.id,
         name: product.metadata?.artwork_title || product.name,
         sizeLabel: size.label,
+        finishLabel: finish.label,
         widthMm: size.widthMm,
         heightMm: size.heightMm,
         quantity,

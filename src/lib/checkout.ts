@@ -1,0 +1,119 @@
+import { getArtwork, isArtworkSlug } from "@/lib/artworks";
+import { DEFAULT_FINISH_ID, getFinish, isFinishId, resolveFinishId } from "@/lib/finishes";
+import { quoteCart, type CartQuote, type QuoteInput } from "@/lib/pricing";
+import { getSize, isSizeId, MAX_LINES, MAX_QTY } from "@/lib/sizes";
+
+export type CheckoutItem = {
+  artworkId?: unknown;
+  size?: unknown;
+  finish?: unknown;
+  quantity?: unknown;
+  lighting?: unknown;
+  led?: unknown;
+};
+
+export type NormalizedLine = {
+  slug: string;
+  sizeId: string;
+  finishId: string;
+  quantity: number;
+};
+
+export type CheckoutBuild =
+  | { ok: true; quote: CartQuote; lines: NormalizedLine[] }
+  | { ok: false; error: string; status: number };
+
+export function skuFor(slug: string, sizeId: string, finishId: string) {
+  return `NV-${slug}-${sizeId}-${finishId}`;
+}
+
+export function normalizeCheckoutItems(items: CheckoutItem[]): CheckoutBuild {
+  if (items.length === 0) {
+    return { ok: false, error: "The bag is empty.", status: 400 };
+  }
+  if (items.length > MAX_LINES) {
+    return { ok: false, error: "That’s more lines than we can check out at once.", status: 400 };
+  }
+
+  const merged = new Map<string, NormalizedLine>();
+  for (const item of items) {
+    if (!item || typeof item.artworkId !== "string" || !isArtworkSlug(item.artworkId)) {
+      return { ok: false, error: "One of those editions isn’t in the vault.", status: 400 };
+    }
+    if (typeof item.size !== "string" || !isSizeId(item.size)) {
+      return { ok: false, error: "Choose a size for each edition.", status: 400 };
+    }
+    if (item.finish != null && (typeof item.finish !== "string" || !isFinishId(item.finish))) {
+      return { ok: false, error: "Choose a frame finish for each edition.", status: 400 };
+    }
+    const quantity = Number(item.quantity);
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QTY) {
+      return { ok: false, error: "Choose between 1 and 99 of each size.", status: 400 };
+    }
+    const finishId = resolveFinishId(item.finish ?? DEFAULT_FINISH_ID);
+    const key = `${item.artworkId}:${item.size}:${finishId}`;
+    const existing = merged.get(key);
+    const nextQty = (existing?.quantity ?? 0) + quantity;
+    if (nextQty > MAX_QTY) {
+      return { ok: false, error: "Choose between 1 and 99 of each size.", status: 400 };
+    }
+    merged.set(key, { slug: item.artworkId, sizeId: item.size, finishId, quantity: nextQty });
+  }
+
+  const input: QuoteInput[] = [];
+  for (const line of merged.values()) {
+    const artwork = getArtwork(line.slug);
+    if (!artwork || !isSizeId(line.sizeId) || !isFinishId(line.finishId)) continue;
+    const size = getSize(line.sizeId);
+    const finish = getFinish(line.finishId);
+    input.push({
+      slug: artwork.slug,
+      sizeId: size.id,
+      finishId: finish.id,
+      name: artwork.name,
+      sizeLabel: size.label,
+      finishLabel: finish.label,
+      widthMm: size.widthMm,
+      heightMm: size.heightMm,
+      unitPence: size.pricePence,
+      quantity: line.quantity,
+    });
+  }
+
+  return { ok: true, quote: quoteCart(input), lines: [...merged.values()] };
+}
+
+export function stripeLineItems(quote: CartQuote) {
+  return quote.lines.map((line) => {
+    const finish = isFinishId(line.finishId) ? getFinish(line.finishId) : getFinish(DEFAULT_FINISH_ID);
+    return {
+      quantity: line.quantity,
+      price_data: {
+        currency: "gbp" as const,
+        unit_amount: line.unitPence,
+        product_data: {
+          name: `${line.name} — ${line.sizeLabel} · ${line.finishLabel}`,
+          description: `Portrait giclée, ${finish.moulding}, no mount, Clarity+ acrylic. Print ${line.widthMm}×${line.heightMm}mm.`,
+          metadata: {
+            sku: skuFor(line.slug, line.sizeId, line.finishId),
+            artwork_id: line.slug,
+            artwork_title: line.name,
+            size_id: line.sizeId,
+            finish_id: line.finishId,
+            print_width_mm: String(line.widthMm),
+            print_height_mm: String(line.heightMm),
+            frame: finish.id,
+            fulfilment: "eframe-uk",
+          },
+        },
+      },
+    };
+  });
+}
+
+export function stripeMode(key: string | undefined) {
+  const value = key?.trim() ?? "";
+  if (!value) return "unset" as const;
+  if (value.startsWith("sk_live")) return "live" as const;
+  return "test" as const;
+}

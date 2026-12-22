@@ -1,4 +1,5 @@
 import Stripe from "stripe";
+import { DEFAULT_FINISH_ID, getFinish, resolveFinishId } from "@/lib/finishes";
 import type { OrderCustomer } from "@/lib/order";
 import { getSize, isSizeId } from "@/lib/sizes";
 
@@ -41,9 +42,11 @@ export async function GET(request: Request) {
       if (!product || typeof product === "string" || product.deleted) continue;
       const sizeId = product.metadata?.size_id ?? "";
       const size = isSizeId(sizeId) ? getSize(sizeId) : null;
+      const finish = getFinish(resolveFinishId(product.metadata?.finish_id ?? DEFAULT_FINISH_ID));
       lines.push({
         name: product.metadata?.artwork_title || product.name,
         sizeLabel: size?.label ?? sizeId,
+        finishLabel: finish.label,
         quantity: line.quantity ?? 0,
         linePence: (line.price?.unit_amount ?? 0) * (line.quantity ?? 0),
       });

@@ -22,8 +22,10 @@ export function formatGBP(pence: number) {
 export type QuoteInput = {
   slug: string;
   sizeId: string;
+  finishId: string;
   name: string;
   sizeLabel: string;
+  finishLabel: string;
   widthMm: number;
   heightMm: number;
   unitPence: number;
