@@ -1,7 +1,7 @@
-import { getArtwork, isArtworkSlug } from "@/lib/artworks";
+import { getArtwork, isArtworkSlug, isSizeAvailable } from "@/lib/artworks";
 import { DEFAULT_FINISH_ID, getFinish, isFinishId, isPurchasableFinish } from "@/lib/finishes";
 import { quoteCart, type CartQuote, type QuoteInput } from "@/lib/pricing";
-import { getSize, isSizeId, MAX_LINES, MAX_QTY } from "@/lib/sizes";
+import { getSize, isSizeId, MAX_LINES, MAX_QTY, orientedSize } from "@/lib/sizes";
 
 export type CheckoutItem = {
   artworkId?: unknown;
@@ -40,7 +40,7 @@ export function normalizeCheckoutItems(items: CheckoutItem[]): CheckoutBuild {
     if (!item || typeof item.artworkId !== "string" || !isArtworkSlug(item.artworkId)) {
       return { ok: false, error: "One of those editions isn’t in the vault.", status: 400 };
     }
-    if (typeof item.size !== "string" || !isSizeId(item.size)) {
+    if (typeof item.size !== "string" || !isSizeId(item.size) || !isSizeAvailable(item.artworkId, item.size)) {
       return { ok: false, error: "Choose a size for each edition.", status: 400 };
     }
     if (item.finish != null && (typeof item.finish !== "string" || !isFinishId(item.finish))) {
@@ -72,6 +72,7 @@ export function normalizeCheckoutItems(items: CheckoutItem[]): CheckoutBuild {
     if (!artwork || !isSizeId(line.sizeId) || !isFinishId(line.finishId)) continue;
     const size = getSize(line.sizeId);
     const finish = getFinish(line.finishId);
+    const print = orientedSize(size, artwork.orientation);
     input.push({
       slug: artwork.slug,
       sizeId: size.id,
@@ -79,8 +80,8 @@ export function normalizeCheckoutItems(items: CheckoutItem[]): CheckoutBuild {
       name: artwork.name,
       sizeLabel: size.label,
       finishLabel: finish.label,
-      widthMm: size.widthMm,
-      heightMm: size.heightMm,
+      widthMm: print.widthMm,
+      heightMm: print.heightMm,
       unitPence: size.pricePence,
       quantity: line.quantity,
     });
@@ -99,7 +100,7 @@ export function stripeLineItems(quote: CartQuote) {
         unit_amount: line.unitPence,
         product_data: {
           name: `${line.name} — ${line.sizeLabel} · ${line.finishLabel}`,
-          description: `Portrait giclée, ${finish.moulding}, no mount, Clarity+ acrylic. Print ${line.widthMm}×${line.heightMm}mm.`,
+          description: `Archival pigment print, ${finish.moulding}, no mount, Clarity+ acrylic. Print ${line.widthMm}×${line.heightMm}mm.`,
           metadata: {
             sku: skuFor(line.slug, line.sizeId, line.finishId),
             artwork_id: line.slug,

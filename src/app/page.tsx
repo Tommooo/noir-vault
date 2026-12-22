@@ -1,80 +1,72 @@
 import Link from "next/link";
-import GalleryRail from "@/components/GalleryRail";
-import TiltFrame from "@/components/TiltFrame";
+import { ViewTransition } from "react";
+import FrameCorner from "@/components/FrameCorner";
+import FramedPrint from "@/components/FramedPrint";
+import GalleryGrid from "@/components/GalleryGrid";
+import HeroPreload from "@/components/HeroPreload";
 import { artworks } from "@/lib/artworks";
 import { FROM_PRICE_LABEL } from "@/lib/site";
+
+const HERO_SIZES = "(max-width: 760px) 72vw, 34vw";
 
 export default function Home() {
   const hero = artworks[0];
   return (
     <main>
+      <HeroPreload artwork={hero} sizes={HERO_SIZES} />
       <section className="hero" id="top">
         <div className="hero-copy">
-          <p className="kicker">Collection 01 · six studies</p>
+          <p className="kicker">Editions</p>
           <h1>Noir Vault</h1>
           <p className="hero-price" data-testid="hero-from-price">
             {FROM_PRICE_LABEL}
           </p>
           <p className="lede">
-            Framed photographic editions for London rooms. Black, gold, and a 20 mm wood frame, hung in daylight as well as dusk.
+            Photographic prints, framed to order in the UK. 20 mm matte-black wood frame, acrylic glaze, ready to hang.
           </p>
           <div className="hero-actions">
-            <Link className="cta" href="/#editions">
-              View the six studies
-            </Link>
-            <Link className="text-link" href={`/editions/${hero.slug}`}>
-              Open {hero.name}
+            <Link className="text-link" href="/#editions">
+              View all editions →
             </Link>
           </div>
         </div>
         <div className="hero-stage">
-          <TiltFrame slug={hero.slug} alt={hero.alt} priority />
+          <ViewTransition name={`art-${hero.slug}`}>
+            <FramedPrint artwork={hero} sizes={HERO_SIZES} priority reveal />
+          </ViewTransition>
           <p className="hero-caption">
-            <em>01</em> {hero.name}
+            {hero.edition} {hero.name}
           </p>
         </div>
       </section>
 
-      <GalleryRail />
+      <GalleryGrid />
 
-      <section className="craft" id="craft">
-        <div className="craft-copy">
-          <p className="kicker">The frame</p>
-          <h2>Twenty millimetres of quiet wood.</h2>
+      <section className="framing" id="framing">
+        <FrameCorner />
+        <div className="framing-copy">
+          <p className="kicker">Framing</p>
+          <h2>How each print is framed</h2>
           <p>
-            Each edition is an archival giclée print, glazed with Clarity+ acrylic, and hand-framed in the UK. The current
-            moulding is 20 mm matte-black UK timber, with no mount, ready to hang.
+            Each print is made to order on fine-art paper and framed in the UK in 20 mm matte-black wood, with no mount.
+            It arrives ready to hang.
           </p>
           <ul className="specs">
-            <li>Archival giclée on fine-art paper</li>
-            <li>Clarity+ museum-grade acrylic</li>
-            <li>20 mm UK timber gallery frame</li>
+            <li>Archival pigment print on fine-art paper</li>
+            <li>Clarity+ acrylic glaze</li>
+            <li>20 mm matte-black wood frame</li>
             <li>Matte Black available now · Natural Oak and Smoked Walnut coming soon</li>
           </ul>
         </div>
-        <figure className="craft-figure">
-          <img src="/images/craft/frame-macro.webp" alt="Close-up of a 20 mm matte-black wood frame" width={720} height={1280} />
-        </figure>
       </section>
 
-      <section className="rooms-editorial">
-        <div className="section-head">
-          <div>
-            <p className="kicker">In the room</p>
-            <h2>Daylight first. Then dusk.</h2>
-          </div>
-          <p className="muted">Open any edition to hang it in a daylight room, a gallery dusk room, or a frame close-up.</p>
-        </div>
-        <div className="room-pair">
-          <figure>
-            <img src="/images/rooms/daylight-london.webp" alt="Daylight London apartment with an empty limestone wall" />
-            <figcaption>Daylight Room</figcaption>
-          </figure>
-          <figure>
-            <img src="/images/rooms/gallery-dusk.webp" alt="Gallery dusk room with a dark leather sofa" />
-            <figcaption>Gallery Dusk</figcaption>
-          </figure>
-        </div>
+      <section className="delivery-block">
+        <p className="kicker">Delivery and returns</p>
+        <h2>UK tracked courier</h2>
+        <p>
+          UK tracked courier is free on orders of £80 or more. See <Link href="/delivery">delivery</Link> for timing and{" "}
+          <Link href="/returns">returns</Link> for cancellation and damaged-frame cover.
+        </p>
       </section>
     </main>
   );

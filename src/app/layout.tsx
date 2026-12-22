@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { BagProvider } from "@/components/BagProvider";
+import BagChrome from "@/components/BagChrome";
+import RevealObserver from "@/components/RevealObserver";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
-import CartDrawer from "@/components/CartDrawer";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, siteUrl } from "@/lib/site";
 import "./globals.css";
 
@@ -11,12 +12,16 @@ const manrope = localFont({
   src: "../../node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2",
   weight: "200 800",
   variable: "--sans",
+  adjustFontFallback: "Arial",
+  display: "swap",
 });
 
 const bodoni = localFont({
   src: "../../node_modules/@fontsource/bodoni-moda/files/bodoni-moda-latin-400-normal.woff2",
   weight: "400",
   variable: "--serif",
+  adjustFontFallback: "Times New Roman",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -39,7 +44,7 @@ export const metadata: Metadata = {
         url: "/og.jpg",
         width: 1200,
         height: 630,
-        alt: "Noir Vault Collection 01 framed editions from £89",
+        alt: "Noir Vault framed photographic prints from £89",
       },
     ],
   },
@@ -59,7 +64,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <SiteHeader />
           {children}
           <SiteFooter />
-          <CartDrawer />
+          <BagChrome />
+          <RevealObserver />
         </BagProvider>
       </body>
     </html>

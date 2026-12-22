@@ -72,7 +72,13 @@ export default function CartDrawer() {
             if (!artwork) return null;
             return (
               <article key={lineKey(line)} data-testid={`bag-line-${line.artworkId}-${line.size}-${line.finish}`}>
-                <img src={artworkSrc(artwork.slug, "sm")} alt="" width={72} height={108} />
+                <img
+                  className={artwork.orientation === "landscape" ? "thumb-landscape" : undefined}
+                  src={artworkSrc(artwork.slug, "sm")}
+                  alt=""
+                  width={artwork.orientation === "landscape" ? 108 : 72}
+                  height={artwork.orientation === "landscape" ? 82 : 108}
+                />
                 <div>
                   <strong>{artwork.name}</strong>
                   <p>

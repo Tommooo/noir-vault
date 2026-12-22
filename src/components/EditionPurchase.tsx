@@ -1,46 +1,69 @@
 "use client";
 
-import { useState } from "react";
-import TiltFrame from "@/components/TiltFrame";
-import WallStudio from "@/components/WallStudio";
+import { useMemo, useState } from "react";
+import WallStage from "@/components/WallStage";
 import { useBag } from "@/components/BagProvider";
 import type { Artwork } from "@/lib/artworks";
 import { DEFAULT_FINISH_ID, FINISHES, type FinishId } from "@/lib/finishes";
 import { formatGBP } from "@/lib/pricing";
-import { DEFAULT_SIZE_ID, SIZES, getSize, type SizeId } from "@/lib/sizes";
+import { formatDimensions, getSize, SIZES, type SizeId } from "@/lib/sizes";
 
 export default function EditionPurchase({ artwork }: { artwork: Artwork }) {
   const { add } = useBag();
-  const [sizeId, setSizeId] = useState<SizeId>(DEFAULT_SIZE_ID);
+  const available = useMemo(() => SIZES.filter((size) => artwork.sizes.includes(size.id)), [artwork.sizes]);
+  const [sizeId, setSizeId] = useState<SizeId>(available[0]?.id ?? "A3");
   const [finishId, setFinishId] = useState<FinishId>(DEFAULT_FINISH_ID);
   const size = getSize(sizeId);
   const finish = FINISHES.find((item) => item.id === finishId)!;
+  const largestSizeId = available[available.length - 1]?.id ?? "A3";
+
+  function moveSize(direction: number) {
+    const index = available.findIndex((item) => item.id === sizeId);
+    const next = available[(index + direction + available.length) % available.length];
+    if (next) setSizeId(next.id);
+  }
 
   return (
     <>
       <section className="edition-hero">
         <div className="edition-visual">
-          <TiltFrame slug={artwork.slug} alt={artwork.alt} finish={finishId} priority />
+          <p className="kicker">Size on the wall</p>
+          <WallStage artwork={artwork} sizeId={sizeId} largestSizeId={largestSizeId} />
+          <p className="muted">Choose a size to see it to scale.</p>
         </div>
         <div className="edition-buy">
           <p className="kicker">
-            Collection 01 · six studies · {artwork.edition}
+            {artwork.edition} · {artwork.photographer}, {artwork.year}
           </p>
           <h1>{artwork.name}</h1>
           <p className="lede">{artwork.story}</p>
           <p className="price">{formatGBP(size.pricePence)}</p>
-          <fieldset>
+          <fieldset
+            onKeyDown={(event) => {
+              if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+                event.preventDefault();
+                moveSize(1);
+              }
+              if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+                event.preventDefault();
+                moveSize(-1);
+              }
+            }}
+          >
             <legend>Size</legend>
-            <div className="choice-grid">
-              {SIZES.map((item) => (
+            <div className="choice-grid" role="radiogroup" aria-label="Print size">
+              {available.map((item) => (
                 <button
                   key={item.id}
                   type="button"
+                  role="radio"
                   data-testid={`size-${item.id}`}
+                  aria-checked={sizeId === item.id}
                   aria-pressed={sizeId === item.id}
                   onClick={() => setSizeId(item.id)}
                 >
                   <strong>{item.label}</strong>
+                  <span>{formatDimensions(item, artwork.orientation)}</span>
                   <span>{formatGBP(item.pricePence)}</span>
                 </button>
               ))}
@@ -78,15 +101,14 @@ export default function EditionPurchase({ artwork }: { artwork: Artwork }) {
             Add to bag · {formatGBP(size.pricePence)}
           </button>
           <ul className="specs">
-            <li>20 mm wood frame, {finish.label.toLowerCase()}</li>
-            <li>Clarity+ museum-grade acrylic</li>
-            <li>Archival giclée print, no mount</li>
-            <li>Hand-framed in the UK</li>
+            <li>20 mm matte-black wood frame</li>
+            <li>Clarity+ acrylic glaze</li>
+            <li>Archival pigment print, no mount</li>
+            <li>Framed to order in the UK</li>
             <li>Free UK tracked courier</li>
           </ul>
         </div>
       </section>
-      <WallStudio slug={artwork.slug} alt={artwork.alt} sizeId={sizeId} finishId={finishId} />
     </>
   );
 }

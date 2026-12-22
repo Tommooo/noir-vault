@@ -10,87 +10,72 @@ test.describe("gallery navigation", () => {
     await page.goto("/");
     const hero = page.locator(".hero-stage img").first();
     await expect(hero).toBeVisible();
-    await expect(page.getByText("Collection 01 · six studies").first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Noir Vault" })).toBeVisible();
     await expect(page.getByTestId("hero-from-price")).toHaveText("From £89");
-    await expect(page.getByTestId("edition-price-millionaire-loading")).toHaveText("From £89");
+    await expect(page.getByTestId("edition-price-fog-study-toronto-dominion")).toHaveText("From £89");
+    await expect(page.locator('link[rel="preload"][as="image"]')).toHaveCount(1);
     await expectNoSupplierLeak(page);
   });
 
-  test("mobile swipe rail exposes all six editions", async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name !== "mobile", "mobile rail");
+  test("gallery grid exposes all six archival editions", async ({ page }) => {
     await page.goto("/");
-    const rail = page.getByTestId("gallery-rail");
-    await expect(rail).toBeVisible();
-    await expect(page.getByTestId("edition-card-millionaire-loading")).toBeVisible();
-    await rail.evaluate((node) => {
-      node.scrollLeft = node.scrollWidth;
-    });
-    await expect(page.getByTestId("edition-card-zero-excuses")).toBeVisible();
-  });
-
-  test("desktop arrows move the gallery", async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name !== "desktop", "desktop arrows");
-    await page.goto("/");
-    const rail = page.getByTestId("gallery-rail");
-    const before = await rail.evaluate((node) => node.scrollLeft);
-    await page.getByTestId("gallery-next").click();
-    await expect.poll(async () => rail.evaluate((node) => node.scrollLeft)).toBeGreaterThan(before);
-    await page.getByTestId("gallery-prev").click();
-    await expect.poll(async () => rail.evaluate((node) => node.scrollLeft)).toBeLessThanOrEqual(before + 8);
+    const grid = page.getByTestId("gallery-grid");
+    await expect(grid).toBeVisible();
+    await expect(page.getByTestId("edition-card-fog-study-toronto-dominion")).toBeVisible();
+    await expect(page.getByTestId("edition-card-rooftop-geometry")).toBeVisible();
+    await expect(page.getByTestId("edition-card-crystal-palace-upper-gallery")).toBeVisible();
+    await expect(page.getByTestId("edition-card-karnak-colonnade")).toBeVisible();
+    await expect(page.getByTestId("edition-card-mediterranean-horizon-mount-agde")).toBeVisible();
+    await expect(page.getByTestId("edition-card-el-capitan")).toBeVisible();
+    await expect(page.locator(".edition-card.orient-landscape")).toHaveCount(1);
   });
 
   test("edition links open dedicated routes without a hash jump", async ({ page }) => {
     await page.goto("/");
-    await page.getByTestId("edition-card-silent-leverage").click();
-    await expect(page).toHaveURL(/\/editions\/silent-leverage$/);
-    await expect(page.getByRole("heading", { name: "Silent Leverage" })).toBeVisible();
+    await page.getByTestId("edition-card-rooftop-geometry").click();
+    await expect(page).toHaveURL(/\/editions\/rooftop-geometry$/);
+    await expect(page.getByRole("heading", { name: "Rooftop Geometry" })).toBeVisible();
     await page.getByTestId("edition-next").click();
-    await expect(page).toHaveURL(/\/editions\/compounding-hours$/);
+    await expect(page).toHaveURL(/\/editions\/crystal-palace-upper-gallery$/);
   });
 });
 
 test.describe("edition studio and bag", () => {
-  test("touch tilt updates the frame", async ({ page }) => {
-    await page.goto("/editions/millionaire-loading");
-    const frame = page.getByTestId("tilt-frame");
-    await expect(frame).toBeVisible();
-    const box = await frame.boundingBox();
-    expect(box).toBeTruthy();
-    await frame.dispatchEvent("pointerdown", {
-      pointerType: "touch",
-      clientX: box!.x + box!.width * 0.8,
-      clientY: box!.y + box!.height * 0.3,
-    });
-    await frame.dispatchEvent("pointermove", {
-      pointerType: "touch",
-      clientX: box!.x + box!.width * 0.85,
-      clientY: box!.y + box!.height * 0.25,
-    });
-    await expect(frame).toHaveAttribute("data-tilt", "active");
+  test("size switch morphs the wall print and landscape edition stays landscape", async ({ page }) => {
+    await page.goto("/editions/fog-study-toronto-dominion");
+    const print = page.getByTestId("wall-print");
+    await expect(print).toHaveAttribute("data-size", "A3");
+    const before = Number(await print.getAttribute("data-scale"));
+    await page.getByTestId("size-A0").click();
+    await expect(print).toHaveAttribute("data-size", "A0");
+    await expect(page.getByTestId("scale-caption")).toContainText("A0");
+    const after = Number(await print.getAttribute("data-scale"));
+    expect(after).toBeGreaterThan(before);
+
+    await page.goto("/editions/mediterranean-horizon-mount-agde");
+    await expect(page.getByTestId("wall-stage")).toHaveAttribute("data-orientation", "landscape");
+    await expect(page.locator(".framed.orient-landscape")).toBeVisible();
+    await expect(page.getByTestId("size-A0")).toHaveCount(0);
   });
 
-  test("coming soon finishes stay locked and wall studio views work", async ({ page }) => {
-    await page.goto("/editions/london-desk");
+  test("coming soon finishes stay locked and unavailable sizes stay hidden", async ({ page }) => {
+    await page.goto("/editions/rooftop-geometry");
     await expect(page.getByTestId("finish-matte-black")).toHaveAttribute("aria-pressed", "true");
     await expect(page.getByTestId("finish-natural-oak")).toBeDisabled();
     await expect(page.getByTestId("finish-smoked-walnut")).toBeDisabled();
     await expect(page.getByTestId("finish-natural-oak")).toContainText("Coming soon");
     await page.getByTestId("finish-natural-oak").click({ force: true });
     await expect(page.getByTestId("finish-matte-black")).toHaveAttribute("aria-pressed", "true");
-    await expect(page.getByTestId("tilt-frame")).toHaveClass(/finish-matte-black/);
-    await page.getByTestId("room-view-dusk").click();
-    await expect(page.getByTestId("studio-stage")).toHaveAttribute("data-view", "dusk");
-    await page.getByTestId("room-view-craft").click();
-    await expect(page.getByTestId("studio-stage")).toHaveAttribute("data-view", "craft");
-    await page.getByTestId("room-view-daylight").click();
-    await expect(page.getByTestId("studio-stage")).toHaveAttribute("data-view", "daylight");
-    await page.getByTestId("led-toggle").click();
-    await expect(page.getByTestId("studio-stage")).toHaveAttribute("data-led", "on");
+    await expect(page.getByTestId("size-A3")).toBeVisible();
+    await expect(page.getByTestId("size-A2")).toBeVisible();
+    await expect(page.getByTestId("size-50x70")).toHaveCount(0);
+    await expect(page.getByTestId("tilt-frame")).toHaveCount(0);
+    await expect(page.getByTestId("led-toggle")).toHaveCount(0);
     await expectNoSupplierLeak(page);
   });
 
   test("bag persists across reload for purchasable finishes", async ({ page }) => {
-    await page.goto("/editions/compounding-hours");
+    await page.goto("/editions/crystal-palace-upper-gallery");
     await page.getByTestId("size-50x70").click();
     await page.getByTestId("finish-matte-black").click();
     await page.getByTestId("add-to-bag").click();
@@ -98,20 +83,19 @@ test.describe("edition studio and bag", () => {
     await page.getByRole("button", { name: "Close", exact: true }).click();
     await page.getByTestId("size-A2").click();
     await page.getByTestId("add-to-bag").click();
-    await expect(page.getByTestId("bag-line-compounding-hours-50x70-matte-black")).toBeVisible();
-    await expect(page.getByTestId("bag-line-compounding-hours-A2-matte-black")).toBeVisible();
+    await expect(page.getByTestId("bag-line-crystal-palace-upper-gallery-50x70-matte-black")).toBeVisible();
+    await expect(page.getByTestId("bag-line-crystal-palace-upper-gallery-A2-matte-black")).toBeVisible();
     await page.reload();
     await page.getByTestId("bag-open").click();
-    await expect(page.getByTestId("bag-line-compounding-hours-50x70-matte-black")).toBeVisible();
-    await expect(page.getByTestId("bag-line-compounding-hours-A2-matte-black")).toBeVisible();
+    await expect(page.getByTestId("bag-line-crystal-palace-upper-gallery-50x70-matte-black")).toBeVisible();
+    await expect(page.getByTestId("bag-line-crystal-palace-upper-gallery-A2-matte-black")).toBeVisible();
   });
 
   test("checkout payload keeps sizes separate and omits LED lighting", async ({ page }) => {
-    await page.goto("/editions/zero-excuses");
-    await page.getByTestId("led-toggle").click();
+    await page.goto("/editions/el-capitan");
     await page.getByTestId("add-to-bag").click();
     await page.getByRole("button", { name: "Close", exact: true }).click();
-    await page.getByTestId("size-A3").click();
+    await page.getByTestId("size-A2").click();
     await page.getByTestId("add-to-bag").click();
 
     const requestPromise = page.waitForRequest((request) => request.url().includes("/api/checkout") && request.method() === "POST");
@@ -122,12 +106,6 @@ test.describe("edition studio and bag", () => {
     expect(body.items.map((item) => item.finish)).toEqual(["matte-black", "matte-black"]);
     expect(JSON.stringify(body)).not.toMatch(/led|lighting/i);
     await expect(page.getByTestId("bag-drawer").getByRole("alert")).toBeVisible();
-  });
-
-  test("gyroscope toggle stays off desktop browsers", async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name !== "desktop", "desktop gyro");
-    await page.goto("/editions/millionaire-loading");
-    await expect(page.getByTestId("gyro-toggle")).toHaveCount(0);
   });
 });
 
@@ -162,17 +140,22 @@ test.describe("trust, legal, and technical pages", () => {
     expect(csv.status()).toBe(404);
   });
 
-  test("robots, sitemap, favicon, and social tags are present", async ({ page }) => {
+  test("robots, sitemap, favicon, cache, and social tags are present", async ({ page }) => {
     const robots = await page.request.get("/robots.txt");
     expect(robots.ok()).toBeTruthy();
     expect(await robots.text()).toMatch(/sitemap/i);
 
     const sitemap = await page.request.get("/sitemap.xml");
     expect(sitemap.ok()).toBeTruthy();
-    expect(await sitemap.text()).toContain("/editions/millionaire-loading");
+    expect(await sitemap.text()).toContain("/editions/fog-study-toronto-dominion");
 
     const favicon = await page.request.get("/favicon.ico");
     expect(favicon.ok()).toBeTruthy();
+
+    const image = await page.request.get("/images/v4/fog-study-toronto-dominion-v4-640.avif");
+    expect(image.ok()).toBeTruthy();
+    expect(image.headers()["cache-control"]).toContain("max-age=31536000");
+    expect(image.headers()["cache-control"]).toContain("immutable");
 
     await page.goto("/");
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", /Noir Vault/);
@@ -185,8 +168,8 @@ test.describe("trust, legal, and technical pages", () => {
     await expect(page.locator('meta[name="twitter:description"]')).toHaveAttribute("content", /.+/);
     await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute("content", /og\.jpg|twitter-image|opengraph-image/);
 
-    await page.goto("/editions/london-desk");
-    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", /London Desk/);
+    await page.goto("/editions/crystal-palace-upper-gallery");
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", /Crystal Palace/);
     await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary_large_image");
   });
 
@@ -206,12 +189,12 @@ test.describe("trust, legal, and technical pages", () => {
 
     const paths = [
       "/",
-      "/editions/millionaire-loading",
-      "/editions/silent-leverage",
-      "/editions/compounding-hours",
-      "/editions/london-desk",
-      "/editions/asymmetric-risk",
-      "/editions/zero-excuses",
+      "/editions/fog-study-toronto-dominion",
+      "/editions/rooftop-geometry",
+      "/editions/crystal-palace-upper-gallery",
+      "/editions/karnak-colonnade",
+      "/editions/mediterranean-horizon-mount-agde",
+      "/editions/el-capitan",
       "/delivery",
       "/returns",
       "/privacy",
