@@ -1,8 +1,24 @@
 export const SIZES = [
-  { id: "A3", label: "A3", widthMm: 297, heightMm: 420, widthCm: 29.7, heightCm: 42, pricePence: 8900 },
-  { id: "A2", label: "A2", widthMm: 420, heightMm: 594, widthCm: 42, heightCm: 59.4, pricePence: 13900 },
-  { id: "50x70", label: "50×70", widthMm: 500, heightMm: 700, widthCm: 50, heightCm: 70, pricePence: 16900 },
-  { id: "A1", label: "A1", widthMm: 594, heightMm: 841, widthCm: 59.4, heightCm: 84.1, pricePence: 19900 },
+  {
+    id: "a4",
+    label: "A4",
+    pill: "Small · A4 · £59",
+    widthMm: 210,
+    heightMm: 300,
+    widthCm: 21,
+    heightCm: 30,
+    pricePence: 5900,
+  },
+  {
+    id: "50x70",
+    label: "50×70",
+    pill: "Large · 50×70 · £169",
+    widthMm: 500,
+    heightMm: 700,
+    widthCm: 50,
+    heightCm: 70,
+    pricePence: 16900,
+  },
 ] as const;
 
 export type SizeId = (typeof SIZES)[number]["id"];
@@ -14,8 +30,15 @@ export const FRAME_FACE_MM = 20;
 export const MAX_QTY = 99;
 export const MAX_LINES = 30;
 
+export function normalizeSizeId(value: string) {
+  const trimmed = value.trim();
+  if (trimmed.toLowerCase() === "a4") return "a4";
+  return trimmed;
+}
+
 export function isSizeId(value: string): value is SizeId {
-  return SIZES.some((size) => size.id === value);
+  const normalized = normalizeSizeId(value);
+  return SIZES.some((size) => size.id === normalized);
 }
 
 export function getSize(id: SizeId): FrameSize {

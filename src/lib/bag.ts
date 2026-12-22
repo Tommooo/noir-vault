@@ -1,9 +1,10 @@
 import { isArtworkSlug, isSizeAvailable } from "@/lib/artworks";
 import { DEFAULT_FINISH_ID, isPurchasableFinish, resolveFinishId, type FinishId } from "@/lib/finishes";
-import { isSizeId, MAX_LINES, MAX_QTY, type SizeId } from "@/lib/sizes";
+import { isSizeId, MAX_LINES, MAX_QTY, normalizeSizeId, type SizeId } from "@/lib/sizes";
 
-export const BAG_STORAGE_KEY = "nv.bag.v5";
-export const LEGACY_BAG_STORAGE_KEY = "nv.bag.v3";
+export const BAG_STORAGE_KEY = "nv.bag.v51";
+export const LEGACY_BAG_STORAGE_KEY = "nv.bag.v5";
+export const LEGACY_BAG_STORAGE_KEYS = ["nv.bag.v5", "nv.bag.v3"] as const;
 
 export type BagLine = {
   artworkId: string;
@@ -35,7 +36,7 @@ export function restoreBag(raw: string | null): BagLine[] {
     const row = asRecord(entry);
     if (!row) continue;
     const artworkId = typeof row.artworkId === "string" ? row.artworkId : "";
-    const size = typeof row.size === "string" ? row.size : "";
+    const size = normalizeSizeId(typeof row.size === "string" && row.size ? row.size : "50x70");
     const quantity = Number(row.quantity);
     if (!isArtworkSlug(artworkId) || !isSizeId(size) || !isSizeAvailable(artworkId, size)) continue;
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QTY) continue;
@@ -69,11 +70,14 @@ export function readStoredBag(): string | null {
   try {
     const current = localStorage.getItem(BAG_STORAGE_KEY);
     if (current) return current;
-    const legacy = localStorage.getItem(LEGACY_BAG_STORAGE_KEY);
-    if (!legacy) return null;
-    const migrated = restoreBag(legacy);
-    localStorage.setItem(BAG_STORAGE_KEY, JSON.stringify(migrated));
-    return JSON.stringify(migrated);
+    for (const key of LEGACY_BAG_STORAGE_KEYS) {
+      const legacy = localStorage.getItem(key);
+      if (!legacy) continue;
+      const migrated = restoreBag(legacy);
+      localStorage.setItem(BAG_STORAGE_KEY, JSON.stringify(migrated));
+      return JSON.stringify(migrated);
+    }
+    return null;
   } catch {
     return null;
   }

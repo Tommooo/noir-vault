@@ -53,7 +53,7 @@ export function quoteCart(input: QuoteInput[]): CartQuote {
   }));
   const quantity = lines.reduce((sum, line) => sum + line.quantity, 0);
   const goodsPence = lines.reduce((sum, line) => sum + line.linePence, 0);
-  const freeShipping = goodsPence >= FREE_SHIPPING_PENCE;
+  const freeShipping = goodsPence > 0;
   const shippingPence = goodsPence === 0 || freeShipping ? 0 : SHIPPING_PENCE;
 
   return {

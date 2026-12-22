@@ -1,8 +1,8 @@
 import type { SizeId } from "@/lib/sizes";
 
-export const IMAGE_WIDTHS = [320, 640, 818] as const;
-export const ART_WIDTH = 818;
-export const ART_HEIGHT = 1106;
+export const IMAGE_WIDTHS = [640, 1280, 1636, 2454] as const;
+export const ART_WIDTH = 2454;
+export const ART_HEIGHT = 3318;
 
 export type Artwork = {
   slug: string;
@@ -23,7 +23,7 @@ export const PRODUCT = {
   width: ART_WIDTH,
   height: ART_HEIGHT,
   alt: "Millionaire Loading shadow-box artwork with banded $100 stacks, a key fob, a gold bar, a pistol, and a pile of banknotes inside a white LED perimeter",
-  sizes: ["A3", "A2", "50x70", "A1"],
+  sizes: ["a4", "50x70"],
 } as const satisfies Artwork;
 
 export const artworks = [PRODUCT] as const;
@@ -39,9 +39,10 @@ export function getArtwork(slug: string) {
 }
 
 function fileWidth(width: number) {
-  if (width <= 320) return 320;
   if (width <= 640) return 640;
-  return 960;
+  if (width <= 1280) return 1280;
+  if (width <= 1636) return 1636;
+  return 2454;
 }
 
 export function artworkFile(slug: string, width: number, format: "avif" | "webp") {
@@ -53,7 +54,7 @@ export function artworkSrcSet(slug: string, format: "avif" | "webp") {
 }
 
 export function artworkSrc(slug: string, size: "full" | "sm" = "full") {
-  return artworkFile(slug, size === "sm" ? 320 : 640, "webp");
+  return artworkFile(slug, size === "sm" ? 640 : 1280, "webp");
 }
 
 export function isSizeAvailable(slug: string, sizeId: string) {
@@ -68,5 +69,5 @@ export function defaultSizeFor(slug: string): SizeId {
 
 export function largestSizeFor(slug: string): SizeId {
   const artwork = getArtwork(slug);
-  return artwork?.sizes[artwork.sizes.length - 1] ?? "A1";
+  return artwork?.sizes[artwork.sizes.length - 1] ?? "50x70";
 }

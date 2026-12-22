@@ -14,16 +14,18 @@ async function expectNoEditionNumbers(page: import("@playwright/test").Page) {
 test.describe("single-product storefront", () => {
   test("home paints Millionaire Loading as the only product", async ({ page }) => {
     await page.goto("/");
-    const hero = page.locator(".hero-stage img").first();
+    const hero = page.locator(".hero-print img").first();
     await expect(hero).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Millionaire Loading" })).toBeVisible();
-    await expect(page.getByText("Framed archival print · 20mm matte black wood")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Millionaire Loading" }).first()).toBeVisible();
     await expect(page.getByTestId("live-price")).toHaveText("£169");
     await expect(page.getByTestId("hero-print")).toHaveAttribute("data-size", "50x70");
-    await expect(page.getByTestId("size-A3")).toBeVisible();
-    await expect(page.getByTestId("size-A2")).toBeVisible();
-    await expect(page.getByTestId("size-50x70")).toBeVisible();
-    await expect(page.getByTestId("size-A1")).toBeVisible();
+    await expect(page.getByTestId("dimension-indicator")).toContainText("50 × 70 cm");
+    await expect(page.getByTestId("size-a4")).toHaveText("Small · A4 · £59");
+    await expect(page.getByTestId("size-50x70")).toHaveText("Large · 50×70 · £169");
+    await expect(page.getByTestId("size-A3")).toHaveCount(0);
+    await expect(page.getByTestId("size-A2")).toHaveCount(0);
+    await expect(page.getByTestId("size-A1")).toHaveCount(0);
+    await expect(page.getByTestId("wall-band")).toHaveCount(0);
     await expect(page.getByTestId("buy-now")).toBeVisible();
     await expect(page.getByTestId("add-to-bag")).toBeVisible();
     await expect(page.locator('link[rel="preload"][as="image"]')).toHaveCount(1);
@@ -32,52 +34,41 @@ test.describe("single-product storefront", () => {
     await expectNoEditionNumbers(page);
   });
 
-  test("size switching updates price and scale", async ({ page }) => {
+  test("size toggle updates price and Buy Now posts the selected size", async ({ page }) => {
     await page.goto("/");
-    const print = page.getByTestId("hero-print");
-    const before = Number(await print.getAttribute("data-scale"));
-    await page.getByTestId("size-A3").click();
-    await expect(page.getByTestId("live-price")).toHaveText("£89");
-    await expect(print).toHaveAttribute("data-size", "A3");
-    await expect(page.getByTestId("dimension-indicator")).toContainText("29.7 × 42 cm");
-    const afterA3 = Number(await print.getAttribute("data-scale"));
-    expect(afterA3).toBeLessThan(before);
-
-    await page.getByTestId("size-A1").click();
-    await expect(page.getByTestId("live-price")).toHaveText("£199");
-    await expect(print).toHaveAttribute("data-size", "A1");
-    const afterA1 = Number(await print.getAttribute("data-scale"));
-    expect(afterA1).toBeGreaterThan(before);
-    await expect(page.getByTestId("wall-print")).toHaveAttribute("data-size", "A1");
-  });
-
-  test("Buy Now posts the selected size and Add to Bag opens the drawer", async ({ page }) => {
-    await page.goto("/");
-    await page.getByTestId("size-A2").click();
+    await page.getByTestId("size-a4").click();
+    await expect(page.getByTestId("live-price")).toHaveText("£59");
+    await expect(page.getByTestId("hero-print")).toHaveAttribute("data-size", "a4");
+    await expect(page.getByTestId("dimension-indicator")).toContainText("21 × 30 cm");
 
     const buyRequest = page.waitForRequest((request) => request.url().includes("/api/checkout") && request.method() === "POST");
     await page.getByTestId("buy-now").click();
     const request = await buyRequest;
     const body = request.postDataJSON() as { items: Array<Record<string, unknown>> };
     expect(body.items).toEqual([
-      { artworkId: "millionaire-loading", size: "A2", finish: "matte-black", quantity: 1 },
+      { artworkId: "millionaire-loading", size: "a4", finish: "matte-black", quantity: 1 },
     ]);
     await expect(page.locator("p.alert")).toBeVisible();
 
     await page.getByTestId("add-to-bag").click();
     await expect(page.getByTestId("bag-drawer")).toBeVisible();
-    await expect(page.getByTestId("bag-line-millionaire-loading-A2-matte-black")).toBeVisible();
+    await expect(page.getByTestId("bag-line-millionaire-loading-a4-matte-black")).toBeVisible();
     await page.getByRole("button", { name: "Close", exact: true }).click();
+
     await page.getByTestId("size-50x70").click();
+    await expect(page.getByTestId("live-price")).toHaveText("£169");
     await page.getByTestId("add-to-bag").click();
     await expect(page.getByTestId("bag-line-millionaire-loading-50x70-matte-black")).toBeVisible();
+    await page.getByRole("button", { name: "Close", exact: true }).click();
 
     const checkoutRequest = page.waitForRequest(
       (item) => item.url().includes("/api/checkout") && item.method() === "POST",
     );
+    await page.getByTestId("add-to-bag").click();
     await page.getByTestId("checkout-btn").click();
     const bagBody = (await checkoutRequest).postDataJSON() as { items: Array<Record<string, unknown>> };
     expect(bagBody.items).toHaveLength(2);
+    expect(bagBody.items.map((item) => item.size).sort()).toEqual(["50x70", "a4"]);
     expect(JSON.stringify(bagBody)).not.toMatch(/led|lighting/i);
   });
 
@@ -86,7 +77,7 @@ test.describe("single-product storefront", () => {
     expect([307, 308]).toContain(response.status());
     await page.goto("/editions/el-capitan");
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.getByRole("heading", { name: "Millionaire Loading" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Millionaire Loading" }).first()).toBeVisible();
   });
 });
 
@@ -129,6 +120,9 @@ test.describe("trust, legal, and technical pages", () => {
     expect(image.ok()).toBeTruthy();
     expect(image.headers()["cache-control"]).toContain("max-age=31536000");
     expect(image.headers()["cache-control"]).toContain("immutable");
+
+    const retina = await page.request.get("/images/v5/millionaire-loading-v5-2454.webp");
+    expect(retina.ok()).toBeTruthy();
 
     await page.goto("/");
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", /Noir Vault/);

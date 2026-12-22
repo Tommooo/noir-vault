@@ -14,7 +14,7 @@ export default function Picture({
       <source type="image/avif" srcSet={artworkSrcSet(PRODUCT.slug, "avif")} sizes={sizes} />
       <source type="image/webp" srcSet={artworkSrcSet(PRODUCT.slug, "webp")} sizes={sizes} />
       <img
-        src="/images/v5/millionaire-loading-v5-640.webp"
+        src="/images/v5/millionaire-loading-v5-1280.webp"
         alt={PRODUCT.alt}
         width={PRODUCT.width}
         height={PRODUCT.height}

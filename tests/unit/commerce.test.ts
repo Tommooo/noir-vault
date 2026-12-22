@@ -6,25 +6,24 @@ import { isPurchasableFinish } from "../../src/lib/finishes";
 import { isSizeAvailable, PRODUCT } from "../../src/lib/artworks";
 import { SIZES } from "../../src/lib/sizes";
 
-describe("pricing ladder", () => {
-  it("keeps the v5 GBP sizes", () => {
+describe("pricing", () => {
+  it("sells Small A4 at £59 and Large 50 × 70 cm at £169", () => {
     expect(SIZES.map((size) => [size.id, size.pricePence])).toEqual([
-      ["A3", 8900],
-      ["A2", 13900],
+      ["a4", 5900],
       ["50x70", 16900],
-      ["A1", 19900],
     ]);
   });
 });
 
 describe("single product", () => {
-  it("offers Millionaire Loading in the four framed sizes", () => {
+  it("offers Millionaire Loading in A4 and 50 × 70 cm only", () => {
     expect(PRODUCT.slug).toBe("millionaire-loading");
-    expect(isSizeAvailable("millionaire-loading", "A3")).toBe(true);
+    expect(isSizeAvailable("millionaire-loading", "a4")).toBe(true);
     expect(isSizeAvailable("millionaire-loading", "50x70")).toBe(true);
-    expect(isSizeAvailable("millionaire-loading", "A1")).toBe(true);
-    expect(isSizeAvailable("millionaire-loading", "A0")).toBe(false);
-    expect(isSizeAvailable("fog-study-toronto-dominion", "A3")).toBe(false);
+    expect(isSizeAvailable("millionaire-loading", "A3")).toBe(false);
+    expect(isSizeAvailable("millionaire-loading", "A2")).toBe(false);
+    expect(isSizeAvailable("millionaire-loading", "A1")).toBe(false);
+    expect(isSizeAvailable("fog-study-toronto-dominion", "50x70")).toBe(false);
   });
 });
 
@@ -37,57 +36,75 @@ describe("finishes", () => {
 });
 
 describe("bag restore", () => {
-  it("keeps Millionaire Loading lines and drops retired editions", () => {
+  it("keeps A4 and 50 × 70 lines and drops retired sizes and editions", () => {
     const lines = restoreBag(
       JSON.stringify([
+        { artworkId: "millionaire-loading", size: "A4", quantity: 1 },
         { artworkId: "millionaire-loading", size: "50x70", quantity: 1 },
+        { artworkId: "millionaire-loading", size: "A3", quantity: 1 },
         { artworkId: "fog-study-toronto-dominion", size: "A3", quantity: 1 },
       ]),
     );
     expect(lines).toEqual([
+      { artworkId: "millionaire-loading", size: "a4", finish: "matte-black", quantity: 1 },
       { artworkId: "millionaire-loading", size: "50x70", finish: "matte-black", quantity: 1 },
     ]);
   });
 
   it("does not add unknown finishes", () => {
     const next = addBagLine(
-      [{ artworkId: "millionaire-loading", size: "A2", finish: "matte-black", quantity: 1 }],
-      { artworkId: "millionaire-loading", size: "A2", finish: "natural-oak" as "matte-black", quantity: 1 },
+      [{ artworkId: "millionaire-loading", size: "50x70", finish: "matte-black", quantity: 1 }],
+      { artworkId: "millionaire-loading", size: "50x70", finish: "natural-oak" as "matte-black", quantity: 1 },
     );
     expect(next).toHaveLength(1);
-    expect(lineKey(next[0])).toBe("millionaire-loading:A2:matte-black");
+    expect(lineKey(next[0])).toBe("millionaire-loading:50x70:matte-black");
   });
 });
 
 describe("checkout payload", () => {
-  it("validates size and price server-side and keeps sizes as separate Stripe lines", () => {
+  it("defaults to 50 × 70 cm, prices both sizes server-side, and maps SKUs", () => {
     const blocked = normalizeCheckoutItems([
-      { artworkId: "millionaire-loading", size: "A0", finish: "matte-black", quantity: 1 },
+      { artworkId: "millionaire-loading", size: "A2", finish: "matte-black", quantity: 1 },
     ]);
     expect(blocked.ok).toBe(false);
 
     const retired = normalizeCheckoutItems([
-      { artworkId: "el-capitan", size: "A3", finish: "matte-black", quantity: 1 },
+      { artworkId: "el-capitan", size: "50x70", finish: "matte-black", quantity: 1 },
     ]);
     expect(retired.ok).toBe(false);
 
     const built = normalizeCheckoutItems([
-      { artworkId: "millionaire-loading", size: "50x70", finish: "matte-black", quantity: 1, lighting: "led" },
-      { artworkId: "millionaire-loading", size: "A2", finish: "matte-black", quantity: 1 },
+      { artworkId: "millionaire-loading", finish: "matte-black", quantity: 1, lighting: "led" },
+      { artworkId: "millionaire-loading", size: "A4", finish: "matte-black", quantity: 1 },
     ]);
     expect(built.ok).toBe(true);
     if (!built.ok) return;
     expect(built.quote.lines).toHaveLength(2);
-    expect(built.quote.lines.map((line) => line.unitPence)).toEqual([16900, 13900]);
+    expect(built.quote.lines.map((line) => [line.sizeId, line.unitPence])).toEqual([
+      ["50x70", 16900],
+      ["a4", 5900],
+    ]);
     expect(built.quote.shippingPence).toBe(0);
     const items = stripeLineItems(built.quote);
     expect(items.map((item) => item.price_data.product_data.metadata.sku)).toEqual([
       skuFor("millionaire-loading", "50x70", "matte-black"),
-      skuFor("millionaire-loading", "A2", "matte-black"),
+      skuFor("millionaire-loading", "a4", "matte-black"),
     ]);
+    expect(skuFor("millionaire-loading", "a4", "matte-black")).toBe("NV-millionaire-loading-a4-matte-black");
+    expect(skuFor("millionaire-loading", "50x70", "matte-black")).toBe("NV-millionaire-loading-50x70-matte-black");
     const payload = JSON.stringify(items);
     expect(payload).not.toMatch(/led|lighting/i);
     expect(payload.toLowerCase()).not.toContain("eframe");
+  });
+
+  it("keeps free UK delivery on a single A4 print", () => {
+    const built = normalizeCheckoutItems([
+      { artworkId: "millionaire-loading", size: "a4", finish: "matte-black", quantity: 1 },
+    ]);
+    expect(built.ok).toBe(true);
+    if (!built.ok) return;
+    expect(built.quote.goodsPence).toBe(5900);
+    expect(built.quote.shippingPence).toBe(0);
   });
 });
 
@@ -97,9 +114,9 @@ describe("fulfilment CSV helper", () => {
       id: "NV-100001",
       demo: false,
       createdAt: "2026-12-22T12:00:00.000Z",
-      goodsPence: 30800,
+      goodsPence: 22800,
       shippingPence: 0,
-      totalPence: 30800,
+      totalPence: 22800,
       lines: [
         {
           slug: "millionaire-loading",
@@ -116,21 +133,21 @@ describe("fulfilment CSV helper", () => {
         },
         {
           slug: "millionaire-loading",
-          sizeId: "A2",
+          sizeId: "a4",
           finishId: "matte-black",
           name: "Millionaire Loading",
-          sizeLabel: "A2",
+          sizeLabel: "A4",
           finishLabel: "Matte Black",
-          widthMm: 420,
-          heightMm: 594,
+          widthMm: 210,
+          heightMm: 300,
           quantity: 1,
-          unitPence: 13900,
-          linePence: 13900,
+          unitPence: 5900,
+          linePence: 5900,
         },
       ],
     });
     expect(csv).toContain("NV-millionaire-loading-50x70-matte-black");
-    expect(csv).toContain("NV-millionaire-loading-A2-matte-black");
+    expect(csv).toContain("NV-millionaire-loading-a4-matte-black");
     expect(csv).toContain("Matte black wood gallery moulding");
     expect(csv.toLowerCase()).not.toContain("led");
     expect(csv.toLowerCase()).not.toContain("lighting");
