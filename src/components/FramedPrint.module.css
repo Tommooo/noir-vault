@@ -2,11 +2,14 @@
   position: relative;
   width: 100%;
   background:
-    linear-gradient(90deg, #fff4, transparent 1px, transparent calc(100% - 1px), #fff2),
-    linear-gradient(116deg, #313133, #171719 29%, #09090a 67%, #1b1b1c);
+    linear-gradient(145deg, #454549 0%, #1c1c1f 22%, #0a0a0c 58%, #1a1a1d 100%);
+  box-shadow:
+    inset 0 1px 0 #ffffff3d,
+    inset 1px 0 0 #ffffff1c,
+    inset -1px 0 0 #000000d9,
+    inset 0 -1px 0 #000000f0;
 }
 
-/* The horizontal rails meet the stiles at a 45° mitre. */
 .frame::before,
 .frame::after {
   content: "";
@@ -14,33 +17,49 @@
   inset: 0 0 auto;
   height: var(--rail-y);
   clip-path: polygon(0 0, 100% 0, calc(100% - var(--rail)) 100%, var(--rail) 100%);
-  background: linear-gradient(100deg, #484849, #29292b 42%, #161618);
+  background: linear-gradient(180deg, #4a4a4e 0%, #2a2a2d 46%, #141416 100%);
   border-block: 1px solid;
-  border-color: #fff5 #0000 #0009;
+  border-color: #ffffff38 #0000 #000000b3;
 }
 
 .frame::after {
   inset: auto 0 0;
   transform: scaleY(-1);
-  background: linear-gradient(100deg, #171719, #101011 48%, #080809);
-  border-color: #ffffff13 #0000 #ffffff26;
+  background: linear-gradient(180deg, #1c1c1f, #101012 52%, #08080a);
+  border-color: #ffffff12 #0000 #ffffff1f;
 }
 
 .glass {
   position: absolute;
   inset: var(--rail-y) var(--rail);
-  background: #0b0b0b;
-  outline: 1px solid #000b;
+  background: #09090a;
+  outline: 1px solid #000000d9;
+}
+
+.glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, #000000d4, transparent 9px, transparent calc(100% - 4px), #00000073),
+    linear-gradient(90deg, #000000c2, transparent 6px, transparent calc(100% - 4px), #00000073);
 }
 
 .glass::after {
   content: "";
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(180deg, #000c, transparent 7px, transparent calc(100% - 3px), #0006),
-    linear-gradient(90deg, #000b, transparent 5px, transparent calc(100% - 3px), #0006),
-    linear-gradient(125deg, #ffffff11, transparent 36%, transparent 75%, #ffffff04);
+  pointer-events: none;
+  background: linear-gradient(
+    118deg,
+    #ffffff00 0%,
+    #ffffff00 34%,
+    #ffffff1c 46%,
+    #ffffff08 52%,
+    #ffffff00 64%,
+    #ffffff00 100%
+  );
 }
 
 .glass img {

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import ArtworkViewer from "@/components/ArtworkViewer";
 import { BagIcon } from "@/components/BagButton";
 import { useBag } from "@/components/BagProvider";
@@ -16,18 +16,39 @@ import { DELIVERY_TIME } from "@/lib/site";
 import { DEFAULT_SIZE_ID, formatDimensions, getSize, overallMm, SIZES, type SizeId } from "@/lib/sizes";
 import styles from "./ProductShowcase.module.css";
 
-const HERO_SIZES = "(max-width: 899px) min(64vw, 420px), min(33vw, 550px)";
+const HERO_SIZES = "(max-width: 899px) min(58vw, 280px), min(34vw, 520px)";
 
-function Delivery() {
+function SizeToggle({
+  sizeId,
+  onSelect,
+  buying,
+  final = false,
+}: {
+  sizeId: SizeId;
+  onSelect: (id: SizeId) => void;
+  buying: boolean;
+  final?: boolean;
+}) {
   return (
-    <Link className={styles.delivery} href="/shipping">
-      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4">
-        <path d="M3.5 17H2V5h13v12H8m7-9h4l3 4v5h-1.5m-5.5 0h1m-1-5h7" />
-        <circle cx="5.75" cy="17.5" r="2.25" />
-        <circle cx="18.25" cy="17.5" r="2.25" />
-      </svg>
-      Free tracked UK delivery <span>·</span> {DELIVERY_TIME}
-    </Link>
+    <div className={styles.sizes} role="group" aria-label="Print size" data-active={sizeId}>
+      <span className={styles.thumb} aria-hidden="true" />
+      {SIZES.map((size) => (
+        <button
+          key={size.id}
+          type="button"
+          data-testid={`${final ? "final-" : ""}size-${size.id}`}
+          aria-pressed={sizeId === size.id}
+          disabled={buying}
+          onClick={() => onSelect(size.id)}
+        >
+          <span>
+            {size.id === "a4" ? "Small · A4" : "Large · 50×70"}
+          </span>
+          <strong>{formatGBP(size.pricePence)}</strong>
+          <small>{formatDimensions(size, PRODUCT.orientation)}</small>
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -48,35 +69,27 @@ function PurchaseControls({
   error?: string;
   final?: boolean;
 }) {
+  const size = getSize(sizeId);
   return (
     <>
-      <div className={styles.sizes} role="group" aria-label="Print size">
-        {SIZES.map((size) => (
-          <button
-            key={size.id}
-            type="button"
-            data-testid={`${final ? "final-" : ""}size-${size.id}`}
-            aria-pressed={sizeId === size.id}
-            disabled={buying}
-            onClick={() => onSelect(size.id)}
-          >
-            <span>{size.name}</span>
-            <strong>{formatGBP(size.pricePence)}</strong>
-            <small data-testid={!final && size.id === sizeId ? "dimension-indicator" : undefined}>
-              {formatDimensions(size, PRODUCT.orientation)}
-            </small>
-          </button>
-        ))}
-      </div>
+      {!final && (
+        <p className={styles.meta}>
+          <span data-testid="dimension-indicator">{formatDimensions(size, PRODUCT.orientation)}</span>
+          <span aria-hidden="true">·</span>
+          <span data-testid="live-price" aria-live="polite">
+            {formatGBP(size.pricePence)}
+          </span>
+        </p>
+      )}
+      <SizeToggle sizeId={sizeId} onSelect={onSelect} buying={buying} final={final} />
       <div className={styles.actions}>
         <button type="button" className="cta" data-testid={final ? "buy-now-final" : "buy-now"} disabled={buying} onClick={() => buyNow(final)}>
-          {buying ? "Connecting…" : (
+          {buying ? "Connecting…" : final ? (
             <>
-              Buy Now <span aria-hidden="true">—</span>
-              <span data-testid={final ? undefined : "live-price"} aria-live="polite">
-                {formatGBP(getSize(sizeId).pricePence)}
-              </span>
+              Buy Now <span aria-hidden="true">—</span> {formatGBP(size.pricePence)}
             </>
+          ) : (
+            "Buy Now"
           )}
         </button>
         <button
@@ -91,27 +104,54 @@ function PurchaseControls({
         </button>
       </div>
       {error && <p role="alert" className="alert">{error}</p>}
-      <Delivery />
+      <Link className={styles.delivery} href="/shipping">
+        Free tracked UK delivery · {DELIVERY_TIME}
+      </Link>
     </>
   );
 }
 
-function SizeDrawing({ sizeId }: { sizeId: SizeId }) {
+function SizeComparison({
+  sizeId,
+  onSelect,
+  buying,
+}: {
+  sizeId: SizeId;
+  onSelect: (id: SizeId) => void;
+  buying: boolean;
+}) {
   const large = overallMm(getSize("50x70"));
   return (
-    <div className={styles.drawing} data-testid="size-drawing" aria-hidden="true">
+    <div className={styles.comparison} data-testid="size-drawing">
       {SIZES.map((size) => {
         const { widthMm, heightMm } = overallMm(size);
+        const selected = sizeId === size.id;
         return (
-          <div
+          <button
             key={size.id}
-            className={styles.outline}
-            data-selected={sizeId === size.id}
-            style={{ width: `${100 * widthMm / large.widthMm}%`, height: `${100 * heightMm / large.heightMm}%` }}
+            type="button"
+            className={styles.scaleFrame}
+            data-selected={selected}
+            aria-pressed={selected}
+            disabled={buying}
+            onClick={() => onSelect(size.id)}
+            data-size={size.id}
+            style={{
+              ["--scale" as string]: `${widthMm / large.widthMm}`,
+              aspectRatio: `${widthMm} / ${heightMm}`,
+            }}
           >
-            <span>{widthMm / 10} cm</span>
-            <span>{heightMm / 10} cm</span>
-          </div>
+            <span className={styles.scaleName}>{size.id === "a4" ? "A4" : "Statement"}</span>
+            <span className={styles.scaleDim}>
+              {size.widthCm} × {size.heightCm} cm
+            </span>
+            <span className={styles.calloutX} aria-hidden="true">
+              {size.widthCm} cm
+            </span>
+            <span className={styles.calloutY} aria-hidden="true">
+              {size.heightCm} cm
+            </span>
+          </button>
         );
       })}
     </div>
@@ -120,11 +160,12 @@ function SizeDrawing({ sizeId }: { sizeId: SizeId }) {
 
 export default function ProductShowcase() {
   const [sizeId, setSizeId] = useState<SizeId>(DEFAULT_SIZE_ID);
-  const { widthMm, heightMm } = overallMm(getSize(sizeId));
+  const [buying, setBuying] = useState(false);
+  const [sticky, setSticky] = useState(false);
+  const [error, setError] = useState<{ final: boolean; message: string } | null>(null);
   const story = useRef<HTMLDivElement>(null);
   const { add } = useBag();
-  const [buying, setBuying] = useState(false);
-  const [error, setError] = useState<{ final: boolean; message: string } | null>(null);
+  const size = getSize(sizeId);
   const item = { artworkId: PRODUCT.slug, size: sizeId, finish: DEFAULT_FINISH_ID, quantity: 1 };
 
   async function buyNow(final: boolean) {
@@ -153,22 +194,38 @@ export default function ProductShowcase() {
     },
   };
 
-  useLayoutEffect(() => {
+  useEffect(() => {
+    const dock = document.querySelector<HTMLElement>("[data-testid='buy-dock']");
+    const footer = document.querySelector<HTMLElement>(".site-footer");
+    if (!dock) return;
+    let dockVisible = true;
+    let footerVisible = false;
+    const sync = () => setSticky(!dockVisible && !footerVisible);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.target === dock) dockVisible = entry.isIntersecting;
+          if (entry.target === footer) footerVisible = entry.isIntersecting;
+        }
+        sync();
+      },
+      { threshold: 0.08 },
+    );
+    observer.observe(dock);
+    if (footer) observer.observe(footer);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
     const nodes = Array.from(story.current?.querySelectorAll<HTMLElement>("[data-phase]") ?? []);
     const reduce = matchMedia("(prefers-reduced-motion: reduce)");
     const reveal = (node: Element) => node.classList.add(styles.revealed);
-
-    if (reduce.matches) {
+    if (reduce.matches || CSS.supports("animation-timeline: view()")) {
       nodes.forEach(reveal);
       return;
     }
 
-    nodes.forEach((node) => {
-      const rect = node.getBoundingClientRect();
-      if (rect.top < window.innerHeight * 0.96 && rect.bottom > 0) reveal(node);
-    });
     document.documentElement.dataset.motion = "on";
-
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -177,12 +234,10 @@ export default function ProductShowcase() {
           observer.unobserve(entry.target);
         }
       },
-      { threshold: 0.08, rootMargin: "0px 0px -4% 0px" },
+      { threshold: 0.12, rootMargin: "0px 0px -6% 0px" },
     );
-    nodes.forEach((node) => {
-      if (!node.classList.contains(styles.revealed)) observer.observe(node);
-    });
-    const fallback = window.setTimeout(() => nodes.forEach(reveal), 2200);
+    nodes.forEach((node) => observer.observe(node));
+    const fallback = window.setTimeout(() => nodes.forEach(reveal), 2400);
     return () => {
       observer.disconnect();
       window.clearTimeout(fallback);
@@ -196,69 +251,76 @@ export default function ProductShowcase() {
       <section className={styles.hero} aria-labelledby="print-title">
         <div className={styles.scene}>
           <FlutterBills />
-          <div className={`hero-print ${styles.print}`} data-testid="hero-print" data-size={sizeId}>
-            <FramedPrint sizes={HERO_SIZES} priority sizeId={sizeId} />
+          <div className={styles.stage}>
+            <div className={`hero-print ${styles.print}`} data-testid="hero-print" data-size={sizeId}>
+              <FramedPrint sizes={HERO_SIZES} priority sizeId={sizeId} />
+            </div>
+            <ArtworkViewer />
           </div>
-          <ArtworkViewer />
         </div>
         <div className={`buy-dock ${styles.order}`} data-testid="buy-dock">
           <p className="kicker">Framed archival print</p>
-          <h1 id="print-title">Millionaire <em>Loading</em></h1>
-          <p className={styles.finish}>20 mm matte black solid wood frame</p>
+          <h1 id="print-title">Millionaire Loading</h1>
+          <p className={styles.finish}>20 mm matte black wood</p>
           <PurchaseControls {...controls} error={!error?.final ? error?.message : undefined} />
         </div>
-        <a href="#details" className={styles.explore}>
-          The details
-          <svg width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="currentColor" aria-hidden="true">
-            <path d="M8 1v15M2 10l6 6 6-6" />
-          </svg>
-        </a>
       </section>
 
       <div ref={story} className={styles.story}>
-        <section id="details" className={styles.materials} aria-labelledby="details-title">
-          <div className={styles.macro} data-testid="details-macro" aria-hidden="true" data-phase>
-            <div><FramedPrint sizes="(max-width: 899px) min(98vw, 420px), 860px" /></div>
+        <section id="size-guide" className={styles.guide} data-testid="checkout-beat" aria-labelledby="size-title">
+          <div className={styles.guideCopy} data-phase>
+            <p className="kicker">True scale</p>
+            <h2 id="size-title">Two sizes</h2>
+            <p className={styles.measure}>
+              {size.widthCm} × {size.heightCm} cm print, 20 mm frame
+            </p>
           </div>
-          <div className={styles.specs} data-testid="details-specs" data-phase>
-            <p className="kicker">Framed in the UK</p>
-            <h2 id="details-title">The <em>details</em></h2>
-            <dl>
-              <div>
-                <dt>Print</dt>
-                <dd>Archival pigment on museum-grade matte paper</dd>
-              </div>
-              <div>
-                <dt>Frame</dt>
-                <dd>20 mm solid wood with a matte black finish</dd>
-              </div>
-              <div>
-                <dt>Glazing</dt>
-                <dd>Clear, shatterproof glazing</dd>
-              </div>
-              <div>
-                <dt>Delivery</dt>
-                <dd>Free tracked UK courier in {DELIVERY_TIME}</dd>
-              </div>
-            </dl>
+          <SizeComparison sizeId={sizeId} onSelect={controls.onSelect} buying={buying} />
+        </section>
+
+        <section id="craft" className={styles.craft} aria-labelledby="craft-title">
+          <div data-phase>
+            <p className="kicker">The object</p>
+            <h2 id="craft-title">Made to hang</h2>
+            <ul className={styles.specs} data-testid="details-specs">
+              <li>310gsm Archival Cotton Rag</li>
+              <li>20mm Solid Matte Black Wood</li>
+              <li>Shatterproof Gallery Glazing</li>
+              <li>
+                Free Tracked UK Courier · {DELIVERY_TIME}
+              </li>
+            </ul>
           </div>
         </section>
 
-        <section id="size-guide" className={styles.guide} data-testid="checkout-beat" aria-labelledby="size-title">
-          <div className={styles.comparison} data-phase>
-            <SizeDrawing sizeId={sizeId} />
-          </div>
-          <div className={styles.order} data-testid="closing-cta" data-phase>
+        <section className={styles.close} data-testid="closing-cta" aria-labelledby="close-title">
+          <div className={styles.order} data-phase>
             <p className="kicker">{PRODUCT.name}</p>
-            <h2 id="size-title">Size <em>guide</em></h2>
-            <p className={styles.measure} aria-live="polite">
-              {widthMm / 10} × {heightMm / 10} cm including the frame
-            </p>
+            <h2 id="close-title">Collect the print</h2>
             <PurchaseControls {...controls} final error={error?.final ? error.message : undefined} />
           </div>
         </section>
       </div>
-      <FlutterBills variant="drift" />
+
+      <div
+        className={styles.sticky}
+        data-testid="sticky-buy"
+        data-visible={sticky ? "true" : "false"}
+        aria-hidden={!sticky}
+      >
+        <p>
+          {size.id === "a4" ? "Small" : "Large"} · {formatGBP(size.pricePence)}
+        </p>
+        <button
+          type="button"
+          className="cta"
+          data-testid="buy-now-sticky"
+          disabled={buying || !sticky}
+          onClick={() => buyNow(false)}
+        >
+          {buying ? "Connecting…" : "Buy Now"}
+        </button>
+      </div>
     </>
   );
 }

@@ -39,8 +39,7 @@ async function writeVariant(pipeline, dest, format) {
   return info.size;
 }
 
-const BILL_WIDTH = 760;
-const BILL_WEBP = { quality: 92, effort: 6, alphaQuality: 100, smartSubsample: false };
+const BILL_WEBP = { quality: 93, effort: 6, alphaQuality: 100, smartSubsample: false };
 
 async function resolveBillSource(name) {
   const candidates = [
@@ -65,19 +64,13 @@ async function writeBillSprite(name) {
     await copyFile(source, archived);
   }
 
-  const resized = sharp(source)
-    .ensureAlpha()
-    .resize({
-      width: BILL_WIDTH,
-      withoutEnlargement: true,
-      kernel: sharp.kernel.lanczos3,
-    })
-    .sharpen({ sigma: 0.45, m1: 0.7, m2: 0.22, x1: 2, y2: 10, y3: 20 });
+  // Keep the photoreal cutouts at native source resolution for Retina iPhones.
+  const sprite = sharp(source).ensureAlpha();
 
   const webpDest = path.join(outDir, `${name}.webp`);
   const pngDest = path.join(outDir, `${name}.png`);
-  await resized.clone().webp(BILL_WEBP).toFile(webpDest);
-  await resized.clone().png({ compressionLevel: 9, adaptiveFiltering: true }).toFile(pngDest);
+  await sprite.clone().webp(BILL_WEBP).toFile(webpDest);
+  await sprite.clone().png({ compressionLevel: 9, adaptiveFiltering: true }).toFile(pngDest);
   const webpInfo = await stat(webpDest);
   const pngInfo = await stat(pngDest);
   const meta = await sharp(webpDest).metadata();

@@ -64,6 +64,10 @@ test.describe("single-product storefront", () => {
     await expect(page.getByTestId("live-price")).toHaveText("£169");
     await expect(page.getByTestId("hero-print")).toHaveAttribute("data-size", "50x70");
     await expect(page.getByTestId("dimension-indicator")).toContainText("50 × 70 cm");
+    await expect(page.getByTestId("size-drawing")).toBeVisible();
+    await expect(page.getByText("310gsm Archival Cotton Rag")).toBeVisible();
+    await expect(page.getByText("20mm Solid Matte Black Wood")).toBeVisible();
+    await expect(page.getByText("Shatterproof Gallery Glazing")).toBeVisible();
     await expect(page.getByRole("button").and(page.getByTestId(/^size-/))).toHaveCount(2);
     const small = page.getByTestId("size-a4");
     const large = page.getByTestId("size-50x70");
@@ -88,8 +92,11 @@ test.describe("single-product storefront", () => {
     );
     expect(Math.min(...billOpacity)).toBeGreaterThanOrEqual(0.45);
     expect(Math.max(...billOpacity)).toBeGreaterThanOrEqual(0.72);
-    const billWidth = await page.getByTestId("flutter-bills").locator("img").first().evaluate((image) => (image as HTMLImageElement).naturalWidth);
-    expect(billWidth).toBeGreaterThanOrEqual(720);
+    const billWidths = await page.getByTestId("flutter-bills").locator("img").evaluateAll((images) =>
+      images.map((image) => (image as HTMLImageElement).naturalWidth),
+    );
+    expect(Math.min(...billWidths)).toBeGreaterThanOrEqual(825);
+    await expect(page.getByTestId("flutter-bills").locator("img")).toHaveCount(5);
     await expect(page.getByRole("link", { name: "NOIR VAULT" })).toBeVisible();
     await expectNoSupplierLeak(page);
     await expectNoEditionNumbers(page);
@@ -166,6 +173,8 @@ test.describe("single-product storefront", () => {
     await expect(page.getByTestId("bag-line-millionaire-loading-a4-matte-black")).toBeVisible();
     await page.getByRole("button", { name: "Close", exact: true }).click();
 
+    await page.getByTestId("size-drawing").getByRole("button", { name: /Statement/ }).click();
+    await expect(page.getByTestId("live-price")).toHaveText("£169");
     await page.getByTestId("size-50x70").click();
     await expect(page.getByTestId("live-price")).toHaveText("£169");
     await page.getByTestId("add-to-bag").click();
@@ -247,6 +256,53 @@ test.describe("single-product storefront", () => {
     await expect(page.getByTestId("bag-line-millionaire-loading-a4-matte-black")).toBeVisible();
     await page.getByRole("button", { name: "Close", exact: true }).click();
     await expectStripeRedirect(page, "buy-now-final", "a4");
+  });
+
+  test("scrolling stays free of layout shift and reveals the sticky buy bar", async ({ page, isMobile }) => {
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
+    const cls = await page.evaluate(() => {
+      return new Promise<number>((resolve) => {
+        let total = 0;
+        const observer = new PerformanceObserver((list) => {
+          for (const entry of list.getEntries()) {
+            const shift = entry as PerformanceEntry & { hadRecentInput?: boolean; value?: number };
+            if (!shift.hadRecentInput) total += shift.value ?? 0;
+          }
+        });
+        try {
+          observer.observe({ type: "layout-shift", buffered: true });
+        } catch {
+          resolve(0);
+          return;
+        }
+        const distance = document.documentElement.scrollHeight - innerHeight;
+        const started = performance.now();
+        const step = (now: number) => {
+          const t = Math.min(1, (now - started) / 900);
+          scrollTo(0, distance * t);
+          if (t < 1) requestAnimationFrame(step);
+          else {
+            observer.disconnect();
+            resolve(total);
+          }
+        };
+        requestAnimationFrame(step);
+      });
+    });
+    expect(cls).toBe(0);
+    await expectNoOverflow(page);
+    if (isMobile) {
+      await page.evaluate(() => {
+        const guide = document.getElementById("size-guide");
+        guide?.scrollIntoView({ block: "center" });
+      });
+      await expect(page.getByTestId("sticky-buy")).toHaveAttribute("data-visible", "true");
+      await expect(page.getByTestId("buy-now-sticky")).toBeVisible();
+      await expect(page.getByTestId("sticky-buy")).toContainText("£169");
+    }
+    await page.evaluate(() => scrollTo(0, 0));
+    await expectNoOverflow(page);
   });
 
   test("the full-screen artwork zooms and closes with Escape", async ({ page }) => {
