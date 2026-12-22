@@ -2,7 +2,7 @@
 
 Millionaire Loading is the framed print in the vault: an archival shadow-box artwork in 20 mm matte-black wood.
 
-Sizes: Small A4 (21 × 30 cm) £59, Large 50 × 70 cm £169. Large is the default. UK delivery is free. Framed to order in 3–5 days.
+Sizes: Small A4 (21 × 30 cm) £59, Large 50 × 70 cm £169. Large is the default. Framed to order with free tracked UK mainland delivery in 3–5 working days.
 
 ## Run
 
@@ -23,10 +23,14 @@ node scripts/build-images.mjs
 ## Tests
 
 ```bash
+npx playwright install --with-deps chromium webkit
 npm run build
-npm start
 npm test
 ```
+
+Playwright starts the production server and runs the storefront checks on WebKit at 390 × 844 and 430 × 932 (both 3×) and Chromium at 1440 × 900. Mobile checks also cover shorter Safari viewports and simulated safe areas. Run without a Stripe key to exercise the unavailable checkout state. Successful redirects are mocked.
+
+For a repeatable on-device scroll check, open the production build on an iPhone. Run [scroll-check.js](tests/manual/scroll-check.js) in Safari Web Inspector with the page in the foreground and the bag closed. It scrolls down and back over 4.5 seconds each way and reports animation frame timing. Also record a manual swipe in the Rendering Frames timeline to check for dropped frames with the Safari toolbar expanding and collapsing.
 
 ## Stripe
 

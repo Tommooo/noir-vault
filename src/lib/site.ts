@@ -2,6 +2,8 @@ export const SITE_NAME = "Noir Vault";
 export const SITE_TITLE = "Noir Vault — Millionaire Loading";
 export const SITE_DESCRIPTION =
   "Millionaire Loading, a framed archival print in 20mm matte black wood. Small A4 £59 or Large 50 × 70 cm £169, with free UK delivery.";
+export const DELIVERY_DAYS = { min: 3, max: 5 } as const;
+export const DELIVERY_TIME = `${DELIVERY_DAYS.min}–${DELIVERY_DAYS.max} working days`;
 export const CONTACT_EMAIL = "tmburningham-nbqnxx@mail.grokbot.com";
 export const FROM_PRICE_LABEL = "From £59";
 

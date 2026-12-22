@@ -1,0 +1,71 @@
+.expand {
+  position: absolute;
+  bottom: 4%;
+  right: min(3.6vw, 32px);
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #efede8;
+  border: 1px solid var(--line);
+  background: #fff1;
+  cursor: zoom-in;
+}
+
+.viewer {
+  margin: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+  border: none;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.viewer[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 22px var(--display);
+  padding: 8px var(--edge);
+}
+
+.toolbar button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -10px;
+}
+
+.pan {
+  display: flex;
+  overflow: auto;
+  overscroll-behavior: contain;
+  container-type: size;
+}
+
+.detail {
+  flex: none;
+  margin: auto;
+  width: min(100cqw, 73.9cqh);
+  cursor: zoom-in;
+}
+
+.detail[aria-pressed="true"] {
+  width: min(200cqw, 1400px);
+  cursor: zoom-out;
+}
+
+.detail img {
+  width: 100%;
+  height: auto;
+}

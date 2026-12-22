@@ -2,17 +2,21 @@
 
 import { useBag } from "@/components/BagProvider";
 
+export function BagIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+      <path d="M4.5 7.5h15l1 13a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1z" />
+      <path d="M8.5 10V6a3.5 3.5 0 0 1 7 0v4" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export default function BagButton() {
   const { count, setOpen } = useBag();
   return (
-    <button type="button" className="bag-btn" data-testid="bag-open" onClick={() => setOpen(true)} aria-label="Bag">
-      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-        <path
-          d="M7 8V7a5 5 0 0 1 10 0v1h2.2a1 1 0 0 1 1 1.1l-1.1 11A2 2 0 0 1 17.1 22H6.9a2 2 0 0 1-2-1.9L3.8 9.1A1 1 0 0 1 4.8 8H7Zm2 0h6V7a3 3 0 0 0-6 0v1Z"
-          fill="currentColor"
-        />
-      </svg>
-      {count > 0 ? <span>{count}</span> : null}
+    <button type="button" className="bag-btn" data-testid="bag-open" onClick={() => setOpen(true)} aria-haspopup="dialog">
+      <BagIcon />
+      Bag{count > 0 && <span>({count})</span>}
     </button>
   );
 }

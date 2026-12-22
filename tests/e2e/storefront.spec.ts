@@ -1,27 +1,76 @@
-import { expect, test } from "@playwright/test";
+import { devices, expect, test, type Page } from "@playwright/test";
 
-async function expectNoSupplierLeak(page: import("@playwright/test").Page) {
+async function expectNoOverflow(page: Page) {
+  const overflow = await page.evaluate(async () => {
+    await document.fonts.ready;
+    return document.documentElement.scrollWidth - document.documentElement.clientWidth;
+  });
+  expect(overflow, page.url()).toBe(0);
+}
+
+async function expectBillsClearOfProduct(page: Page) {
+  const sprites = await page.getByTestId("flutter-bills").locator("img:visible").evaluateAll((images) => {
+    // Sample the animated bounds and both exclusion areas in the same frame.
+    const frame = document.querySelector('[data-testid="hero-print"]')!.getBoundingClientRect();
+    const order = document.querySelector('[data-testid="buy-dock"]')!.getBoundingClientRect();
+    return images.map((image) => {
+      const rect = image.getBoundingClientRect();
+      const overlaps = (area: DOMRect) =>
+        rect.left < area.right && rect.right > area.left && rect.top < area.bottom && rect.bottom > area.top;
+      return {
+        src: image.getAttribute("src"),
+        clipped: rect.left < 0 || rect.right > innerWidth || rect.top < 0 || rect.bottom > innerHeight,
+        overlapsFrame: overlaps(frame),
+        overlapsOrder: overlaps(order),
+      };
+    });
+  });
+  const sources = sprites.map(({ src }) => src);
+  expect(sources).toEqual(expect.arrayContaining(["/images/v5/bill-flat.webp", "/images/v5/bill-curled.webp"]));
+  expect(sprites.filter((sprite) => sprite.clipped || sprite.overlapsFrame || sprite.overlapsOrder)).toEqual([]);
+}
+
+async function expectNoSupplierLeak(page: Page) {
   await expect(page.locator("body")).not.toContainText(/eframe/i);
   await expect(page.getByRole("button", { name: /download eframe sheet/i })).toHaveCount(0);
 }
 
-async function expectNoEditionNumbers(page: import("@playwright/test").Page) {
+async function expectNoEditionNumbers(page: Page) {
   const text = await page.locator("body").innerText();
   expect(text).not.toMatch(/\b0[123]\b/);
   expect(text).not.toMatch(/01\s*\/\s*02\s*\/\s*03/);
 }
 
+async function expectStripeRedirect(page: Page, button: string, size: "a4" | "50x70") {
+  const url = "https://checkout.stripe.com/c/pay/cs_test_noir_vault";
+  await page.route(url, (route) => route.fulfill({ contentType: "text/html", body: "Stripe Checkout" }));
+  await page.route("**/api/checkout", (route) =>
+    route.request().method() === "POST" ? route.fulfill({ json: { url } }) : route.continue(),
+  );
+  const checkout = page.waitForRequest((r) => r.url().endsWith("/api/checkout") && r.method() === "POST");
+  await page.getByTestId(button).click();
+  expect((await checkout).postDataJSON().items).toEqual([
+    { artworkId: "millionaire-loading", size, finish: "matte-black", quantity: 1 },
+  ]);
+  await expect(page).toHaveURL(url);
+}
+
 test.describe("single-product storefront", () => {
   test("home paints Millionaire Loading as the only product", async ({ page }) => {
     await page.goto("/");
-    const hero = page.locator(".hero-print img").first();
+    const hero = page.getByTestId("hero-print").locator("img").first();
     await expect(hero).toBeVisible();
     await expect(page.getByRole("heading", { name: "Millionaire Loading" }).first()).toBeVisible();
     await expect(page.getByTestId("live-price")).toHaveText("£169");
     await expect(page.getByTestId("hero-print")).toHaveAttribute("data-size", "50x70");
     await expect(page.getByTestId("dimension-indicator")).toContainText("50 × 70 cm");
-    await expect(page.getByTestId("size-a4")).toHaveText("Small · A4 · £59");
-    await expect(page.getByTestId("size-50x70")).toHaveText("Large · 50×70 · £169");
+    await expect(page.getByRole("button").and(page.getByTestId(/^size-/))).toHaveCount(2);
+    const small = page.getByTestId("size-a4");
+    const large = page.getByTestId("size-50x70");
+    await expect(small).toHaveAttribute("aria-pressed", "false");
+    await expect(large).toHaveAttribute("aria-pressed", "true");
+    for (const label of ["Small", "A4", "21 × 30 cm", "£59"]) await expect(small).toContainText(label);
+    for (const label of ["Large", "50 × 70 cm", "£169"]) await expect(large).toContainText(label);
     await expect(page.getByTestId("size-A3")).toHaveCount(0);
     await expect(page.getByTestId("size-A2")).toHaveCount(0);
     await expect(page.getByTestId("size-A1")).toHaveCount(0);
@@ -34,9 +83,59 @@ test.describe("single-product storefront", () => {
     await expectNoEditionNumbers(page);
   });
 
+  test("bills and purchase controls fit the first screen at full and reduced heights", async ({ page, isMobile }) => {
+    await page.goto("/");
+    async function checkHero(bottomInset = 0) {
+      await expectNoOverflow(page);
+      expect(await page.evaluate(() => window.scrollY)).toBe(0);
+      await expectBillsClearOfProduct(page);
+      for (const id of ["size-a4", "size-50x70", "buy-now", "add-to-bag"]) {
+        const button = page.getByTestId(id);
+        await expect(button).toBeInViewport({ ratio: 1 });
+        if (isMobile) {
+          const bounds = await button.evaluate((element) => {
+            const { height, bottom } = element.getBoundingClientRect();
+            return { height, clearance: window.innerHeight - bottom };
+          });
+          expect(bounds.height, id).toBeGreaterThanOrEqual(44);
+          expect(bounds.clearance, id).toBeGreaterThanOrEqual(bottomInset);
+        }
+      }
+    }
+    await checkHero();
+    if (isMobile) {
+      await expect(page.locator('meta[name="viewport"]')).toHaveAttribute("content", /viewport-fit=cover/);
+      // Headless WebKit reports zero device insets even with viewport-fit=cover.
+      const { width, height } = page.viewportSize()!;
+      const plus = width === 430;
+      const safeArea = await page.addStyleTag({
+        content: `:root { --safe-top: ${plus ? 59 : 47}px; --safe-bottom: 34px; }`,
+      });
+      await checkHero(34);
+      await safeArea.evaluate((style) => style.parentNode?.removeChild(style));
+
+      // The presets subtract browser chrome from the physical screen size.
+      const phone = plus ? "iPhone 16 Plus" : "iPhone 14";
+      await page.setViewportSize(devices[phone].viewport);
+      await checkHero();
+
+      await page.setViewportSize({ width: height, height: width });
+      const side = plus ? 59 : 47;
+      await page.addStyleTag({
+        content: `:root { --safe-left: ${side}px; --safe-right: ${side}px; --safe-bottom: 21px; }`,
+      });
+      await checkHero(21);
+      const print = await page.getByTestId("hero-print").boundingBox();
+      const zoom = await page.getByRole("button", { name: "Enlarge artwork" }).boundingBox();
+      expect(zoom!.x).toBeGreaterThanOrEqual(print!.x + print!.width);
+    }
+  });
+
   test("size toggle updates price and Buy Now posts the selected size", async ({ page }) => {
     await page.goto("/");
     await page.getByTestId("size-a4").click();
+    await expect(page.getByTestId("size-a4")).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByTestId("size-50x70")).toHaveAttribute("aria-pressed", "false");
     await expect(page.getByTestId("live-price")).toHaveText("£59");
     await expect(page.getByTestId("hero-print")).toHaveAttribute("data-size", "a4");
     await expect(page.getByTestId("dimension-indicator")).toContainText("21 × 30 cm");
@@ -72,12 +171,93 @@ test.describe("single-product storefront", () => {
     expect(JSON.stringify(bagBody)).not.toMatch(/led|lighting/i);
   });
 
-  test("old edition routes redirect home", async ({ page }) => {
+  test("keyboard users can change quantities and reopen a saved bag", async ({ page }) => {
+    await page.goto("/");
+    await page.getByTestId("add-to-bag").press("Enter");
+    const bag = page.getByRole("dialog", { name: /bag/i });
+    await expect(bag).toBeVisible();
+    await expect(bag.getByRole("button", { name: "Close", exact: true })).toBeFocused();
+    await expectNoOverflow(page);
+    await bag.getByRole("button", { name: /increase/i }).press("Space");
+    await expect(bag).toContainText("£338");
+    await page.keyboard.press("Escape");
+    await expect(bag).toBeHidden();
+    await expect(page.getByTestId("add-to-bag")).toBeFocused();
+    await page.reload();
+    await expect(page.getByTestId("bag-open")).toContainText("2");
+    await page.getByTestId("bag-open").press("Enter");
+    await expect(bag).toContainText("£338");
+    await bag.getByRole("button", { name: /decrease/i }).press("Enter");
+    await expect(bag).toContainText("£169");
+    await bag.getByRole("button", { name: /remove/i }).press("Enter");
+    await bag.getByRole("button", { name: /continue shopping/i }).press("Enter");
+    await expect(bag).toBeHidden();
+  });
+
+  test("a pending checkout locks both sets of purchase controls", async ({ page }) => {
+    await page.goto("/");
+    let release!: () => void;
+    const pending = new Promise<void>((resolve) => { release = resolve; });
+    await page.route("**/api/checkout", async (route) => {
+      await pending;
+      await route.fulfill({ json: { error: "Please try again" } });
+    });
+
+    await page.getByTestId("buy-now").click();
+    try {
+      for (const id of ["size-a4", "buy-now", "final-size-a4", "buy-now-final", "add-to-bag-final"]) {
+        await expect(page.getByTestId(id)).toBeDisabled();
+      }
+    } finally {
+      release();
+    }
+
+    await expect(page.getByTestId("buy-dock").getByRole("alert")).toHaveText("Please try again");
+    await expect(page.getByTestId("buy-now-final")).toBeEnabled();
+  });
+
+  test("Buy Now redirects to Stripe Checkout for the default Large print", async ({ page }) => {
+    await page.goto("/");
+    await expectStripeRedirect(page, "buy-now", "50x70");
+  });
+
+  test("closing controls, bag and checkout share the selected size with reduced motion", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await page.getByTestId("size-a4").click();
+    await expect(page.getByTestId("final-size-a4")).toHaveAttribute("aria-pressed", "true");
+    await page.getByTestId("final-size-50x70").click();
+    await expect(page.getByTestId("live-price")).toHaveText("£169");
+    await page.getByTestId("final-size-a4").click();
+    await expect(page.getByTestId("live-price")).toHaveText("£59");
+    await expectNoOverflow(page);
+    await page.getByTestId("add-to-bag-final").click();
+    await expect(page.getByTestId("bag-line-millionaire-loading-a4-matte-black")).toBeVisible();
+    await page.getByRole("button", { name: "Close", exact: true }).click();
+    await expectStripeRedirect(page, "buy-now-final", "a4");
+  });
+
+  test("the full-screen artwork zooms and closes with Escape", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Enlarge artwork" }).click();
+    const viewer = page.getByRole("dialog", { name: "Millionaire Loading" });
+    await expect(viewer).toBeVisible();
+    await expect(viewer.locator("img")).toBeVisible();
+    await viewer.getByRole("button", { name: "Zoom in" }).click();
+    await expect(viewer.getByRole("button", { name: "Zoom out" })).toHaveAttribute("aria-pressed", "true");
+    await expectNoOverflow(page);
+    await page.keyboard.press("Escape");
+    await expect(viewer).toBeHidden();
+  });
+
+  test("old edition and delivery routes redirect", async ({ page }) => {
     const response = await page.request.get("/editions/fog-study-toronto-dominion", { maxRedirects: 0 });
     expect([307, 308]).toContain(response.status());
     await page.goto("/editions/el-capitan");
     await expect(page).toHaveURL(/\/$/);
     await expect(page.getByRole("heading", { name: "Millionaire Loading" }).first()).toBeVisible();
+    await page.goto("/delivery");
+    await expect(page).toHaveURL(/\/shipping$/);
   });
 });
 
@@ -166,6 +346,7 @@ test.describe("trust, legal, and technical pages", () => {
     for (const path of paths) {
       const response = await page.goto(path);
       expect(response?.ok(), path).toBeTruthy();
+      await expectNoOverflow(page);
       const hrefs = await page.locator("a[href]").evaluateAll((anchors) =>
         anchors.map((anchor) => (anchor as HTMLAnchorElement).getAttribute("href") ?? ""),
       );

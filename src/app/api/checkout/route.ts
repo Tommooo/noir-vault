@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import Stripe from "stripe";
+import { DELIVERY_DAYS } from "@/lib/site";
 import { normalizeCheckoutItems, stripeLineItems, stripeMode, type CheckoutItem } from "@/lib/checkout";
 
 function originFrom(request: Request) {
@@ -87,8 +88,8 @@ export async function POST(request: Request) {
               display_name: quote.shippingPence === 0 ? "Free UK tracked courier" : "UK mainland courier",
               fixed_amount: { amount: quote.shippingPence, currency: "gbp" },
               delivery_estimate: {
-                minimum: { unit: "business_day", value: 5 },
-                maximum: { unit: "business_day", value: 8 },
+                minimum: { unit: "business_day", value: DELIVERY_DAYS.min },
+                maximum: { unit: "business_day", value: DELIVERY_DAYS.max },
               },
             },
           },

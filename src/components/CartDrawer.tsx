@@ -1,44 +1,52 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { artworkSrc, getArtwork } from "@/lib/artworks";
 import { lineKey, type BagLine } from "@/lib/bag";
 import { getFinish } from "@/lib/finishes";
 import { formatGBP } from "@/lib/pricing";
-import { getSize } from "@/lib/sizes";
+import { formatDimensions, getSize, MAX_QTY } from "@/lib/sizes";
 import { checkout, stripeStatus } from "@/lib/client-checkout";
 import { useBag } from "@/components/BagProvider";
+import styles from "./CartDrawer.module.css";
 
 export default function CartDrawer() {
-  const { open, setOpen, lines, update } = useBag();
+  const { setOpen, lines, update } = useBag();
+  const dialog = useRef<HTMLDialogElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [modeNote, setModeNote] = useState("");
 
   useEffect(() => {
-    if (!open) return;
+    const node = dialog.current;
+    if (!node) return;
+    node.showModal();
+    return () => node.close();
+  }, []);
+
+  useEffect(() => {
     let cancelled = false;
-    void stripeStatus().then((status) => {
-      if (cancelled || !status) return;
-      setModeNote(status.message);
-    });
+    void stripeStatus()
+      .then((status) => {
+        if (cancelled || !status || status.mode === "live") return;
+        setModeNote(
+          status.mode === "test"
+            ? "Stripe test mode. No payment will be taken."
+            : "Stripe checkout is currently unavailable.",
+        );
+      })
+      .catch(() => {
+        // The checkout request can still succeed if this optional status check fails.
+      });
     return () => {
       cancelled = true;
     };
-  }, [open]);
-
-  useEffect(() => {
-    if (!open) return;
-    function onKey(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpen(false);
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, setOpen]);
+  }, []);
 
   const goods = lines.reduce((sum, line) => sum + getSize(line.size).pricePence * line.quantity, 0);
 
   function change(target: BagLine, delta: number) {
+    setError("");
     update(
       lines
         .map((line) =>
@@ -48,88 +56,119 @@ export default function CartDrawer() {
     );
   }
 
-  if (!open) return null;
+  async function startCheckout() {
+    setBusy(true);
+    setError("");
+    try {
+      await checkout(lines);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Checkout unavailable. Your bag is saved. Please retry.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function close() {
+    dialog.current?.close();
+  }
 
   return (
-    <div className="drawer-root" data-testid="bag-drawer">
-      <button type="button" className="drawer-backdrop" aria-label="Close bag" onClick={() => setOpen(false)} />
-      <aside className="drawer" role="dialog" aria-label="Shopping bag">
-        <div className="drawer-head">
+    <dialog
+      ref={dialog}
+      className={styles.dialog}
+      data-testid="bag-drawer"
+      aria-label="Shopping bag"
+      onClose={(event) => {
+        if (!event.currentTarget.open) setOpen(false);
+      }}
+    >
+      <div className={styles.panel}>
+        <div className={styles.header}>
           <h2>Bag</h2>
-          <button type="button" onClick={() => setOpen(false)}>
-            Close
+          <button type="button" aria-label="Close" onClick={close}>
+            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m5 5 14 14M19 5 5 19" stroke="currentColor" strokeWidth="1.5" />
+            </svg>
           </button>
         </div>
-        <p className="muted">Free UK delivery included.</p>
-        <div className="drawer-lines">
-          {lines.length === 0 && <p>Your bag is empty.</p>}
-          {lines.map((line) => {
-            const artwork = getArtwork(line.artworkId);
-            const size = getSize(line.size);
-            const finish = getFinish(line.finish);
-            if (!artwork) return null;
-            return (
-              <article key={lineKey(line)} data-testid={`bag-line-${line.artworkId}-${line.size}-${line.finish}`}>
-                <img src={artworkSrc(artwork.slug, "sm")} alt="" width={72} height={98} />
-                <div>
-                  <strong>{artwork.name}</strong>
-                  <p>
-                    {size.label} · {finish.label}
-                  </p>
-                  <div className="qty">
-                    <button type="button" aria-label={`Decrease ${artwork.name}`} onClick={() => change(line, -1)}>
-                      −
-                    </button>
-                    <span>{line.quantity}</span>
-                    <button
-                      type="button"
-                      aria-label={`Increase ${artwork.name}`}
-                      disabled={line.quantity >= 99}
-                      onClick={() => change(line, 1)}
-                    >
-                      +
-                    </button>
-                  </div>
-                </div>
-                <div className="line-price">
-                  {formatGBP(size.pricePence * line.quantity)}
-                  <button type="button" aria-label={`Remove ${artwork.name}`} onClick={() => change(line, -line.quantity)}>
-                    Remove
+
+        {lines.map((line) => {
+          const artwork = getArtwork(line.artworkId);
+          const size = getSize(line.size);
+          const finish = getFinish(line.finish);
+          if (!artwork) return null;
+          return (
+            <article
+              key={lineKey(line)}
+              aria-label={`${artwork.name}, ${size.label}`}
+              data-testid={`bag-line-${line.artworkId}-${line.size}-${line.finish}`}
+              className={styles.line}
+            >
+              <img src={artworkSrc(artwork.slug, "sm")} alt="" width={80} height={108} />
+              <div className={styles.row}>
+                <strong>{artwork.name}</strong>
+                <span>{formatGBP(size.pricePence * line.quantity)}</span>
+              </div>
+              <p>
+                {size.name} · {formatDimensions(size, artwork.orientation)}
+                <br />
+                {finish.label}
+              </p>
+              <div className={styles.row}>
+                <div className={styles.qty}>
+                  <button
+                    type="button"
+                    aria-label={`Decrease ${artwork.name}`}
+                    disabled={busy}
+                    onClick={() => change(line, -1)}
+                  >
+                    −
+                  </button>
+                  <span>{line.quantity}</span>
+                  <button
+                    type="button"
+                    aria-label={`Increase ${artwork.name}`}
+                    disabled={busy || line.quantity >= MAX_QTY}
+                    onClick={() => change(line, 1)}
+                  >
+                    +
                   </button>
                 </div>
-              </article>
-            );
-          })}
-        </div>
-        <p className="subtotal">
-          Subtotal <strong>{formatGBP(goods)}</strong>
-        </p>
-        {modeNote && <p className="muted">{modeNote}</p>}
-        {error && (
-          <p role="alert" className="alert">
-            {error}
-          </p>
+                <button
+                  type="button"
+                  className={styles.remove}
+                  aria-label={`Remove ${artwork.name}`}
+                  disabled={busy}
+                  onClick={() => change(line, -line.quantity)}
+                >
+                  Remove
+                </button>
+              </div>
+            </article>
+          );
+        })}
+
+        {lines.length === 0 ? (
+          <div className={styles.empty}>
+            <p role="status">Your bag is empty.</p>
+            <button type="button" className="cta" onClick={close}>
+              Continue shopping
+            </button>
+          </div>
+        ) : (
+          <div className={styles.summary}>
+            <div className={styles.row} aria-live="polite" aria-atomic="true">
+              Subtotal <strong>{formatGBP(goods)}</strong>
+            </div>
+            <p>Free tracked UK delivery</p>
+            {error ? <p role="alert" className="alert">{error}</p> : modeNote && <p>{modeNote}</p>}
+            <button type="button" className="cta" data-testid="checkout-btn" disabled={busy} onClick={startCheckout}>
+              {busy ? "Connecting…" : "Checkout with Stripe"}
+            </button>
+          </div>
         )}
-        <button
-          type="button"
-          className="cta"
-          data-testid="checkout-btn"
-          disabled={!goods || busy}
-          onClick={async () => {
-            setBusy(true);
-            setError("");
-            try {
-              await checkout(lines);
-            } catch (cause) {
-              setError(cause instanceof Error ? cause.message : "Checkout unavailable. Your bag is saved. Please retry.");
-            } finally {
-              setBusy(false);
-            }
-          }}
-        >
-          {busy ? "Connecting…" : "Checkout with Stripe"}
-        </button>
-      </aside>
-    </div>
+      </div>
+      <button type="button" tabIndex={-1} className={styles.backdrop} aria-label="Close bag" onClick={close} />
+    </dialog>
   );
 }
