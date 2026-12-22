@@ -1,188 +1,382 @@
 .field {
-  position: absolute;
+  position: fixed;
   inset: 0;
   pointer-events: none;
-  z-index: 2;
+  z-index: 6;
+  overflow: hidden;
 }
+
+.lane {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: min(22vw, 92px);
+  overflow: hidden;
+}
+
+.lane[data-side="left"] {
+  left: 0;
+}
+
+.lane[data-side="right"] {
+  right: 0;
+}
+
 
 .field span {
   position: absolute;
+  top: 0;
+  left: var(--x);
   display: block;
   width: var(--bill-w);
-  transform: translate3d(0, 0, 0) rotate(var(--r0));
-  will-change: transform;
+  opacity: var(--light);
+  transform: translate3d(0, var(--rest-y), 0) rotate(var(--r0));
+  animation: rain var(--duration) linear infinite;
+  animation-delay: var(--delay);
+  will-change: transform, opacity;
 }
 
 .field img {
   width: 100%;
   height: auto;
-  opacity: var(--light);
 }
 
-.left {
-  left: var(--bill-x);
+.field span[data-bill="1"] {
+  --x: 1%;
+  --bill-w: clamp(68px, 18.4vw, 88px);
+  --r0: -18deg;
+  --r1: -8deg;
+  --r2: -24deg;
+  --r3: -11deg;
+  --r4: -20deg;
+  --s1: 12px;
+  --s2: -10px;
+  --s3: 14px;
+  --s4: 4px;
+  --light: 0.96;
+  --duration: 9.2s;
+  --delay: -2.1s;
+  --rest-y: 18vh;
 }
 
-.right {
-  right: var(--bill-x);
+.field span[data-bill="2"] {
+  --x: 8%;
+  --bill-w: clamp(40px, 11vw, 54px);
+  --r0: 16deg;
+  --r1: 22deg;
+  --r2: 10deg;
+  --r3: 20deg;
+  --r4: 14deg;
+  --s1: -8px;
+  --s2: 10px;
+  --s3: -6px;
+  --s4: 8px;
+  --light: 0.52;
+  --duration: 12.4s;
+  --delay: -6.8s;
+  --rest-y: 42vh;
 }
 
-.field span:nth-child(1) {
-  --bill-w: clamp(58px, 16.8vw, 80px);
-  --bill-x: max(10px, env(safe-area-inset-left, 0px));
-  --r0: -16deg;
-  --r1: -10deg;
-  --dx: 3px;
-  --dy: -6px;
-  --light: 0.94;
-  --duration: 16s;
-  top: 8%;
+.field span[data-bill="3"] {
+  --x: 4%;
+  --bill-w: clamp(54px, 14.6vw, 70px);
+  --r0: 11deg;
+  --r1: 4deg;
+  --r2: 16deg;
+  --r3: 7deg;
+  --r4: 13deg;
+  --s1: 9px;
+  --s2: -12px;
+  --s3: 7px;
+  --s4: -4px;
+  --light: 0.86;
+  --duration: 10.6s;
+  --delay: -4.4s;
+  --rest-y: 61vh;
 }
 
-.field span:nth-child(2) {
-  --bill-w: clamp(44px, 12.4vw, 60px);
-  --bill-x: max(14px, env(safe-area-inset-left, 0px));
-  --r0: 18deg;
-  --r1: 24deg;
-  --dx: 2px;
-  --dy: 5px;
-  --light: 0.62;
-  --duration: 19s;
-  top: 38%;
-}
-
-.field span:nth-child(3) {
-  --bill-w: clamp(54px, 15.4vw, 74px);
-  --bill-x: max(10px, env(safe-area-inset-left, 0px));
-  --r0: 12deg;
-  --r1: 7deg;
-  --dx: 3px;
-  --dy: 5px;
-  --light: 0.88;
-  --duration: 14s;
-  top: 67%;
-}
-
-.field span:nth-child(4) {
-  --bill-w: clamp(46px, 13vw, 64px);
-  --bill-x: max(12px, env(safe-area-inset-right, 0px));
-  --r0: 14deg;
+.field span[data-bill="4"] {
+  --x: 6%;
+  --bill-w: clamp(70px, 18.8vw, 90px);
+  --r0: 19deg;
   --r1: 9deg;
-  --dx: -3px;
-  --dy: -5px;
-  --light: 0.66;
-  --duration: 18s;
-  top: 12%;
+  --r2: 24deg;
+  --r3: 12deg;
+  --r4: 18deg;
+  --s1: -11px;
+  --s2: 9px;
+  --s3: -13px;
+  --s4: -3px;
+  --light: 0.95;
+  --duration: 9.8s;
+  --delay: -1.2s;
+  --rest-y: 28vh;
 }
 
-.field span:nth-child(5) {
-  --bill-w: clamp(58px, 16.6vw, 82px);
-  --bill-x: max(12px, env(safe-area-inset-right, 0px));
-  --r0: -20deg;
+.field span[data-bill="5"] {
+  --x: 10%;
+  --bill-w: clamp(38px, 10.4vw, 50px);
+  --r0: -14deg;
+  --r1: -21deg;
+  --r2: -8deg;
+  --r3: -18deg;
+  --r4: -12deg;
+  --s1: 7px;
+  --s2: -9px;
+  --s3: 11px;
+  --s4: -5px;
+  --light: 0.5;
+  --duration: 13.1s;
+  --delay: -8.2s;
+  --rest-y: 8vh;
+}
+
+.field span[data-bill="6"] {
+  --x: 4%;
+  --bill-w: clamp(52px, 14vw, 68px);
+  --r0: -9deg;
+  --r1: -3deg;
+  --r2: -15deg;
+  --r3: -6deg;
+  --r4: -11deg;
+  --s1: -8px;
+  --s2: 11px;
+  --s3: -7px;
+  --s4: 5px;
+  --light: 0.84;
+  --duration: 11.2s;
+  --delay: -5.5s;
+  --rest-y: 72vh;
+}
+
+.field span[data-bill="7"] {
+  --x: 6%;
+  --bill-w: clamp(50px, 13.4vw, 64px);
+  --r0: 21deg;
+  --r1: 13deg;
+  --r2: 26deg;
+  --r3: 15deg;
+  --r4: 19deg;
+  --s1: -10px;
+  --s2: 8px;
+  --s3: -12px;
+  --s4: 3px;
+  --light: 0.8;
+  --duration: 10.1s;
+  --delay: -7.3s;
+  --rest-y: 86vh;
+}
+
+.field span[data-bill="8"] {
+  --x: 12%;
+  --bill-w: clamp(36px, 9.8vw, 48px);
+  --r0: -22deg;
   --r1: -14deg;
-  --dx: -3px;
-  --dy: 5px;
-  --light: 0.95;
-  --duration: 15s;
-  top: 52%;
+  --r2: -27deg;
+  --r3: -16deg;
+  --r4: -21deg;
+  --s1: 6px;
+  --s2: -8px;
+  --s3: 9px;
+  --s4: -2px;
+  --light: 0.48;
+  --duration: 13.8s;
+  --delay: -3.6s;
+  --rest-y: 34vh;
+}
+
+.field span[data-bill="9"] {
+  --x: 2%;
+  --bill-w: clamp(64px, 17.2vw, 84px);
+  --r0: -17deg;
+  --r1: -7deg;
+  --r2: -23deg;
+  --r3: -10deg;
+  --r4: -16deg;
+  --s1: 13px;
+  --s2: -11px;
+  --s3: 10px;
+  --s4: 2px;
+  --light: 0.93;
+  --duration: 8.8s;
+  --delay: -4.9s;
+  --rest-y: 54vh;
+}
+
+.field span[data-bill="10"] {
+  --x: 8%;
+  --bill-w: clamp(48px, 12.8vw, 62px);
+  --r0: 8deg;
+  --r1: 15deg;
+  --r2: 3deg;
+  --r3: 12deg;
+  --r4: 7deg;
+  --s1: -7px;
+  --s2: 9px;
+  --s3: -10px;
+  --s4: 4px;
+  --light: 0.78;
+  --duration: 11.7s;
+  --delay: -9.1s;
+  --rest-y: 12vh;
+}
+
+.field span[data-bill="11"] {
+  --x: 10%;
+  --bill-w: clamp(34px, 9.2vw, 46px);
+  --r0: 13deg;
+  --r1: 19deg;
+  --r2: 7deg;
+  --r3: 17deg;
+  --r4: 11deg;
+  --s1: 5px;
+  --s2: -7px;
+  --s3: 8px;
+  --s4: -3px;
+  --light: 0.46;
+  --duration: 14.2s;
+  --delay: -10.4s;
+  --rest-y: 77vh;
+}
+
+.field span[data-bill="12"] {
+  --x: 0%;
+  --bill-w: clamp(74px, 20vw, 96px);
+  --r0: 24deg;
+  --r1: 14deg;
+  --r2: 28deg;
+  --r3: 16deg;
+  --r4: 22deg;
+  --s1: 8px;
+  --s2: -6px;
+  --s3: 11px;
+  --s4: 1px;
+  --light: 0.9;
+  --duration: 9.6s;
+  --delay: -0.7s;
+  --rest-y: 48vh;
+}
+
+@keyframes rain {
+  0% {
+    transform: translate3d(0, -28vh, 0) rotate(var(--r0));
+    opacity: 0;
+  }
+
+  8% {
+    opacity: var(--light);
+  }
+
+  28% {
+    transform: translate3d(var(--s1), 22vh, 0) rotate(var(--r1));
+  }
+
+  52% {
+    transform: translate3d(var(--s2), 58vh, 0) rotate(var(--r2));
+  }
+
+  76% {
+    transform: translate3d(var(--s3), 92vh, 0) rotate(var(--r3));
+    opacity: var(--light);
+  }
+
+  100% {
+    transform: translate3d(var(--s4), 128vh, 0) rotate(var(--r4));
+    opacity: 0;
+  }
+}
+
+@media (max-width: 899px) {
+  .field span[data-plane="near"] {
+    --bill-w: clamp(54px, 16vw, 72px);
+  }
+
+  .field span[data-plane="mid"] {
+    --bill-w: clamp(44px, 13vw, 58px);
+  }
+
+  .field span[data-plane="far"] {
+    --bill-w: clamp(34px, 10vw, 48px);
+  }
 }
 
 @media (min-width: 900px) {
-  .field span:nth-child(1) {
-    --bill-w: clamp(108px, 9.4vw, 148px);
-    top: 10%;
-    left: 4%;
+  .lane {
+    width: min(18vw, 240px);
   }
 
-  .field span:nth-child(2) {
-    --bill-w: clamp(78px, 6.6vw, 108px);
-    top: 42%;
-    left: 7%;
+  .field span[data-bill="1"] {
+    --x: 8%;
+    --bill-w: clamp(118px, 10.2vw, 164px);
   }
 
-  .field span:nth-child(3) {
-    --bill-w: clamp(102px, 8.8vw, 140px);
-    top: 70%;
-    left: 3.5%;
+  .field span[data-bill="2"] {
+    --x: 28%;
+    --bill-w: clamp(72px, 6.2vw, 98px);
   }
 
-  .field span:nth-child(4) {
-    --bill-w: clamp(84px, 7vw, 116px);
-    top: 14%;
-    right: 6%;
+  .field span[data-bill="3"] {
+    --x: 14%;
+    --bill-w: clamp(96px, 8.2vw, 132px);
   }
 
-  .field span:nth-child(5) {
-    --bill-w: clamp(112px, 9.8vw, 156px);
-    top: 54%;
-    right: 3.5%;
-  }
-}
-
-@media (max-height: 700px) {
-  .field span:nth-child(1),
-  .field span:nth-child(3),
-  .field span:nth-child(5) {
-    --bill-w: clamp(52px, 15vw, 70px);
+  .field span[data-bill="4"] {
+    --x: 18%;
+    --bill-w: clamp(122px, 10.6vw, 170px);
   }
 
-  .field span:nth-child(2),
-  .field span:nth-child(4) {
-    --bill-w: clamp(42px, 12vw, 56px);
+  .field span[data-bill="5"] {
+    --x: 36%;
+    --bill-w: clamp(68px, 5.8vw, 92px);
+  }
+
+  .field span[data-bill="6"] {
+    --x: 22%;
+    --bill-w: clamp(92px, 7.8vw, 126px);
+  }
+
+  .field span[data-bill="7"] {
+    --x: 18%;
+    --bill-w: clamp(88px, 7.4vw, 120px);
+  }
+
+  .field span[data-bill="8"] {
+    --x: 34%;
+    --bill-w: clamp(64px, 5.4vw, 86px);
+  }
+
+  .field span[data-bill="9"] {
+    --x: 10%;
+    --bill-w: clamp(112px, 9.6vw, 154px);
+  }
+
+  .field span[data-bill="10"] {
+    --x: 30%;
+    --bill-w: clamp(84px, 7.1vw, 114px);
+  }
+
+  .field span[data-bill="11"] {
+    --x: 26%;
+    --bill-w: clamp(60px, 5.1vw, 82px);
+  }
+
+  .field span[data-bill="12"] {
+    --x: 6%;
+    --bill-w: clamp(128px, 11vw, 176px);
   }
 }
 
 @media (min-width: 680px) and (max-height: 500px) {
-  .field span:nth-child(1) {
-    --bill-w: 54px;
-    top: 8%;
-    left: 6px;
+  .lane {
+    width: 64px;
   }
 
-  .field span:nth-child(2) {
-    --bill-w: 42px;
-    top: 40%;
-    left: 8px;
+  .field span[data-plane="near"] {
+    --bill-w: 52px;
   }
 
-  .field span:nth-child(3) {
-    --bill-w: 50px;
-    top: 70%;
-    left: 6px;
-  }
-
-  .field span:nth-child(4) {
-    --bill-w: 44px;
-    top: 10%;
-    right: 6px;
-  }
-
-  .field span:nth-child(5) {
-    --bill-w: 56px;
-    top: 52%;
-    right: 6px;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .field span {
-    animation: drift var(--duration) ease-in-out infinite alternate;
-  }
-
-  @keyframes drift {
-    from {
-      transform: translate3d(0, 0, 0) rotate(var(--r0));
-    }
-
-    to {
-      transform: translate3d(var(--dx), var(--dy), 0) rotate(var(--r1));
-    }
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .field span {
-    will-change: auto;
-    animation: none;
+  .field span[data-plane="far"],
+  .field span[data-plane="mid"] {
+    --bill-w: 40px;
   }
 }

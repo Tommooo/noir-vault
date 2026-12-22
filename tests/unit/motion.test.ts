@@ -13,7 +13,13 @@ describe("scroll compositor", () => {
     expect(showcase).not.toMatch(/getBoundingClientRect|addEventListener\("scroll"/);
     expect(css).toMatch(/translate3d/);
     expect(css).toMatch(/will-change:\s*transform/);
+    expect(css).toMatch(/@keyframes rain/);
+    expect(bills).toMatch(/data-side="left"/);
+    expect(bills).toMatch(/data-side="right"/);
+    expect(css).not.toMatch(/prefers-reduced-motion:\s*reduce/);
     expect(css).not.toMatch(/filter:\s*(blur|drop-shadow)/);
     expect(css).not.toMatch(/box-shadow/);
+    expect(showcase).toMatch(/IntersectionObserver/);
+    expect(showcase).not.toMatch(/prefers-reduced-motion/);
   });
 });

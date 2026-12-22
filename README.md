@@ -14,7 +14,7 @@ npm start
 
 Open [http://localhost:3000](http://localhost:3000). Development uses `npm run dev`.
 
-Responsive AVIF and WebP files live in `public/images/v5/`, including the photoreal `$100` bill sprites exported at native source resolution for Retina screens. To rebuild them from the exact artwork and bill sources:
+Responsive AVIF and WebP files live in `public/images/v5/`, including the photoreal `$100` bill sprites exported at native source resolution for Retina screens. The storefront rains those sprites with GPU `translate3d` keyframes. To rebuild them from the exact artwork and bill sources:
 
 ```bash
 node scripts/build-images.mjs
