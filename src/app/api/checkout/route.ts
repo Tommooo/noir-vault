@@ -76,7 +76,7 @@ export async function POST(request: Request) {
         locale: "en-GB",
         client_reference_id: id,
         phone_number_collection: { enabled: true },
-        metadata: { order_id: id, fulfilment: "eframe-uk", stripe_mode: mode },
+        metadata: { order_id: id, fulfilment: "uk-workshop", stripe_mode: mode },
         success_url: `${origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
         cancel_url: `${origin}/?checkout=cancelled`,
         shipping_address_collection: { allowed_countries: ["GB"] },

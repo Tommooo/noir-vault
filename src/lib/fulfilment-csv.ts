@@ -38,7 +38,7 @@ const HEADERS = [
 
 function noteFor(finishId: string) {
   const finish = isFinishId(finishId) ? getFinish(finishId) : getFinish(DEFAULT_FINISH_ID);
-  return `White-label drop-ship via eFrame UK. Portrait giclée on fine-art paper. ${finish.moulding}. No mount. Clarity+ acrylic. Ready to hang. Do not include framer branding. Ship to the customer address.`;
+  return `White-label drop-ship via our UK framing workshop. Portrait giclée on fine-art paper. ${finish.moulding}. No mount. Clarity+ acrylic. Ready to hang. Do not include framer branding. Ship to the customer address.`;
 }
 
 function cell(value: string | number) {
@@ -49,7 +49,7 @@ function pounds(pence: number) {
   return (pence / 100).toFixed(2);
 }
 
-export function toEframeCsv(order: OrderSnapshot) {
+export function toFulfilmentCsv(order: OrderSnapshot) {
   const customer = order.customer;
   const rows = order.lines.map((line, index) => {
     const finishId = isFinishId(line.finishId) ? line.finishId : DEFAULT_FINISH_ID;

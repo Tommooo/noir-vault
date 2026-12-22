@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRef } from "react";
 import { artworks, artworkSrc } from "@/lib/artworks";
+import { FROM_PRICE_LABEL } from "@/lib/site";
 
 export default function GalleryRail() {
   const rail = useRef<HTMLDivElement>(null);
@@ -56,6 +57,9 @@ export default function GalleryRail() {
               <em>{artwork.edition}</em>
               <strong>{artwork.name}</strong>
               <span>{artwork.line}</span>
+              <span className="card-price" data-testid={`edition-price-${artwork.slug}`}>
+                {FROM_PRICE_LABEL}
+              </span>
             </span>
           </Link>
         ))}

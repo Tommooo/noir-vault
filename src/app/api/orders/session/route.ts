@@ -25,15 +25,11 @@ export async function GET(request: Request) {
     const shipping = session.collected_information?.shipping_details;
     const address = shipping?.address;
     const details = session.customer_details;
-    const customer: OrderCustomer = {
+    const customer: Pick<OrderCustomer, "name" | "line1" | "city" | "postcode"> = {
       name: shipping?.name ?? details?.name ?? "",
-      email: details?.email ?? "",
-      phone: details?.phone ?? "",
       line1: address?.line1 ?? "",
-      line2: address?.line2 ?? "",
       city: address?.city ?? "",
       postcode: address?.postal_code ?? "",
-      country: address?.country ?? "",
     };
 
     const lines = [];

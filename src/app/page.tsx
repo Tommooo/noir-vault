@@ -2,6 +2,7 @@ import Link from "next/link";
 import GalleryRail from "@/components/GalleryRail";
 import TiltFrame from "@/components/TiltFrame";
 import { artworks } from "@/lib/artworks";
+import { FROM_PRICE_LABEL } from "@/lib/site";
 
 export default function Home() {
   const hero = artworks[0];
@@ -11,6 +12,9 @@ export default function Home() {
         <div className="hero-copy">
           <p className="kicker">Collection 01 · six studies</p>
           <h1>Noir Vault</h1>
+          <p className="hero-price" data-testid="hero-from-price">
+            {FROM_PRICE_LABEL}
+          </p>
           <p className="lede">
             Framed photographic editions for London rooms. Black, gold, and a 20 mm wood frame, hung in daylight as well as dusk.
           </p>
@@ -38,14 +42,14 @@ export default function Home() {
           <p className="kicker">The frame</p>
           <h2>Twenty millimetres of quiet wood.</h2>
           <p>
-            Each edition is an archival giclée print, glazed with Clarity+ acrylic, and hand-framed in the UK. The default
-            moulding is 20 mm matte-black wood, with no mount, ready to hang.
+            Each edition is an archival giclée print, glazed with Clarity+ acrylic, and hand-framed in the UK. The current
+            moulding is 20 mm matte-black UK timber, with no mount, ready to hang.
           </p>
           <ul className="specs">
             <li>Archival giclée on fine-art paper</li>
             <li>Clarity+ museum-grade acrylic</li>
-            <li>20 mm wood gallery frame</li>
-            <li>Matte Black, Natural Oak, or Smoked Walnut</li>
+            <li>20 mm UK timber gallery frame</li>
+            <li>Matte Black available now · Natural Oak and Smoked Walnut coming soon</li>
           </ul>
         </div>
         <figure className="craft-figure">
@@ -72,11 +76,6 @@ export default function Home() {
           </figure>
         </div>
       </section>
-
-      <footer className="site-footer">
-        <p>Noir Vault · London</p>
-        <p>Collection 01 · six studies · Hand-framed in the UK</p>
-      </footer>
     </main>
   );
 }
