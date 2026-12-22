@@ -3,29 +3,28 @@ import { restoreBag, addBagLine, lineKey } from "../../src/lib/bag";
 import { normalizeCheckoutItems, stripeLineItems, skuFor } from "../../src/lib/checkout";
 import { toFulfilmentCsv } from "../../src/lib/fulfilment-csv";
 import { isPurchasableFinish } from "../../src/lib/finishes";
-import { isSizeAvailable } from "../../src/lib/artworks";
+import { isSizeAvailable, PRODUCT } from "../../src/lib/artworks";
 import { SIZES } from "../../src/lib/sizes";
 
 describe("pricing ladder", () => {
-  it("keeps the GBP sizes", () => {
+  it("keeps the v5 GBP sizes", () => {
     expect(SIZES.map((size) => [size.id, size.pricePence])).toEqual([
       ["A3", 8900],
       ["A2", 13900],
       ["50x70", 16900],
-      ["A1", 18900],
-      ["70x100", 24900],
-      ["A0", 34900],
+      ["A1", 19900],
     ]);
   });
 });
 
-describe("print size availability", () => {
-  it("offers large sizes only where the source photograph can print cleanly", () => {
-    expect(isSizeAvailable("fog-study-toronto-dominion", "A0")).toBe(true);
-    expect(isSizeAvailable("rooftop-geometry", "A2")).toBe(true);
-    expect(isSizeAvailable("rooftop-geometry", "50x70")).toBe(false);
-    expect(isSizeAvailable("karnak-colonnade", "A1")).toBe(false);
-    expect(isSizeAvailable("mediterranean-horizon-mount-agde", "50x70")).toBe(true);
+describe("single product", () => {
+  it("offers Millionaire Loading in the four framed sizes", () => {
+    expect(PRODUCT.slug).toBe("millionaire-loading");
+    expect(isSizeAvailable("millionaire-loading", "A3")).toBe(true);
+    expect(isSizeAvailable("millionaire-loading", "50x70")).toBe(true);
+    expect(isSizeAvailable("millionaire-loading", "A1")).toBe(true);
+    expect(isSizeAvailable("millionaire-loading", "A0")).toBe(false);
+    expect(isSizeAvailable("fog-study-toronto-dominion", "A3")).toBe(false);
   });
 });
 
@@ -38,74 +37,57 @@ describe("finishes", () => {
 });
 
 describe("bag restore", () => {
-  it("defaults legacy bags to Matte Black", () => {
-    const lines = restoreBag(
-      JSON.stringify([{ artworkId: "fog-study-toronto-dominion", size: "50x70", quantity: 1 }]),
-    );
-    expect(lines).toEqual([
-      { artworkId: "fog-study-toronto-dominion", size: "50x70", finish: "matte-black", quantity: 1 },
-    ]);
-  });
-
-  it("coerces unconfirmed finishes back to Matte Black", () => {
+  it("keeps Millionaire Loading lines and drops retired editions", () => {
     const lines = restoreBag(
       JSON.stringify([
-        { artworkId: "rooftop-geometry", size: "A2", finish: "matte-black", quantity: 1 },
-        { artworkId: "rooftop-geometry", size: "A2", finish: "natural-oak", quantity: 2 },
+        { artworkId: "millionaire-loading", size: "50x70", quantity: 1 },
+        { artworkId: "fog-study-toronto-dominion", size: "A3", quantity: 1 },
       ]),
     );
     expect(lines).toEqual([
-      { artworkId: "rooftop-geometry", size: "A2", finish: "matte-black", quantity: 3 },
+      { artworkId: "millionaire-loading", size: "50x70", finish: "matte-black", quantity: 1 },
     ]);
   });
 
-  it("does not add coming-soon finishes", () => {
+  it("does not add unknown finishes", () => {
     const next = addBagLine(
-      [{ artworkId: "el-capitan", size: "50x70", finish: "matte-black", quantity: 1 }],
-      { artworkId: "el-capitan", size: "50x70", finish: "smoked-walnut", quantity: 1 },
+      [{ artworkId: "millionaire-loading", size: "A2", finish: "matte-black", quantity: 1 }],
+      { artworkId: "millionaire-loading", size: "A2", finish: "natural-oak" as "matte-black", quantity: 1 },
     );
     expect(next).toHaveLength(1);
-    expect(lineKey(next[0])).toBe("el-capitan:50x70:matte-black");
+    expect(lineKey(next[0])).toBe("millionaire-loading:A2:matte-black");
   });
 });
 
 describe("checkout payload", () => {
-  it("keeps size combinations as separate Stripe lines and rejects coming-soon finishes", () => {
+  it("validates size and price server-side and keeps sizes as separate Stripe lines", () => {
     const blocked = normalizeCheckoutItems([
-      { artworkId: "crystal-palace-upper-gallery", size: "50x70", finish: "natural-oak", quantity: 1 },
+      { artworkId: "millionaire-loading", size: "A0", finish: "matte-black", quantity: 1 },
     ]);
     expect(blocked.ok).toBe(false);
 
-    const oversized = normalizeCheckoutItems([
-      { artworkId: "rooftop-geometry", size: "A0", finish: "matte-black", quantity: 1 },
+    const retired = normalizeCheckoutItems([
+      { artworkId: "el-capitan", size: "A3", finish: "matte-black", quantity: 1 },
     ]);
-    expect(oversized.ok).toBe(false);
+    expect(retired.ok).toBe(false);
 
     const built = normalizeCheckoutItems([
-      { artworkId: "crystal-palace-upper-gallery", size: "50x70", finish: "matte-black", quantity: 1, lighting: "led" },
-      { artworkId: "crystal-palace-upper-gallery", size: "A2", finish: "matte-black", quantity: 1 },
+      { artworkId: "millionaire-loading", size: "50x70", finish: "matte-black", quantity: 1, lighting: "led" },
+      { artworkId: "millionaire-loading", size: "A2", finish: "matte-black", quantity: 1 },
     ]);
     expect(built.ok).toBe(true);
     if (!built.ok) return;
     expect(built.quote.lines).toHaveLength(2);
+    expect(built.quote.lines.map((line) => line.unitPence)).toEqual([16900, 13900]);
+    expect(built.quote.shippingPence).toBe(0);
     const items = stripeLineItems(built.quote);
     expect(items.map((item) => item.price_data.product_data.metadata.sku)).toEqual([
-      skuFor("crystal-palace-upper-gallery", "50x70", "matte-black"),
-      skuFor("crystal-palace-upper-gallery", "A2", "matte-black"),
+      skuFor("millionaire-loading", "50x70", "matte-black"),
+      skuFor("millionaire-loading", "A2", "matte-black"),
     ]);
     const payload = JSON.stringify(items);
     expect(payload).not.toMatch(/led|lighting/i);
     expect(payload.toLowerCase()).not.toContain("eframe");
-  });
-
-  it("swaps print dimensions for the landscape edition", () => {
-    const built = normalizeCheckoutItems([
-      { artworkId: "mediterranean-horizon-mount-agde", size: "A3", finish: "matte-black", quantity: 1 },
-    ]);
-    expect(built.ok).toBe(true);
-    if (!built.ok) return;
-    expect(built.quote.lines[0]?.widthMm).toBe(420);
-    expect(built.quote.lines[0]?.heightMm).toBe(297);
   });
 });
 
@@ -115,16 +97,16 @@ describe("fulfilment CSV helper", () => {
       id: "NV-100001",
       demo: false,
       createdAt: "2026-12-22T12:00:00.000Z",
-      goodsPence: 33800,
+      goodsPence: 30800,
       shippingPence: 0,
-      totalPence: 33800,
+      totalPence: 30800,
       lines: [
         {
-          slug: "el-capitan",
+          slug: "millionaire-loading",
           sizeId: "50x70",
           finishId: "matte-black",
-          name: "El Capitan",
-          sizeLabel: "50×70 cm",
+          name: "Millionaire Loading",
+          sizeLabel: "50×70",
           finishLabel: "Matte Black",
           widthMm: 500,
           heightMm: 700,
@@ -133,10 +115,10 @@ describe("fulfilment CSV helper", () => {
           linePence: 16900,
         },
         {
-          slug: "el-capitan",
+          slug: "millionaire-loading",
           sizeId: "A2",
           finishId: "matte-black",
-          name: "El Capitan",
+          name: "Millionaire Loading",
           sizeLabel: "A2",
           finishLabel: "Matte Black",
           widthMm: 420,
@@ -147,8 +129,8 @@ describe("fulfilment CSV helper", () => {
         },
       ],
     });
-    expect(csv).toContain("NV-el-capitan-50x70-matte-black");
-    expect(csv).toContain("NV-el-capitan-A2-matte-black");
+    expect(csv).toContain("NV-millionaire-loading-50x70-matte-black");
+    expect(csv).toContain("NV-millionaire-loading-A2-matte-black");
     expect(csv).toContain("Matte black wood gallery moulding");
     expect(csv.toLowerCase()).not.toContain("led");
     expect(csv.toLowerCase()).not.toContain("lighting");

@@ -18,11 +18,9 @@ export default function PrivacyPage() {
       <h2>What we collect</h2>
       <p>
         If you place an order, Stripe Checkout collects your name, email, phone number, and UK delivery address so the
-        payment can be taken and the framed edition can be sent to you. We do not store card numbers on this site.
+        payment can be taken and the framed print can be sent to you. We do not store card numbers on this site.
       </p>
-      <p>
-        The bag is saved in your browser so a refresh does not empty it. That stays on your device.
-      </p>
+      <p>The bag is saved in your browser so a refresh does not empty it. That stays on your device.</p>
       <h2>How we use it</h2>
       <p>
         Order details are used to take payment, confirm the order, arrange UK framing and courier delivery, and reply if

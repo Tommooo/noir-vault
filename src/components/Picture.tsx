@@ -1,25 +1,23 @@
-import { artworkSrcSet, type Artwork } from "@/lib/artworks";
+import { artworkSrcSet, PRODUCT } from "@/lib/artworks";
 
 export default function Picture({
-  artwork,
   sizes,
   priority = false,
   className,
 }: {
-  artwork: Artwork;
   sizes: string;
   priority?: boolean;
   className?: string;
 }) {
   return (
     <picture className={className}>
-      <source type="image/avif" srcSet={artworkSrcSet(artwork.slug, "avif")} sizes={sizes} />
-      <source type="image/webp" srcSet={artworkSrcSet(artwork.slug, "webp")} sizes={sizes} />
+      <source type="image/avif" srcSet={artworkSrcSet(PRODUCT.slug, "avif")} sizes={sizes} />
+      <source type="image/webp" srcSet={artworkSrcSet(PRODUCT.slug, "webp")} sizes={sizes} />
       <img
-        src={`/images/v4/${artwork.slug}-v4-640.webp`}
-        alt={artwork.alt}
-        width={artwork.width}
-        height={artwork.height}
+        src="/images/v5/millionaire-loading-v5-640.webp"
+        alt={PRODUCT.alt}
+        width={PRODUCT.width}
+        height={PRODUCT.height}
         sizes={sizes}
         fetchPriority={priority ? "high" : "auto"}
         loading={priority ? "eager" : "lazy"}

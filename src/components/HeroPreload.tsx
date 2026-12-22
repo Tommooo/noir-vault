@@ -1,18 +1,12 @@
-import { artworkSrcSet, type Artwork } from "@/lib/artworks";
+import { artworkSrcSet, PRODUCT } from "@/lib/artworks";
 
-export default function HeroPreload({
-  artwork,
-  sizes,
-}: {
-  artwork: Artwork;
-  sizes: string;
-}) {
+export default function HeroPreload({ sizes }: { sizes: string }) {
   return (
     <link
       rel="preload"
       as="image"
       type="image/avif"
-      imageSrcSet={artworkSrcSet(artwork.slug, "avif")}
+      imageSrcSet={artworkSrcSet(PRODUCT.slug, "avif")}
       imageSizes={sizes}
       fetchPriority="high"
     />

@@ -5,7 +5,7 @@ import { CONTACT_EMAIL } from "@/lib/site";
 
 export const metadata = pageMetadata({
   title: "Terms",
-  description: "Terms of sale for Noir Vault framed photographic editions.",
+  description: "Terms of sale for the Noir Vault Millionaire Loading framed print.",
   path: "/terms",
 });
 
@@ -13,22 +13,21 @@ export default function TermsPage() {
   return (
     <LegalPage kicker="Noir Vault · UK" title="Terms">
       <p>These terms cover purchases from the Noir Vault storefront. UK law applies.</p>
-      <h2>The editions</h2>
+      <h2>The print</h2>
       <p>
-        The current list is six photographic editions, printed on fine-art paper and framed in the UK. Matte Black 20 mm
-        wood is the finish available to order. Natural Oak and Smoked Walnut are shown as coming soon and cannot be
-        purchased yet.
+        The current piece is Millionaire Loading, an archival print framed in 20 mm matte-black wood. It is made to order
+        in the UK.
       </p>
       <h2>Prices and payment</h2>
       <p>
-        Prices are in pounds sterling and include the framed edition. UK tracked courier is free over £80. Payment is
-        taken by Stripe. An order is confirmed only after Stripe reports a successful payment.
+        Prices are in pounds sterling and include the framed print. UK delivery is free. Payment is taken by Stripe. An
+        order is confirmed only after Stripe reports a successful payment.
       </p>
       <h2>Made to order</h2>
       <p>
-        Each edition is produced after you order. Please check size and finish before checkout. Delivery and returns are
-        set out on the <Link href="/delivery">delivery</Link> and <Link href="/returns">returns</Link> pages, including
-        the 14-day note for made-to-order goods and replacements for damaged or defective frames.
+        Each print is produced after you order. Please check size before checkout. Shipping and returns are set out on the{" "}
+        <Link href="/shipping">shipping</Link> and <Link href="/returns">returns</Link> pages, including the 14-day note
+        for made-to-order goods and replacements for damaged or defective frames.
       </p>
       <h2>Contact</h2>
       <p>

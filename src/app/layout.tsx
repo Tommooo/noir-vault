@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { BagProvider } from "@/components/BagProvider";
 import BagChrome from "@/components/BagChrome";
-import RevealObserver from "@/components/RevealObserver";
+import FlutterBills from "@/components/FlutterBills";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, siteUrl } from "@/lib/site";
@@ -41,10 +41,10 @@ export const metadata: Metadata = {
     description: SITE_DESCRIPTION,
     images: [
       {
-        url: "/og.jpg",
+        url: "/images/v5/og.jpg",
         width: 1200,
         height: 630,
-        alt: "Noir Vault framed photographic prints from £89",
+        alt: "Millionaire Loading framed print from Noir Vault",
       },
     ],
   },
@@ -52,7 +52,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    images: ["/og.jpg"],
+    images: ["/images/v5/og.jpg"],
   },
 };
 
@@ -61,11 +61,11 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     <html className={`${manrope.variable} ${bodoni.variable}`} lang="en-GB">
       <body>
         <BagProvider>
+          <FlutterBills />
           <SiteHeader />
           {children}
           <SiteFooter />
           <BagChrome />
-          <RevealObserver />
         </BagProvider>
       </body>
     </html>

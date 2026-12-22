@@ -60,9 +60,7 @@ export default function CartDrawer() {
             Close
           </button>
         </div>
-        <p className="muted">
-          {goods >= 8000 ? "Free UK tracked courier included." : "UK courier is free over £80."}
-        </p>
+        <p className="muted">Free UK delivery included.</p>
         <div className="drawer-lines">
           {lines.length === 0 && <p>Your bag is empty.</p>}
           {lines.map((line) => {
@@ -72,13 +70,7 @@ export default function CartDrawer() {
             if (!artwork) return null;
             return (
               <article key={lineKey(line)} data-testid={`bag-line-${line.artworkId}-${line.size}-${line.finish}`}>
-                <img
-                  className={artwork.orientation === "landscape" ? "thumb-landscape" : undefined}
-                  src={artworkSrc(artwork.slug, "sm")}
-                  alt=""
-                  width={artwork.orientation === "landscape" ? 108 : 72}
-                  height={artwork.orientation === "landscape" ? 82 : 108}
-                />
+                <img src={artworkSrc(artwork.slug, "sm")} alt="" width={72} height={98} />
                 <div>
                   <strong>{artwork.name}</strong>
                   <p>

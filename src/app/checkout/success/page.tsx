@@ -4,7 +4,7 @@ import { pageMetadata } from "@/lib/metadata";
 
 export const metadata = pageMetadata({
   title: "Order confirmed",
-  description: "Your Noir Vault order is confirmed. Framed in the UK.",
+  description: "Your Noir Vault order is confirmed. Framed to order in the UK.",
   path: "/checkout/success",
   index: false,
 });
