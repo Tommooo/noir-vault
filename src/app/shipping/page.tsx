@@ -17,7 +17,7 @@ export default function ShippingPage() {
         tracking by email once the parcel is with the courier.
       </p>
       <h2>Cost</h2>
-      <p>UK delivery is free on the 50 × 70 cm framed print.</p>
+      <p>UK delivery is free on both the Small A4 and Large 50 × 70 cm framed prints.</p>
       <h2>Packaging</h2>
       <p>Each frame is packed to travel. Please inspect the parcel on arrival and contact us promptly if it arrives damaged.</p>
     </LegalPage>

@@ -23,7 +23,7 @@ export const PRODUCT = {
   width: ART_WIDTH,
   height: ART_HEIGHT,
   alt: "Millionaire Loading shadow-box artwork with banded $100 stacks, a key fob, a gold bar, a pistol, and a pile of banknotes inside a white LED perimeter",
-  sizes: ["50x70"],
+  sizes: ["a4", "50x70"],
 } as const satisfies Artwork;
 
 export const artworks = [PRODUCT] as const;

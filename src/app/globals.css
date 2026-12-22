@@ -237,7 +237,7 @@ main {
     translate3d(0, calc(var(--py) * 1px), 0)
     rotateX(calc(var(--rx) * 1deg))
     rotateY(calc(var(--ry) * 1deg))
-    scale(var(--ps));
+    scale(calc(var(--ps) * var(--size-scale, 1)));
   transform-origin: 50% 50%;
 }
 
@@ -363,6 +363,30 @@ main {
   color: var(--ink);
   font-family: var(--display);
   font-size: 22px;
+}
+
+.size-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.size-toggle button {
+  min-height: 44px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  letter-spacing: 0.02em;
+  font-size: 12px;
+}
+
+.size-toggle button[aria-pressed="true"] {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.size-toggle button:active {
+  transform: translate3d(0, 1px, 0) scale(0.985);
 }
 
 .buy-actions {
@@ -578,9 +602,22 @@ main {
   .cta,
   .quiet-btn,
   .bag-btn,
+  .size-toggle button,
   [data-phase] {
     animation: none !important;
     transition: none !important;
+  }
+
+  .hero-print {
+    transform: scale(var(--size-scale, 1)) !important;
+  }
+
+  .frame-sheen,
+  .cta,
+  .quiet-btn,
+  .bag-btn,
+  .size-toggle button,
+  [data-phase] {
     transform: none !important;
     opacity: 1 !important;
   }

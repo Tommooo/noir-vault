@@ -7,14 +7,18 @@ import { isSizeAvailable, PRODUCT } from "../../src/lib/artworks";
 import { SIZES } from "../../src/lib/sizes";
 
 describe("pricing", () => {
-  it("sells only the 50 × 70 cm print at £169", () => {
-    expect(SIZES.map((size) => [size.id, size.pricePence])).toEqual([["50x70", 16900]]);
+  it("sells Small A4 at £59 and Large 50 × 70 cm at £169", () => {
+    expect(SIZES.map((size) => [size.id, size.pricePence])).toEqual([
+      ["a4", 5900],
+      ["50x70", 16900],
+    ]);
   });
 });
 
 describe("single product", () => {
-  it("offers Millionaire Loading in 50 × 70 cm only", () => {
+  it("offers Millionaire Loading in A4 and 50 × 70 cm only", () => {
     expect(PRODUCT.slug).toBe("millionaire-loading");
+    expect(isSizeAvailable("millionaire-loading", "a4")).toBe(true);
     expect(isSizeAvailable("millionaire-loading", "50x70")).toBe(true);
     expect(isSizeAvailable("millionaire-loading", "A3")).toBe(false);
     expect(isSizeAvailable("millionaire-loading", "A2")).toBe(false);
@@ -32,15 +36,17 @@ describe("finishes", () => {
 });
 
 describe("bag restore", () => {
-  it("keeps Millionaire Loading 50 × 70 lines and drops retired sizes and editions", () => {
+  it("keeps A4 and 50 × 70 lines and drops retired sizes and editions", () => {
     const lines = restoreBag(
       JSON.stringify([
+        { artworkId: "millionaire-loading", size: "A4", quantity: 1 },
         { artworkId: "millionaire-loading", size: "50x70", quantity: 1 },
         { artworkId: "millionaire-loading", size: "A3", quantity: 1 },
         { artworkId: "fog-study-toronto-dominion", size: "A3", quantity: 1 },
       ]),
     );
     expect(lines).toEqual([
+      { artworkId: "millionaire-loading", size: "a4", finish: "matte-black", quantity: 1 },
       { artworkId: "millionaire-loading", size: "50x70", finish: "matte-black", quantity: 1 },
     ]);
   });
@@ -56,7 +62,7 @@ describe("bag restore", () => {
 });
 
 describe("checkout payload", () => {
-  it("defaults to 50 × 70 cm, rejects retired sizes, and prices server-side", () => {
+  it("defaults to 50 × 70 cm, prices both sizes server-side, and maps SKUs", () => {
     const blocked = normalizeCheckoutItems([
       { artworkId: "millionaire-loading", size: "A2", finish: "matte-black", quantity: 1 },
     ]);
@@ -69,20 +75,36 @@ describe("checkout payload", () => {
 
     const built = normalizeCheckoutItems([
       { artworkId: "millionaire-loading", finish: "matte-black", quantity: 1, lighting: "led" },
+      { artworkId: "millionaire-loading", size: "A4", finish: "matte-black", quantity: 1 },
     ]);
     expect(built.ok).toBe(true);
     if (!built.ok) return;
-    expect(built.quote.lines).toHaveLength(1);
-    expect(built.quote.lines[0]?.sizeId).toBe("50x70");
-    expect(built.quote.lines[0]?.unitPence).toBe(16900);
+    expect(built.quote.lines).toHaveLength(2);
+    expect(built.quote.lines.map((line) => [line.sizeId, line.unitPence])).toEqual([
+      ["50x70", 16900],
+      ["a4", 5900],
+    ]);
     expect(built.quote.shippingPence).toBe(0);
     const items = stripeLineItems(built.quote);
     expect(items.map((item) => item.price_data.product_data.metadata.sku)).toEqual([
       skuFor("millionaire-loading", "50x70", "matte-black"),
+      skuFor("millionaire-loading", "a4", "matte-black"),
     ]);
+    expect(skuFor("millionaire-loading", "a4", "matte-black")).toBe("NV-millionaire-loading-a4-matte-black");
+    expect(skuFor("millionaire-loading", "50x70", "matte-black")).toBe("NV-millionaire-loading-50x70-matte-black");
     const payload = JSON.stringify(items);
     expect(payload).not.toMatch(/led|lighting/i);
     expect(payload.toLowerCase()).not.toContain("eframe");
+  });
+
+  it("keeps free UK delivery on a single A4 print", () => {
+    const built = normalizeCheckoutItems([
+      { artworkId: "millionaire-loading", size: "a4", finish: "matte-black", quantity: 1 },
+    ]);
+    expect(built.ok).toBe(true);
+    if (!built.ok) return;
+    expect(built.quote.goodsPence).toBe(5900);
+    expect(built.quote.shippingPence).toBe(0);
   });
 });
 
@@ -92,9 +114,9 @@ describe("fulfilment CSV helper", () => {
       id: "NV-100001",
       demo: false,
       createdAt: "2026-12-22T12:00:00.000Z",
-      goodsPence: 16900,
+      goodsPence: 22800,
       shippingPence: 0,
-      totalPence: 16900,
+      totalPence: 22800,
       lines: [
         {
           slug: "millionaire-loading",
@@ -109,9 +131,23 @@ describe("fulfilment CSV helper", () => {
           unitPence: 16900,
           linePence: 16900,
         },
+        {
+          slug: "millionaire-loading",
+          sizeId: "a4",
+          finishId: "matte-black",
+          name: "Millionaire Loading",
+          sizeLabel: "A4",
+          finishLabel: "Matte Black",
+          widthMm: 210,
+          heightMm: 300,
+          quantity: 1,
+          unitPence: 5900,
+          linePence: 5900,
+        },
       ],
     });
     expect(csv).toContain("NV-millionaire-loading-50x70-matte-black");
+    expect(csv).toContain("NV-millionaire-loading-a4-matte-black");
     expect(csv).toContain("Matte black wood gallery moulding");
     expect(csv.toLowerCase()).not.toContain("led");
     expect(csv.toLowerCase()).not.toContain("lighting");

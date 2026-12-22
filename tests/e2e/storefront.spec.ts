@@ -20,6 +20,8 @@ test.describe("single-product storefront", () => {
     await expect(page.getByTestId("live-price")).toHaveText("£169");
     await expect(page.getByTestId("hero-print")).toHaveAttribute("data-size", "50x70");
     await expect(page.getByTestId("dimension-indicator")).toContainText("50 × 70 cm");
+    await expect(page.getByTestId("size-a4")).toHaveText("Small · A4 · £59");
+    await expect(page.getByTestId("size-50x70")).toHaveText("Large · 50×70 · £169");
     await expect(page.getByTestId("size-A3")).toHaveCount(0);
     await expect(page.getByTestId("size-A2")).toHaveCount(0);
     await expect(page.getByTestId("size-A1")).toHaveCount(0);
@@ -32,20 +34,30 @@ test.describe("single-product storefront", () => {
     await expectNoEditionNumbers(page);
   });
 
-  test("Buy Now posts the 50 × 70 cm print and Add to Bag opens the drawer", async ({ page }) => {
+  test("size toggle updates price and Buy Now posts the selected size", async ({ page }) => {
     await page.goto("/");
+    await page.getByTestId("size-a4").click();
+    await expect(page.getByTestId("live-price")).toHaveText("£59");
+    await expect(page.getByTestId("hero-print")).toHaveAttribute("data-size", "a4");
+    await expect(page.getByTestId("dimension-indicator")).toContainText("21 × 30 cm");
 
     const buyRequest = page.waitForRequest((request) => request.url().includes("/api/checkout") && request.method() === "POST");
     await page.getByTestId("buy-now").click();
     const request = await buyRequest;
     const body = request.postDataJSON() as { items: Array<Record<string, unknown>> };
     expect(body.items).toEqual([
-      { artworkId: "millionaire-loading", size: "50x70", finish: "matte-black", quantity: 1 },
+      { artworkId: "millionaire-loading", size: "a4", finish: "matte-black", quantity: 1 },
     ]);
     await expect(page.locator("p.alert")).toBeVisible();
 
     await page.getByTestId("add-to-bag").click();
     await expect(page.getByTestId("bag-drawer")).toBeVisible();
+    await expect(page.getByTestId("bag-line-millionaire-loading-a4-matte-black")).toBeVisible();
+    await page.getByRole("button", { name: "Close", exact: true }).click();
+
+    await page.getByTestId("size-50x70").click();
+    await expect(page.getByTestId("live-price")).toHaveText("£169");
+    await page.getByTestId("add-to-bag").click();
     await expect(page.getByTestId("bag-line-millionaire-loading-50x70-matte-black")).toBeVisible();
     await page.getByRole("button", { name: "Close", exact: true }).click();
 
@@ -55,7 +67,8 @@ test.describe("single-product storefront", () => {
     await page.getByTestId("add-to-bag").click();
     await page.getByTestId("checkout-btn").click();
     const bagBody = (await checkoutRequest).postDataJSON() as { items: Array<Record<string, unknown>> };
-    expect(bagBody.items).toHaveLength(1);
+    expect(bagBody.items).toHaveLength(2);
+    expect(bagBody.items.map((item) => item.size).sort()).toEqual(["50x70", "a4"]);
     expect(JSON.stringify(bagBody)).not.toMatch(/led|lighting/i);
   });
 

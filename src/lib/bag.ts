@@ -1,6 +1,6 @@
 import { isArtworkSlug, isSizeAvailable } from "@/lib/artworks";
 import { DEFAULT_FINISH_ID, isPurchasableFinish, resolveFinishId, type FinishId } from "@/lib/finishes";
-import { isSizeId, MAX_LINES, MAX_QTY, type SizeId } from "@/lib/sizes";
+import { isSizeId, MAX_LINES, MAX_QTY, normalizeSizeId, type SizeId } from "@/lib/sizes";
 
 export const BAG_STORAGE_KEY = "nv.bag.v51";
 export const LEGACY_BAG_STORAGE_KEY = "nv.bag.v5";
@@ -36,7 +36,7 @@ export function restoreBag(raw: string | null): BagLine[] {
     const row = asRecord(entry);
     if (!row) continue;
     const artworkId = typeof row.artworkId === "string" ? row.artworkId : "";
-    const size = typeof row.size === "string" && row.size ? row.size : "50x70";
+    const size = normalizeSizeId(typeof row.size === "string" && row.size ? row.size : "50x70");
     const quantity = Number(row.quantity);
     if (!isArtworkSlug(artworkId) || !isSizeId(size) || !isSizeAvailable(artworkId, size)) continue;
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QTY) continue;

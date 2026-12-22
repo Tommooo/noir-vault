@@ -1,7 +1,7 @@
 import { getArtwork, isArtworkSlug, isSizeAvailable } from "@/lib/artworks";
 import { DEFAULT_FINISH_ID, getFinish, isFinishId, isPurchasableFinish } from "@/lib/finishes";
 import { quoteCart, type CartQuote, type QuoteInput } from "@/lib/pricing";
-import { DEFAULT_SIZE_ID, getSize, isSizeId, MAX_LINES, MAX_QTY, orientedSize } from "@/lib/sizes";
+import { DEFAULT_SIZE_ID, getSize, isSizeId, MAX_LINES, MAX_QTY, normalizeSizeId, orientedSize } from "@/lib/sizes";
 
 export type CheckoutItem = {
   artworkId?: unknown;
@@ -40,9 +40,10 @@ export function normalizeCheckoutItems(items: CheckoutItem[]): CheckoutBuild {
     if (!item || typeof item.artworkId !== "string" || !isArtworkSlug(item.artworkId)) {
       return { ok: false, error: "That print isn’t in the vault.", status: 400 };
     }
-    const sizeId = item.size == null || item.size === "" ? DEFAULT_SIZE_ID : item.size;
+    const rawSize = item.size == null || item.size === "" ? DEFAULT_SIZE_ID : item.size;
+    const sizeId = typeof rawSize === "string" ? normalizeSizeId(rawSize) : rawSize;
     if (typeof sizeId !== "string" || !isSizeId(sizeId) || !isSizeAvailable(item.artworkId, sizeId)) {
-      return { ok: false, error: "This print is sold as a 50 × 70 cm framed piece.", status: 400 };
+      return { ok: false, error: "Choose Small A4 or Large 50 × 70 cm.", status: 400 };
     }
     if (item.finish != null && (typeof item.finish !== "string" || !isFinishId(item.finish))) {
       return { ok: false, error: "Choose the matte-black frame.", status: 400 };
