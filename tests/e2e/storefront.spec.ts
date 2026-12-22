@@ -124,6 +124,17 @@ test.describe("trust, legal, and technical pages", () => {
     const retina = await page.request.get("/images/v5/millionaire-loading-v5-2454.webp");
     expect(retina.ok()).toBeTruthy();
 
+    for (const sprite of [
+      "/images/v5/bill-flat.webp",
+      "/images/v5/bill-flat.png",
+      "/images/v5/bill-curled.webp",
+      "/images/v5/bill-curled.png",
+    ]) {
+      const bill = await page.request.get(sprite);
+      expect(bill.ok(), sprite).toBeTruthy();
+      expect(bill.headers()["cache-control"]).toContain("immutable");
+    }
+
     await page.goto("/");
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", /Noir Vault/);
     await expect(page.locator('meta[property="og:description"]')).toHaveAttribute("content", /.+/);

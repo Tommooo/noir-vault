@@ -2,12 +2,21 @@
 
 import { useEffect, useRef } from "react";
 
-const SPRITE_SRC = "/images/v5/bill-100.webp";
+const SPRITES = [
+  { webp: "/images/v5/bill-flat.webp", png: "/images/v5/bill-flat.png" },
+  { webp: "/images/v5/bill-curled.webp", png: "/images/v5/bill-curled.png" },
+] as const;
 
 type Plane = 0 | 1 | 2;
 
+type Sprite = {
+  image: CanvasImageSource;
+  ratio: number;
+};
+
 type Bill = {
   plane: Plane;
+  sprite: 0 | 1;
   side: -1 | 1;
   lane: number;
   phase: number;
@@ -27,6 +36,8 @@ declare global {
   interface Window {
     __NOIR_VAULT__?: {
       bills: Array<{ x: number; y: number; w: number; h: number }>;
+      keepOuts: KeepOut[];
+      hits: KeepOut[];
       frameMs: number;
       progress: number;
     };
@@ -52,6 +63,40 @@ function loadImage(src: string) {
   });
 }
 
+async function loadSprite(webp: string, png: string) {
+  try {
+    return await loadImage(webp);
+  } catch {
+    return await loadImage(png);
+  }
+}
+
+async function toDrawable(image: HTMLImageElement): Promise<CanvasImageSource> {
+  if (typeof createImageBitmap === "function") {
+    try {
+      return await createImageBitmap(image);
+    } catch {
+      /* HTMLImageElement is a safe fallback */
+    }
+  }
+  return image;
+}
+
+function bakePlane(source: CanvasImageSource, width: number, height: number, shade: number) {
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return canvas;
+  ctx.drawImage(source, 0, 0, width, height);
+  if (shade > 0) {
+    ctx.globalCompositeOperation = "source-atop";
+    ctx.fillStyle = `rgba(7, 7, 9, ${shade})`;
+    ctx.fillRect(0, 0, width, height);
+  }
+  return canvas;
+}
+
 function overlaps(bill: KeepOut, box: KeepOut, pad: number) {
   return !(
     bill.x + bill.w / 2 < box.x - pad ||
@@ -59,6 +104,22 @@ function overlaps(bill: KeepOut, box: KeepOut, pad: number) {
     bill.y + bill.h / 2 < box.y - pad ||
     bill.y - bill.h / 2 > box.y + box.h + pad
   );
+}
+
+function flutterScale(angle: number) {
+  const cosine = Math.cos(angle);
+  const magnitude = Math.max(0.2, Math.abs(cosine));
+  return cosine < 0 ? -magnitude : magnitude;
+}
+
+function rotatedAabb(w: number, h: number, rot: number, scaleX: number) {
+  const width = w * Math.abs(scaleX);
+  const c = Math.abs(Math.cos(rot));
+  const s = Math.abs(Math.sin(rot));
+  return {
+    w: width * c + h * s,
+    h: width * s + h * c,
+  };
 }
 
 export default function FlutterBills() {
@@ -84,8 +145,7 @@ export default function FlutterBills() {
     let velocity = 0;
     let smoothVelocity = 0;
     let lastTime = performance.now();
-    let sprite: HTMLCanvasElement | null = null;
-    let spriteRatio = 512 / 1200;
+    const sprites: Array<Sprite[] | null> = [null, null];
     const bills: Bill[] = [];
     const keepOuts: KeepOut[] = [];
     const stage = document.querySelector<HTMLElement>("[data-cinema-stage]");
@@ -95,6 +155,8 @@ export default function FlutterBills() {
 
     const debug = {
       bills: [] as Array<{ x: number; y: number; w: number; h: number }>,
+      keepOuts: [] as KeepOut[],
+      hits: [] as KeepOut[],
       frameMs: 0,
       progress: 0,
     };
@@ -131,7 +193,7 @@ export default function FlutterBills() {
 
     function resize() {
       const view = viewportSize();
-      dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      dpr = Math.min(window.devicePixelRatio || 1, 3);
       width = view.width;
       height = view.height;
       canvas.width = Math.round(width * dpr);
@@ -154,17 +216,18 @@ export default function FlutterBills() {
         const side: -1 | 1 = i % 2 === 0 ? -1 : 1;
         bills.push({
           plane,
+          sprite: (i % 2) as 0 | 1,
           side,
           lane: i % 4,
           phase: i * 0.73,
           spin: (i % 2 === 0 ? 1 : -1) * (0.0018 + (i % 5) * 0.00045),
           rot: (i * 0.41) % (Math.PI * 2),
-          x: side < 0 ? width * 0.1 : width * 0.9,
+          x: side < 0 ? width * 0.08 : width * 0.92,
           y: ((i * 97) % (height + 180)) - 90,
           vx: 0,
           vy: 0,
-          scale: plane === 0 ? 0.62 : plane === 1 ? 0.86 : 1.08,
-          alpha: plane === 0 ? 0.78 : plane === 1 ? 0.94 : 1,
+          scale: plane === 0 ? 0.7 : plane === 1 ? 0.9 : 1.08,
+          alpha: plane === 0 ? 0.74 : plane === 1 ? 0.9 : 1,
         });
       }
     }
@@ -211,18 +274,26 @@ export default function FlutterBills() {
       }
     }
 
+    function billSize(bill: Bill) {
+      const mobile = width < 760;
+      const sprite = sprites[bill.sprite]?.[bill.plane];
+      const ratio = sprite?.ratio ?? (bill.sprite === 0 ? 403 / 960 : 473 / 825);
+      const body = (mobile ? 92 : 162) * bill.scale * (bill.sprite === 1 ? 1.12 : 1);
+      return { w: body, h: body * ratio, sprite };
+    }
+
     function targetFor(bill: Bill, progress: number, gust: number, time: number) {
       const mobile = width < 760;
-      const gutter = mobile ? 22 + bill.lane * 3 : Math.min(168, width * 0.12);
+      const gutter = mobile ? 18 + bill.lane * 4 : Math.min(176, width * 0.12);
       const burst = smoothstep(0.18, 0.46, progress) * (1 - smoothstep(0.7, 0.94, progress));
       const settle = smoothstep(0.78, 1, progress);
       const orbit = Math.sin(progress * Math.PI * 2 + bill.phase);
       const flutter = Math.sin(time * 0.0021 + bill.phase) * (6 + bill.lane * 2);
-      const outward = burst * (mobile ? 8 : 36) + gust * (mobile ? 8 : 22);
+      const outward = burst * (mobile ? 10 : 36) + gust * (mobile ? 10 : 22);
       const xBase = bill.side < 0 ? gutter : width - gutter;
       const x =
         xBase +
-        bill.side * (outward + orbit * (mobile ? 4 : 10 + bill.plane * 6) * (1 - settle * 0.55)) +
+        bill.side * (outward + orbit * (mobile ? 6 : 10 + bill.plane * 6) * (1 - settle * 0.55)) +
         flutter * 0.28;
       const travel = height + 160;
       const y =
@@ -232,41 +303,71 @@ export default function FlutterBills() {
       return { x, y };
     }
 
-    function pushOut(bill: Bill, w: number, h: number) {
-      const box = { x: bill.x, y: bill.y, w, h };
-      for (const keep of keepOuts) {
-        if (!overlaps(box, keep, 22)) continue;
-        const keepCx = keep.x + keep.w / 2;
-        const keepCy = keep.y + keep.h / 2;
-        const dx = bill.x - keepCx;
-        const dy = bill.y - keepCy;
-        if (Math.abs(dx) * keep.h > Math.abs(dy) * keep.w) {
-          bill.x = dx < 0 ? keep.x - w / 2 - 16 : keep.x + keep.w + w / 2 + 16;
-        } else if (bill.y < keepCy) {
-          bill.y = keep.y - h / 2 - 16;
-        } else {
-          bill.y = keep.y + keep.h + h / 2 + 16;
+    function separate(bill: Bill, w: number, h: number) {
+      const pad = 16;
+      bill.x = clamp(bill.x, -w * 0.35, width + w * 0.35);
+      bill.y = clamp(bill.y, -h * 0.55, height + h * 0.55);
+      for (let iter = 0; iter < 14; iter += 1) {
+        let moved = false;
+        const box = { x: bill.x, y: bill.y, w, h };
+        for (const keep of keepOuts) {
+          if (!overlaps(box, keep, pad)) continue;
+          const fullWidth = keep.w > width * 0.86;
+          const left = bill.x + w / 2 + pad - keep.x;
+          const right = keep.x + keep.w + pad - (bill.x - w / 2);
+          const up = bill.y + h / 2 + pad - keep.y;
+          const down = keep.y + keep.h + pad - (bill.y - h / 2);
+          if (fullWidth) {
+            if (keep.y < height * 0.2) bill.y += down;
+            else if (bill.y < keep.y + keep.h / 2) bill.y -= up;
+            else bill.y += down;
+          } else {
+            const min = Math.min(left, right, up, down);
+            if (min === left) bill.x -= left;
+            else if (min === right) bill.x += right;
+            else if (min === up) bill.y -= up;
+            else bill.y += down;
+          }
+          moved = true;
         }
-        bill.x = clamp(bill.x, w / 2 + 4, width - w / 2 - 4);
-        bill.y = clamp(bill.y, -h, height + h);
+        if (!moved) return true;
       }
+      const box = { x: bill.x, y: bill.y, w, h };
+      if (keepOuts.some((keep) => overlaps(box, keep, 0))) {
+        bill.y = -h;
+        bill.x = bill.side < 0 ? -w * 0.2 : width + w * 0.2;
+      }
+      return true;
     }
 
     function drawBill(bill: Bill, time: number, gust: number) {
-      if (!sprite) return;
-      const mobile = width < 760;
-      const base = (mobile ? 44 : 132) * bill.scale;
-      const w = base;
-      const h = w * spriteRatio;
-      const flip = Math.cos(time * 0.0026 + bill.phase + gust * 1.4);
-      const sx = Math.max(0.22, Math.abs(flip)) * (flip < 0 ? -1 : 1);
-      const rot = bill.rot;
-      const c = Math.cos(rot);
-      const s = Math.sin(rot);
-      context.setTransform(dpr * c * sx, dpr * s * sx, -dpr * s, dpr * c, bill.x * dpr, bill.y * dpr);
+      const sized = billSize(bill);
+      if (!sized.sprite) return;
+      const { w, h, sprite } = sized;
+      const flip = time * 0.0026 + bill.phase + gust * 1.4;
+      const sx = flutterScale(flip);
+      context.save();
+      context.translate(bill.x, bill.y);
+      context.rotate(bill.rot);
+      context.scale(sx, 1);
       context.globalAlpha = bill.alpha;
-      context.drawImage(sprite, -w / 2, -h / 2, w, h);
-      debug.bills.push({ x: bill.x, y: bill.y, w: w * Math.abs(sx), h });
+      context.drawImage(sprite.image, -w / 2, -h / 2, w, h);
+      context.restore();
+      const box = rotatedAabb(w, h, bill.rot, sx);
+      debug.bills.push({ x: bill.x, y: bill.y, w: box.w, h: box.h });
+    }
+
+    function collectHits() {
+      debug.keepOuts = keepOuts.map((box) => ({ ...box }));
+      debug.hits = [];
+      for (const bill of debug.bills) {
+        for (const keep of keepOuts) {
+          if (overlaps(bill, keep, 0)) {
+            debug.hits.push(bill);
+            break;
+          }
+        }
+      }
     }
 
     function tick(now: number) {
@@ -303,15 +404,15 @@ export default function FlutterBills() {
         bill.x += bill.vx;
         bill.y += bill.vy;
         bill.rot += bill.spin * dt * (1 + gust * 2.2) + impulse * 0.01;
-        const mobile = width < 760;
-        const base = (mobile ? 44 : 132) * bill.scale;
-        const w = base;
-        const h = w * spriteRatio;
-        pushOut(bill, w, h);
-        pushOut(bill, w, h);
+        const sized = billSize(bill);
+        const flip = now * 0.0026 + bill.phase + gust * 1.4;
+        const box = rotatedAabb(sized.w, sized.h, bill.rot, flutterScale(flip));
+        separate(bill, box.w, box.h);
+        separate(bill, box.w, box.h);
         drawBill(bill, now, gust);
       }
 
+      collectHits();
       debug.frameMs = performance.now() - started;
       frame = requestAnimationFrame(tick);
     }
@@ -327,22 +428,27 @@ export default function FlutterBills() {
     window.visualViewport?.addEventListener("resize", onResize);
     window.addEventListener("scroll", onScroll, { passive: true });
 
-    void loadImage(SPRITE_SRC)
-      .then((image) => {
+    void Promise.all(SPRITES.map((sprite) => loadSprite(sprite.webp, sprite.png)))
+      .then(async (images) => {
         if (!running) return;
-        const offscreen = document.createElement("canvas");
-        offscreen.width = image.naturalWidth;
-        offscreen.height = image.naturalHeight;
-        const offscreenCtx = offscreen.getContext("2d");
-        if (!offscreenCtx) return;
-        offscreenCtx.drawImage(image, 0, 0);
-        sprite = offscreen;
-        spriteRatio = image.naturalHeight / image.naturalWidth;
+        const shades = [0.22, 0.1, 0];
+        for (let i = 0; i < images.length; i += 1) {
+          const image = images[i];
+          const drawable = await toDrawable(image);
+          const planes: Sprite[] = [];
+          for (let plane = 0; plane < 3; plane += 1) {
+            planes.push({
+              image: bakePlane(drawable, image.naturalWidth, image.naturalHeight, shades[plane]),
+              ratio: image.naturalHeight / image.naturalWidth,
+            });
+          }
+          sprites[i] = planes;
+        }
         cacheKeepOuts();
         frame = requestAnimationFrame(tick);
       })
       .catch(() => {
-        /* bills stay off if the sprite fails */
+        /* bills stay off if the sprites fail */
       });
 
     const keepOutTimer = window.setInterval(cacheKeepOuts, 240);
