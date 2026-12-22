@@ -20,8 +20,10 @@ export type OrderSnapshot = {
   lines: Array<{
     slug: string;
     sizeId: string;
+    finishId: string;
     name: string;
     sizeLabel: string;
+    finishLabel: string;
     widthMm: number;
     heightMm: number;
     quantity: number;
@@ -43,8 +45,10 @@ export function toSnapshot(
     lines: quote.lines.map((line) => ({
       slug: line.slug,
       sizeId: line.sizeId,
+      finishId: line.finishId,
       name: line.name,
       sizeLabel: line.sizeLabel,
+      finishLabel: line.finishLabel,
       widthMm: line.widthMm,
       heightMm: line.heightMm,
       quantity: line.quantity,

@@ -1,98 +1,82 @@
-"use client";
-import { useMemo, useState, useSyncExternalStore } from "react";
-import { ShoppingBag } from "lucide-react";
-import SmoothScrollProvider from "../components/SmoothScrollProvider";
-import CinematicPreloader from "../components/CinematicPreloader";
-import HeroVault3D from "../components/HeroVault3D";
-import PinnedGalleryShowcase from "../components/PinnedGalleryShowcase";
-import InteractiveWallStudio from "../components/InteractiveWallStudio";
-import LuxuryCartDrawer from "../components/LuxuryCartDrawer";
-import { Line, restore } from "../components/catalog";
-const key = "nv.bag.v2";
-
-function subscribe(onStoreChange: () => void) {
-  window.addEventListener("storage", onStoreChange);
-  window.addEventListener("nv-bag", onStoreChange);
-  return () => {
-    window.removeEventListener("storage", onStoreChange);
-    window.removeEventListener("nv-bag", onStoreChange);
-  };
-}
-
-function readBag() {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-
-function serverBag() {
-  return null;
-}
-
-function writeBag(lines: Line[]) {
-  try {
-    localStorage.setItem(key, JSON.stringify(lines));
-  } catch {
-    /* the bag stays in memory for this visit */
-  }
-  window.dispatchEvent(new Event("nv-bag"));
-}
+import Link from "next/link";
+import GalleryRail from "@/components/GalleryRail";
+import TiltFrame from "@/components/TiltFrame";
+import { artworks } from "@/lib/artworks";
 
 export default function Home() {
-  const [art, select] = useState(0),
-    [open, show] = useState(false);
-  const raw = useSyncExternalStore(subscribe, readBag, serverBag);
-  const lines = useMemo(() => {
-    try {
-      return restore(raw);
-    } catch {
-      return [];
-    }
-  }, [raw]);
-  function set(next: Line[] | ((prev: Line[]) => Line[])) {
-    writeBag(typeof next === "function" ? next(lines) : next);
-  }
-  function add(line: Line) {
-    set((prev) => {
-      const same = (l: Line) =>
-        l.artworkId === line.artworkId && l.size === line.size;
-      return prev.some(same)
-        ? prev.map((l) =>
-            same(l) ? { ...l, quantity: Math.min(99, l.quantity + 1) } : l,
-          )
-        : [...prev, line];
-    });
-    show(true);
-  }
+  const hero = artworks[0];
   return (
-    <SmoothScrollProvider>
-      <CinematicPreloader />
-      <header>
-        <a className="brand" href="#top">
-          NOIR VAULT
-        </a>
-        <nav className="label">
-          <a href="#editions">Editions</a>
-          <a href="#studio">Wall studio</a>
-        </nav>
-        <button className="label bag" onClick={() => show(true)}>
-          <ShoppingBag size={17} /> Bag (
-          {lines.reduce((n, l) => n + l.quantity, 0)})
-        </button>
-      </header>
-      <main>
-        <HeroVault3D />
-        <PinnedGalleryShowcase choose={select} />
-        <InteractiveWallStudio index={art} choose={select} add={add} />
-      </main>
-      <LuxuryCartDrawer
-        open={open}
-        close={() => show(false)}
-        lines={lines}
-        update={set}
-      />
-    </SmoothScrollProvider>
+    <main>
+      <section className="hero" id="top">
+        <div className="hero-copy">
+          <p className="kicker">Collection 01 · six studies</p>
+          <h1>Noir Vault</h1>
+          <p className="lede">
+            Framed photographic editions for London rooms. Black, gold, and a 20 mm wood frame, hung in daylight as well as dusk.
+          </p>
+          <div className="hero-actions">
+            <Link className="cta" href="/#editions">
+              View the six studies
+            </Link>
+            <Link className="text-link" href={`/editions/${hero.slug}`}>
+              Open {hero.name}
+            </Link>
+          </div>
+        </div>
+        <div className="hero-stage">
+          <TiltFrame slug={hero.slug} alt={hero.alt} priority />
+          <p className="hero-caption">
+            <em>01</em> {hero.name}
+          </p>
+        </div>
+      </section>
+
+      <GalleryRail />
+
+      <section className="craft" id="craft">
+        <div className="craft-copy">
+          <p className="kicker">The frame</p>
+          <h2>Twenty millimetres of quiet wood.</h2>
+          <p>
+            Each edition is an archival giclée print, glazed with Clarity+ acrylic, and hand-framed in the UK. The default
+            moulding is 20 mm matte-black wood, with no mount, ready to hang.
+          </p>
+          <ul className="specs">
+            <li>Archival giclée on fine-art paper</li>
+            <li>Clarity+ museum-grade acrylic</li>
+            <li>20 mm wood gallery frame</li>
+            <li>Matte Black, Natural Oak, or Smoked Walnut</li>
+          </ul>
+        </div>
+        <figure className="craft-figure">
+          <img src="/images/craft/frame-macro.webp" alt="Close-up of a 20 mm matte-black wood frame" width={720} height={1280} />
+        </figure>
+      </section>
+
+      <section className="rooms-editorial">
+        <div className="section-head">
+          <div>
+            <p className="kicker">In the room</p>
+            <h2>Daylight first. Then dusk.</h2>
+          </div>
+          <p className="muted">Open any edition to hang it in a daylight room, a gallery dusk room, or a frame close-up.</p>
+        </div>
+        <div className="room-pair">
+          <figure>
+            <img src="/images/rooms/daylight-london.webp" alt="Daylight London apartment with an empty limestone wall" />
+            <figcaption>Daylight Room</figcaption>
+          </figure>
+          <figure>
+            <img src="/images/rooms/gallery-dusk.webp" alt="Gallery dusk room with a dark leather sofa" />
+            <figcaption>Gallery Dusk</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <footer className="site-footer">
+        <p>Noir Vault · London</p>
+        <p>Collection 01 · six studies · Hand-framed in the UK</p>
+      </footer>
+    </main>
   );
 }
