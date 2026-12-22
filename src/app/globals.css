@@ -47,6 +47,7 @@ body {
 }
 
 .app-shell {
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   min-height: 100svh;
@@ -157,7 +158,8 @@ button:active {
   justify-content: space-between;
   padding-inline: var(--left) var(--right);
   position: relative;
-  z-index: 8;
+  z-index: 10;
+  background: var(--bg);
 }
 
 .site-header {
@@ -165,7 +167,6 @@ button:active {
   min-height: calc(var(--header) + var(--safe-top));
   font-size: 14px;
   font-weight: 500;
-  background: #050507;
 }
 
 .brand,
@@ -193,9 +194,16 @@ button:active {
 
 .bag-btn {
   position: relative;
+  justify-content: center;
   min-height: 44px;
   min-width: 44px;
   gap: 8px;
+}
+
+@media (max-width: 899px) {
+  .bag-btn {
+    margin-right: -10px;
+  }
 }
 
 .bag-label {
@@ -225,16 +233,26 @@ button:active {
 .site-footer {
   flex-direction: column-reverse;
   gap: 12px;
-  padding-block: 36px calc(36px + var(--safe-bottom));
+  border-top: 1px solid rgb(212 184 134 / 20%);
+  padding-block: 32px calc(40px + var(--safe-bottom));
   color: var(--muted);
-  font-size: 13px;
+  font-size: 12px;
+  letter-spacing: 0.055em;
   margin-top: auto;
 }
 
 .site-footer nav {
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0 clamp(14px, 5vw, 32px);
+  gap: 0 clamp(6px, 2.6vw, 20px);
+  color: #dedad2;
+  font-size: clamp(11px, 3.2vw, 13px);
+  letter-spacing: 0.065em;
+}
+
+.site-footer nav span {
+  color: var(--gold);
+  font-size: 16px;
 }
 
 .site-header a,
@@ -321,12 +339,6 @@ button:active {
 
   .site-footer {
     flex-direction: row;
-  }
-}
-
-@media (max-width: 899px) {
-  body:has([data-testid="sticky-buy"]) .site-footer {
-    padding-bottom: calc(92px + var(--safe-bottom));
   }
 }
 

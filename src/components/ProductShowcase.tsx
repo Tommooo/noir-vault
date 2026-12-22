@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type Ref } from "react";
 import ArtworkViewer from "@/components/ArtworkViewer";
 import { BagIcon } from "@/components/BagButton";
 import { useBag } from "@/components/BagProvider";
@@ -18,6 +18,8 @@ import styles from "./ProductShowcase.module.css";
 
 const HERO_SIZES = "(max-width: 899px) min(58vw, 280px), min(34vw, 520px)";
 const SCALE_SIZES = "(max-width: 899px) 46vw, 340px";
+const REVEAL_THRESHOLD = 0.14;
+type BuySource = "hero" | "sticky" | "final";
 
 function SizeToggle({
   sizeId,
@@ -42,9 +44,7 @@ function SizeToggle({
           disabled={buying}
           onClick={() => onSelect(size.id)}
         >
-          <span>
-            {size.id === "a4" ? "Small · A4" : "Large · 50×70"}
-          </span>
+          <span>{size.name}</span>
           <strong>{formatGBP(size.pricePence)}</strong>
           <small>{formatDimensions(size, PRODUCT.orientation)}</small>
         </button>
@@ -54,6 +54,8 @@ function SizeToggle({
 }
 
 function PurchaseControls({
+  buyRef,
+  buyLabel,
   sizeId,
   onSelect,
   buying,
@@ -62,10 +64,12 @@ function PurchaseControls({
   error,
   final = false,
 }: {
+  buyRef: Ref<HTMLButtonElement>;
+  buyLabel: string;
   sizeId: SizeId;
   onSelect: (id: SizeId) => void;
   buying: boolean;
-  buyNow: (final: boolean) => void;
+  buyNow: (source: BuySource) => void;
   addToBag: () => void;
   error?: string;
   final?: boolean;
@@ -84,14 +88,15 @@ function PurchaseControls({
       )}
       <SizeToggle sizeId={sizeId} onSelect={onSelect} buying={buying} final={final} />
       <div className={styles.actions}>
-        <button type="button" className="cta" data-testid={final ? "buy-now-final" : "buy-now"} disabled={buying} onClick={() => buyNow(final)}>
-          {buying ? "Connecting…" : final ? (
-            <>
-              Buy Now <span aria-hidden="true">—</span> {formatGBP(size.pricePence)}
-            </>
-          ) : (
-            "Buy Now"
-          )}
+        <button
+          ref={buyRef}
+          type="button"
+          className="cta"
+          data-testid={final ? "buy-now-final" : "buy-now"}
+          disabled={buying}
+          onClick={() => buyNow(final ? "final" : "hero")}
+        >
+          {buyLabel}
         </button>
         <button
           type="button"
@@ -169,8 +174,8 @@ function SpecIcon({ children }: { children: ReactNode }) {
 
 const SPECS = [
   {
-    title: "20mm Solid Matte Black Wood",
-    copy: "Mitred corners, museum-tight joinery, ready to hang.",
+    title: "20mm Matte Black Wood",
+    copy: "Mitred corners",
     icon: (
       <SpecIcon>
         <path d="M6 22V8.5L14 4l8 4.5V22" stroke="currentColor" strokeWidth="1.4" />
@@ -179,8 +184,8 @@ const SPECS = [
     ),
   },
   {
-    title: "310gsm Archival Cotton Rag",
-    copy: "Pigment print on museum cotton, rich blacks, no glare.",
+    title: "310gsm Cotton Rag",
+    copy: "Archival pigment ink",
     icon: (
       <SpecIcon>
         <rect x="6" y="5" width="16" height="18" rx="1.2" stroke="currentColor" strokeWidth="1.4" />
@@ -189,8 +194,8 @@ const SPECS = [
     ),
   },
   {
-    title: "Shatterproof Gallery Glazing",
-    copy: "UV acrylic pane, crystal clear, safer than glass.",
+    title: "UV Gallery Glazing",
+    copy: "Shatterproof acrylic",
     icon: (
       <SpecIcon>
         <rect x="5.5" y="5.5" width="17" height="17" rx="1.4" stroke="currentColor" strokeWidth="1.4" />
@@ -200,8 +205,8 @@ const SPECS = [
     ),
   },
   {
-    title: `Free Tracked UK Courier · ${DELIVERY_TIME}`,
-    copy: "Packed flat, tracked to the door across UK mainland.",
+    title: "Free Tracked UK Delivery",
+    copy: DELIVERY_TIME,
     icon: (
       <SpecIcon>
         <path d="M4.5 18.5h2.2M18.8 18.5H23V11l-3.2-4H14v11.5" stroke="currentColor" strokeWidth="1.4" />
@@ -217,19 +222,21 @@ export default function ProductShowcase() {
   const [sizeId, setSizeId] = useState<SizeId>(DEFAULT_SIZE_ID);
   const [buying, setBuying] = useState(false);
   const [sticky, setSticky] = useState(false);
-  const [error, setError] = useState<{ final: boolean; message: string } | null>(null);
+  const [error, setError] = useState<{ source: BuySource; message: string } | null>(null);
   const story = useRef<HTMLDivElement>(null);
+  const heroBuy = useRef<HTMLButtonElement>(null);
+  const finalBuy = useRef<HTMLButtonElement>(null);
   const { add } = useBag();
   const size = getSize(sizeId);
   const item = { artworkId: PRODUCT.slug, size: sizeId, finish: DEFAULT_FINISH_ID, quantity: 1 };
 
-  async function buyNow(final: boolean) {
+  async function buyNow(source: BuySource) {
     setBuying(true);
     setError(null);
     try {
       await checkout([item]);
     } catch (cause) {
-      setError({ final, message: cause instanceof Error ? cause.message : "Checkout unavailable. Please retry." });
+      setError({ source, message: cause instanceof Error ? cause.message : "Checkout unavailable. Please retry." });
     } finally {
       setBuying(false);
     }
@@ -238,6 +245,7 @@ export default function ProductShowcase() {
   const controls = {
     sizeId,
     buying,
+    buyLabel: buying ? "Connecting…" : `Buy Now — ${formatGBP(size.pricePence)}`,
     buyNow,
     onSelect(id: SizeId) {
       setError(null);
@@ -250,49 +258,46 @@ export default function ProductShowcase() {
   };
 
   useEffect(() => {
-    const hero = document.querySelector<HTMLElement>("[data-testid='buy-dock']");
-    const close = document.querySelector<HTMLElement>("[data-testid='closing-cta']");
-    if (!hero || !close) return;
-    let heroVisible = true;
-    let closeVisible = false;
-    const sync = () => setSticky(!heroVisible && !closeVisible);
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.target === hero) heroVisible = entry.isIntersecting;
-          if (entry.target === close) closeVisible = entry.isIntersecting;
-        }
-        sync();
-      },
-      { threshold: 0.08 },
-    );
+    const hero = heroBuy.current;
+    const close = finalBuy.current;
+    if (!hero || !close || typeof IntersectionObserver === "undefined") return;
+
+    // Use the buttons' actual edges, including on a restored scroll position.
+    let pastHero = false;
+    let beforeClose = false;
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        const { isIntersecting, boundingClientRect, rootBounds } = entry;
+        const top = rootBounds?.top ?? 0;
+        if (entry.target === hero) pastHero = !isIntersecting && boundingClientRect.bottom <= top;
+        if (entry.target === close) beforeClose = !isIntersecting && boundingClientRect.top > top;
+      }
+      setSticky(pastHero && beforeClose);
+    }, { threshold: 0 });
     observer.observe(hero);
     observer.observe(close);
     return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
-    const nodes = Array.from(story.current?.querySelectorAll<HTMLElement>("[data-phase]") ?? []);
-    const reveal = (node: Element) => node.classList.add(styles.revealed);
-
-    document.documentElement.dataset.motion = "on";
+    const nodes = story.current?.querySelectorAll<HTMLElement>("[data-phase]");
+    if (!nodes) return;
+    if (typeof IntersectionObserver === "undefined") {
+      nodes.forEach((node) => node.classList.add(styles.revealed));
+      return;
+    }
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          reveal(entry.target);
+          if (!entry.isIntersecting || entry.intersectionRatio < REVEAL_THRESHOLD) continue;
+          entry.target.classList.add(styles.revealed);
           observer.unobserve(entry.target);
         }
       },
-      { threshold: 0.12, rootMargin: "0px 0px -6% 0px" },
+      { threshold: REVEAL_THRESHOLD, rootMargin: "0px 0px -10% 0px" },
     );
     nodes.forEach((node) => observer.observe(node));
-    const fallback = window.setTimeout(() => nodes.forEach(reveal), 2600);
-    return () => {
-      observer.disconnect();
-      window.clearTimeout(fallback);
-      delete document.documentElement.dataset.motion;
-    };
+    return () => observer.disconnect();
   }, []);
 
   return (
@@ -310,22 +315,22 @@ export default function ProductShowcase() {
         </div>
         <div className={`buy-dock ${styles.order}`} data-testid="buy-dock">
           <p className="kicker">Framed archival print</p>
-          <h1 id="print-title">Millionaire Loading</h1>
+          <h1 id="print-title">Millionaire <em>Loading</em></h1>
           <p className={styles.finish}>20 mm matte black wood</p>
-          <PurchaseControls {...controls} error={!error?.final ? error?.message : undefined} />
+          <PurchaseControls {...controls} buyRef={heroBuy} error={error?.source === "hero" ? error.message : undefined} />
         </div>
       </section>
 
       <div ref={story} className={styles.story}>
         <section id="size-guide" className={styles.guide} data-testid="checkout-beat" aria-labelledby="size-title">
-          <div className={styles.guideCopy} data-phase>
+          <div data-phase>
             <p className="kicker">True scale</p>
             <h2 id="size-title">Two sizes</h2>
             <p className={styles.measure}>
               {size.widthCm} × {size.heightCm} cm print, 20 mm frame
             </p>
           </div>
-          <div data-phase style={{ ["--stagger" as string]: "90ms" } as CSSProperties}>
+          <div data-phase style={{ "--stagger": "100ms" } as CSSProperties}>
             <SizeComparison sizeId={sizeId} onSelect={controls.onSelect} buying={buying} />
           </div>
         </section>
@@ -337,7 +342,7 @@ export default function ProductShowcase() {
           </div>
           <ul className={styles.specs} data-testid="details-specs">
             {SPECS.map((spec, index) => (
-              <li key={spec.title} data-phase style={{ ["--stagger" as string]: `${index * 90}ms` } as CSSProperties}>
+              <li key={spec.title} data-phase style={{ "--stagger": `${index * 100}ms` } as CSSProperties}>
                 {spec.icon}
                 <strong>{spec.title}</strong>
                 <span>{spec.copy}</span>
@@ -350,7 +355,7 @@ export default function ProductShowcase() {
           <div className={styles.order} data-phase>
             <p className="kicker">{PRODUCT.name}</p>
             <h2 id="close-title">Collect the print</h2>
-            <PurchaseControls {...controls} final error={error?.final ? error.message : undefined} />
+            <PurchaseControls {...controls} buyRef={finalBuy} final error={error?.source === "final" ? error.message : undefined} />
           </div>
         </section>
       </div>
@@ -362,17 +367,19 @@ export default function ProductShowcase() {
         aria-hidden={!sticky}
       >
         <p>
-          {size.id === "a4" ? "Small" : "Large"} · {formatGBP(size.pricePence)}
+          {size.name}
+          <span>{formatDimensions(size, PRODUCT.orientation)}</span>
         </p>
         <button
           type="button"
           className="cta"
           data-testid="buy-now-sticky"
           disabled={buying || !sticky}
-          onClick={() => buyNow(false)}
+          onClick={() => buyNow("sticky")}
         >
-          {buying ? "Connecting…" : "Buy Now"}
+          {controls.buyLabel}
         </button>
+        {error?.source === "sticky" && <p role="alert" className="alert">{error.message}</p>}
       </div>
     </>
   );
