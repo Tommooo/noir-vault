@@ -3,7 +3,7 @@ import { LEGAL_LINKS } from "@/lib/site";
 
 export default function SiteFooter() {
   return (
-    <footer className="site-footer" data-phase>
+    <footer className="site-footer">
       <p>© Noir Vault</p>
       <nav aria-label="Store information">
         {LEGAL_LINKS.map((link) => (

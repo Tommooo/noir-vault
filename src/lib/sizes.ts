@@ -2,7 +2,7 @@ export const SIZES = [
   {
     id: "a4",
     label: "A4",
-    pill: "Small · A4 · £59",
+    name: "Small · A4",
     widthMm: 210,
     heightMm: 300,
     widthCm: 21,
@@ -12,7 +12,7 @@ export const SIZES = [
   {
     id: "50x70",
     label: "50×70",
-    pill: "Large · 50×70 · £169",
+    name: "Large",
     widthMm: 500,
     heightMm: 700,
     widthCm: 50,

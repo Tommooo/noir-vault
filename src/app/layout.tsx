@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { BagProvider } from "@/components/BagProvider";
 import BagChrome from "@/components/BagChrome";
-import FlutterBills from "@/components/FlutterBills";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, siteUrl } from "@/lib/site";
@@ -17,7 +16,10 @@ const manrope = localFont({
 });
 
 const bodoni = localFont({
-  src: "../../node_modules/@fontsource/bodoni-moda/files/bodoni-moda-latin-400-normal.woff2",
+  src: [
+    { path: "../../node_modules/@fontsource/bodoni-moda/files/bodoni-moda-latin-400-normal.woff2", style: "normal" },
+    { path: "../../node_modules/@fontsource/bodoni-moda/files/bodoni-moda-latin-400-italic.woff2", style: "italic" },
+  ],
   weight: "400",
   variable: "--serif",
   adjustFontFallback: "Times New Roman",
@@ -60,17 +62,15 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#070709",
+  themeColor: "#09090a",
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html className={`${manrope.variable} ${bodoni.variable}`} lang="en-GB">
+    <html data-scroll-behavior="smooth" className={`${manrope.variable} ${bodoni.variable}`} lang="en-GB">
       <body>
         <BagProvider>
           <div className="app-shell">
-            <div className="vault-bg" aria-hidden="true" />
-            <FlutterBills />
             <SiteHeader />
             {children}
             <SiteFooter />

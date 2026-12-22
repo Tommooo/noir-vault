@@ -8,9 +8,6 @@ export default defineConfig({
   use: {
     baseURL: "http://127.0.0.1:3000",
     trace: "off",
-    launchOptions: {
-      executablePath: "/usr/bin/google-chrome",
-    },
   },
   webServer: {
     command: "npm run start",
@@ -20,18 +17,23 @@ export default defineConfig({
   },
   projects: [
     {
-      name: "mobile",
+      name: "iphone-14",
       use: {
-        ...devices["Pixel 7"],
+        ...devices["iPhone 14"],
         viewport: { width: 390, height: 844 },
-        deviceScaleFactor: 3,
-        isMobile: true,
-        hasTouch: true,
+      },
+    },
+    {
+      name: "iphone-16-plus",
+      use: {
+        ...devices["iPhone 16 Plus"],
+        viewport: { width: 430, height: 932 },
       },
     },
     {
       name: "desktop",
       use: {
+        browserName: "chromium",
         viewport: { width: 1440, height: 900 },
         deviceScaleFactor: 1,
       },

@@ -1,0 +1,106 @@
+.field {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  --gutter: calc((100% - var(--frame-width)) / 2);
+}
+
+.field span {
+  position: absolute;
+  width: min(calc(var(--gutter) * var(--size)), 20cqh);
+  top: var(--y);
+  display: block;
+}
+
+.left {
+  left: calc(var(--gutter) * var(--offset));
+}
+
+.right {
+  right: calc(var(--gutter) * var(--offset));
+}
+
+.field img {
+  width: 100%;
+  height: auto;
+  opacity: var(--light);
+  mask-image: linear-gradient(115deg, #0004, #000 52%, #0008);
+  transform: perspective(420px) rotate(var(--angle)) rotateY(var(--turn)) rotateX(16deg);
+}
+
+.field span:nth-child(1) {
+  --size: 0.76;
+  --offset: 0.12;
+  --y: 20%;
+  --angle: -17deg;
+  --turn: 12deg;
+  --light: 0.52;
+  --duration: 8s;
+}
+
+.field span:nth-child(2) {
+  --size: 0.43;
+  --offset: 0.42;
+  --y: 46%;
+  --angle: 60deg;
+  --turn: -23deg;
+  --light: 0.26;
+  --duration: 11s;
+}
+
+.field span:nth-child(3) {
+  --size: 0.72;
+  --offset: 0.13;
+  --y: 74%;
+  --angle: 50deg;
+  --turn: -32deg;
+  --light: 0.46;
+  --duration: 7s;
+}
+
+.field span:nth-child(4) {
+  --size: 0.59;
+  --offset: 0.28;
+  --y: 12%;
+  --angle: 26deg;
+  --turn: -28deg;
+  --light: 0.32;
+  --duration: 9s;
+}
+
+.field span:nth-child(5) {
+  --size: 0.76;
+  --offset: 0.12;
+  --y: 49%;
+  --angle: -53deg;
+  --turn: 18deg;
+  --light: 0.56;
+  --duration: 6s;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll(root)) {
+    .field span {
+      animation: parallax linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100svh;
+    }
+
+    @keyframes parallax {
+      to {
+        transform: translate3d(0, var(--travel), 0);
+      }
+    }
+  }
+
+  .field[data-visible="true"] img {
+    animation: flutter var(--duration) ease-in-out infinite alternate;
+  }
+
+  @keyframes flutter {
+    to {
+      transform: perspective(420px) translateY(-12%) rotate(calc(var(--angle) + 14deg))
+        rotateY(calc(var(--turn) - 23deg)) rotateX(-20deg);
+    }
+  }
+}
