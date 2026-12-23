@@ -1,0 +1,111 @@
+/* The track uses the small viewport so Safari's moving browser chrome never
+   changes the distance to the product. Only the curtain follows the toolbar. */
+.runway {
+  height: var(--opening);
+}
+
+.product {
+  padding-top: calc(var(--header) + var(--safe-top));
+}
+
+.curtain {
+  position: fixed;
+  z-index: 15;
+  inset: 0 0 auto;
+  height: 100dvh;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.shade,
+.vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.shade {
+  background: var(--bg);
+}
+
+.vignette {
+  background:
+    linear-gradient(#050507ed, #05050733 15%, transparent 35% 63%, #0505076b 81%, #050507f5),
+    radial-gradient(ellipse 68% 64% at 50% 45%, transparent 30%, #05050754 80%, #05050799);
+}
+
+.portrait,
+.landscape {
+  position: absolute;
+  inset: 0;
+}
+
+.portrait {
+  display: none;
+}
+
+@media (max-aspect-ratio: 4/5) {
+  .portrait { display: block; }
+  .landscape { display: none; }
+}
+
+.note {
+  position: absolute;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+
+.note img {
+  width: 100%;
+  height: auto;
+}
+
+.note::before,
+.note::after {
+  position: absolute;
+  content: "";
+}
+
+/* Bake the contact shading into each moving layer. */
+.note::before {
+  z-index: -1;
+  inset: -10% -4% -16%;
+  background: radial-gradient(ellipse closest-side, #000a 65%, transparent);
+}
+
+.note[data-curled]::before {
+  transform: rotate(-14deg) scaleY(0.74);
+}
+
+.note:not([data-curled])::after {
+  inset: 0;
+  background: linear-gradient(108deg, #160f0740, transparent 40%, #160f0736);
+}
+
+.note:nth-child(-n+16)::after {
+  background: #120e095e;
+}
+
+.cue {
+  pointer-events: auto;
+  position: absolute;
+  z-index: 1;
+  inset: auto 0 calc(var(--safe-bottom) + clamp(20px, 5svh, 64px));
+  margin-inline: auto;
+  width: fit-content;
+  min-height: 54px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 13px;
+  color: #f1d7a6;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.26em;
+  font-weight: 600;
+  text-shadow: 0 1px 5px #000;
+}
+
+@media (scripting: none) {
+  .runway { display: none; }
+}

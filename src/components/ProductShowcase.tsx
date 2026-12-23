@@ -8,6 +8,7 @@ import { useBag } from "@/components/BagProvider";
 import FlutterBills from "@/components/FlutterBills";
 import FramedPrint from "@/components/FramedPrint";
 import HeroPreload from "@/components/HeroPreload";
+import VaultOpening from "@/components/VaultOpening";
 import { PRODUCT } from "@/lib/artworks";
 import { checkout } from "@/lib/client-checkout";
 import { DEFAULT_FINISH_ID } from "@/lib/finishes";
@@ -260,20 +261,20 @@ export default function ProductShowcase() {
   useEffect(() => {
     const hero = heroBuy.current;
     const close = finalBuy.current;
-    if (!hero || !close || typeof IntersectionObserver === "undefined") return;
+    const opening = document.getElementById("vault-opening");
+    if (!hero || !close || !opening || typeof IntersectionObserver === "undefined") return;
 
-    // Use the buttons' actual edges, including on a restored scroll position.
-    let pastHero = false;
-    let beforeClose = false;
+    // Track occupancy, not scroll direction. A fast fling can skip a whole
+    // button between two observer callbacks, leaving it offscreen both times.
+    const visible = new Set<Element>();
     const observer = new IntersectionObserver((entries) => {
       for (const entry of entries) {
-        const { isIntersecting, boundingClientRect, rootBounds } = entry;
-        const top = rootBounds?.top ?? 0;
-        if (entry.target === hero) pastHero = !isIntersecting && boundingClientRect.bottom <= top;
-        if (entry.target === close) beforeClose = !isIntersecting && boundingClientRect.top > top;
+        if (entry.isIntersecting) visible.add(entry.target);
+        else visible.delete(entry.target);
       }
-      setSticky(pastHero && beforeClose);
-    }, { threshold: 0 });
+      setSticky(visible.size === 0);
+    });
+    observer.observe(opening);
     observer.observe(hero);
     observer.observe(close);
     return () => observer.disconnect();
@@ -304,22 +305,24 @@ export default function ProductShowcase() {
     <>
       <HeroPreload sizes={HERO_SIZES} />
       <FlutterBills />
-      <section className={styles.hero} aria-labelledby="print-title">
-        <div className={styles.scene}>
-          <div className={styles.stage}>
-            <div className={`hero-print ${styles.print}`} data-testid="hero-print" data-size={sizeId}>
-              <FramedPrint sizes={HERO_SIZES} priority sizeId={sizeId} />
+      <VaultOpening>
+        <section className={styles.hero} aria-labelledby="print-title">
+          <div className={styles.scene}>
+            <div className={styles.stage}>
+              <div className={`hero-print ${styles.print}`} data-testid="hero-print" data-size={sizeId}>
+                <FramedPrint sizes={HERO_SIZES} priority sizeId={sizeId} />
+              </div>
+              <ArtworkViewer />
             </div>
-            <ArtworkViewer />
           </div>
-        </div>
-        <div className={`buy-dock ${styles.order}`} data-testid="buy-dock">
-          <p className="kicker">Framed archival print</p>
-          <h1 id="print-title">Millionaire <em>Loading</em></h1>
-          <p className={styles.finish}>20 mm matte black wood</p>
-          <PurchaseControls {...controls} buyRef={heroBuy} error={error?.source === "hero" ? error.message : undefined} />
-        </div>
-      </section>
+          <div className={`buy-dock ${styles.order}`} data-testid="buy-dock">
+            <p className="kicker">Framed archival print</p>
+            <h1 id="print-title">Millionaire <em>Loading</em></h1>
+            <p className={styles.finish}>20 mm matte black wood</p>
+            <PurchaseControls {...controls} buyRef={heroBuy} error={error?.source === "hero" ? error.message : undefined} />
+          </div>
+        </section>
+      </VaultOpening>
 
       <div ref={story} className={styles.story}>
         <section id="size-guide" className={styles.guide} data-testid="checkout-beat" aria-labelledby="size-title">

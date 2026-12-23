@@ -1,8 +1,8 @@
 .field {
   position: fixed;
-  inset: 0;
+  inset: 0 0 auto;
+  height: 100lvh;
   z-index: 0;
-  overflow: hidden;
   pointer-events: none;
 }
 
@@ -10,7 +10,7 @@
   position: absolute;
   inset-block: 0;
   width: min(20vw, 96px);
-  overflow: hidden;
+  overflow: clip;
 }
 
 /* Share a fall time within each lane so notes never catch up and bunch together. */
@@ -32,9 +32,17 @@
   will-change: transform;
 }
 
+.field [data-shape="flat"] {
+  aspect-ratio: 960 / 403;
+}
+
+.field [data-shape="curled"] {
+  aspect-ratio: 825 / 473;
+}
+
 .field img {
   width: 100%;
-  height: auto;
+  height: 100%;
 }
 
 /* Leave room for the full diagonal of each sprite plus its sideways drift. */
@@ -124,31 +132,49 @@
   --delay: -11s;
 }
 
+/* Stable travel even while the Safari toolbar is moving. Keep Y linear
+   throughout the loop and ease into each change of drift and rotation. */
 @keyframes rain {
   0% {
-    transform: translate3d(-50%, -20vh, 0) rotate(var(--angle));
+    transform: translate3d(-50%, -20lvh, 0) rotate(var(--angle));
+  }
+
+  12.5% {
+    transform: translate3d(calc(-50% + 0.7 * var(--sway)), -2.5lvh, 0) rotate(calc(var(--angle) + 6deg));
   }
 
   25% {
-    transform: translate3d(calc(-50% + var(--sway)), 15vh, 0) rotate(calc(var(--angle) + 8deg));
+    transform: translate3d(calc(-50% + var(--sway)), 15lvh, 0) rotate(calc(var(--angle) + 8deg));
+  }
+
+  37.5% {
+    transform: translate3d(calc(-50% + 0.7 * var(--sway)), 32.5lvh, 0) rotate(calc(var(--angle) + 6deg));
   }
 
   50% {
-    transform: translate3d(calc(-50% - var(--sway)), 50vh, 0) rotate(calc(var(--angle) - 7deg));
+    transform: translate3d(-50%, 50lvh, 0) rotate(var(--angle));
+  }
+
+  62.5% {
+    transform: translate3d(calc(-50% - 0.7 * var(--sway)), 67.5lvh, 0) rotate(calc(var(--angle) - 6deg));
   }
 
   75% {
-    transform: translate3d(calc(-50% + var(--sway)), 85vh, 0) rotate(calc(var(--angle) + 5deg));
+    transform: translate3d(calc(-50% - var(--sway)), 85lvh, 0) rotate(calc(var(--angle) - 8deg));
+  }
+
+  87.5% {
+    transform: translate3d(calc(-50% - 0.7 * var(--sway)), 102.5lvh, 0) rotate(calc(var(--angle) - 6deg));
   }
 
   100% {
-    transform: translate3d(-50%, 120vh, 0) rotate(var(--angle));
+    transform: translate3d(-50%, 120lvh, 0) rotate(var(--angle));
   }
 }
 
 @media (min-width: 900px) {
   .lane {
-    width: min(13vw, 22vh, 196px);
+    width: min(13vw, 22lvh, 196px);
   }
 }
 
