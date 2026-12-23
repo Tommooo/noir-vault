@@ -4,6 +4,7 @@ import { BagProvider } from "@/components/BagProvider";
 import BagChrome from "@/components/BagChrome";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
+import { HERO_IMAGE_SIZES, heroPosterSrcSet } from "@/lib/artworks";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, siteUrl } from "@/lib/site";
 import "./globals.css";
 
@@ -69,6 +70,14 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html data-scroll-behavior="smooth" className={`${manrope.variable} ${bodoni.variable}`} lang="en-GB">
       <body>
+        <link
+          rel="preload"
+          as="image"
+          type="image/webp"
+          imageSrcSet={heroPosterSrcSet()}
+          imageSizes={HERO_IMAGE_SIZES}
+          fetchPriority="high"
+        />
         <BagProvider>
           <div className="app-shell">
             <SiteHeader />

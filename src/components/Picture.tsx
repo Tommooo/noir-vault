@@ -1,4 +1,4 @@
-import { artworkSrcSet, PRODUCT } from "@/lib/artworks";
+import { artworkSrcSet, heroPosterSrcSet, PRODUCT } from "@/lib/artworks";
 
 export default function Picture({
   sizes,
@@ -15,6 +15,7 @@ export default function Picture({
       <source type="image/webp" srcSet={artworkSrcSet(PRODUCT.slug, "webp")} sizes={sizes} />
       <img
         src="/images/v5/millionaire-loading-v5-1280.webp"
+        srcSet={heroPosterSrcSet()}
         alt={PRODUCT.alt}
         width={PRODUCT.width}
         height={PRODUCT.height}

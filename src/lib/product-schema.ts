@@ -1,0 +1,74 @@
+import { PRODUCT } from "@/lib/artworks";
+import { skuFor } from "@/lib/checkout";
+import { DEFAULT_FINISH_ID } from "@/lib/finishes";
+import { CANONICAL_SITE_URL, DELIVERY_DAYS, SITE_DESCRIPTION, SITE_NAME, canonicalUrl } from "@/lib/site";
+import { SIZES, formatDimensions } from "@/lib/sizes";
+
+const PRODUCT_IMAGE = `${CANONICAL_SITE_URL}/images/v5/millionaire-loading-v5-1280.webp`;
+const RETURNS_URL = canonicalUrl("/returns");
+
+function offerName(size: (typeof SIZES)[number]) {
+  if (size.id === "a4") return "Small A4 21 × 30 cm";
+  return "Large 50 × 70 cm";
+}
+
+function shippingDetails() {
+  return {
+    "@type": "OfferShippingDetails",
+    shippingRate: {
+      "@type": "MonetaryAmount",
+      value: 0,
+      currency: "GBP",
+    },
+    shippingDestination: {
+      "@type": "DefinedRegion",
+      addressCountry: "GB",
+    },
+    deliveryTime: {
+      "@type": "ShippingDeliveryTime",
+      transitTime: {
+        "@type": "QuantitativeValue",
+        minValue: DELIVERY_DAYS.min,
+        maxValue: DELIVERY_DAYS.max,
+        unitCode: "DAY",
+      },
+    },
+  };
+}
+
+function merchantReturnPolicy() {
+  return {
+    "@type": "MerchantReturnPolicy",
+    applicableCountry: "GB",
+    merchantReturnLink: RETURNS_URL,
+  };
+}
+
+export function productJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: PRODUCT.name,
+    description: SITE_DESCRIPTION,
+    image: PRODUCT_IMAGE,
+    brand: SITE_NAME,
+    sku: skuFor(PRODUCT.slug, "50x70", DEFAULT_FINISH_ID),
+    offers: SIZES.map((size) => ({
+      "@type": "Offer",
+      name: offerName(size),
+      sku: skuFor(PRODUCT.slug, size.id, DEFAULT_FINISH_ID),
+      url: canonicalUrl("/"),
+      price: String(size.pricePence / 100),
+      priceCurrency: "GBP",
+      availability: "https://schema.org/InStock",
+      itemCondition: "https://schema.org/NewCondition",
+      description: `${PRODUCT.name} framed print, ${formatDimensions(size, PRODUCT.orientation)}`,
+      shippingDetails: shippingDetails(),
+      hasMerchantReturnPolicy: merchantReturnPolicy(),
+    })),
+  };
+}
+
+export function productJsonLdScript() {
+  return JSON.stringify(productJsonLd()).replace(/</g, "\\u003c");
+}

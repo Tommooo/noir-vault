@@ -10,7 +10,7 @@ const sourceCandidates = [
   "/cursor/stores/bot/noir-vault-v5/millionaire-loading-exact.jpg",
 ].filter(Boolean);
 const outDir = path.join(root, "public/images/v5");
-const widths = [640, 1280, 1636, 2454];
+const widths = [640, 960, 1280, 1636, 2454];
 
 // The exact artwork already has a black outer lip. Crop it so the LED
 // perimeter sits flush against the CSS 20 mm frame with no double border.
