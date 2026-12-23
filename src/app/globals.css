@@ -189,8 +189,9 @@ html:has(#vault-opening) {
   background: transparent;
 }
 
+/* Reserve the desktop label's width so the bag stays still at the handoff. */
 .app-shell:has(#vault-opening > :not([hidden])) > .site-header :is(nav, .bag-label) {
-  display: none;
+  visibility: hidden;
 }
 
 @media (scripting: none) {
