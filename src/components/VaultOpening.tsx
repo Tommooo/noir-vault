@@ -1,165 +1,177 @@
+"use client";
+
 import { useLayoutEffect, useRef, type ReactNode } from "react";
-import VaultBurst, { prepareBurst } from "./VaultBurst";
 import styles from "./VaultOpening.module.css";
+
+const FRAME_COUNT = 90;
+const FRAME_W = 720;
+const FRAME_H = 1280;
+const frameSrc = (i: number) => `/images/v11/frame-${String(i).padStart(3, "0")}.webp`;
+
+type Frame = ImageBitmap | HTMLImageElement;
 
 function clamp(value: number) {
   return Math.max(0, Math.min(1, value));
 }
 
-function phase(progress: number, start: number, end: number) {
+function smooth(progress: number, start: number, end: number) {
   const t = clamp((progress - start) / (end - start));
   return t * t * (3 - 2 * t);
-}
-
-// The two sockets at 150° and 210° carry the hinges.
-const sockets = [0, 30, 60, 90, 120, 180, 240, 270, 300, 330];
-
-function Vault() {
-  return (
-    <div className={styles.vault} aria-hidden="true">
-      <div className={styles.wall} />
-      <div className={styles.portal}>
-        <div className={styles.chamber}>
-          <img src="/images/v10/chamber.webp" alt="" />
-          <div className={styles.shadow} />
-        </div>
-        <img className={styles.frame} src="/images/v10/frame.webp" fetchPriority="high" alt="" />
-        {Array.from({ length: 18 }, (_, i) => (
-          <div key={i} className={styles.rim} />
-        ))}
-        <div className={styles.door} data-testid="vault-door">
-          <div className={styles.face}>
-            <img src="/images/v10/face.webp" fetchPriority="high" alt="" />
-            {sockets.map((angle) => (
-              <div key={angle} className={styles.guide} style={{ transform: `rotate(${angle}deg)` }}>
-                <img className={styles.bolt} data-bolt="" src="/images/v10/pin.webp" alt="" />
-              </div>
-            ))}
-            <div className={styles.shading} />
-          </div>
-          <div className={styles.spindle}>
-            <div className={styles.wheel} data-testid="vault-wheel">
-              <img src="/images/v10/wheel.webp" fetchPriority="high" alt="" />
-              <img className={styles.gleam} src="/images/v10/gleam.webp" alt="" />
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function prepareVault(scene: HTMLElement) {
-  const layer = (name: string) => scene.querySelector<HTMLElement>(`.${name}`)!.style;
-  const vault = layer(styles.vault);
-  const portal = layer(styles.portal);
-  const shadow = layer(styles.shadow);
-  const wheel = layer(styles.wheel);
-  const gleam = layer(styles.gleam);
-  const door = layer(styles.door);
-  const shading = layer(styles.shading);
-  const bolts = scene.querySelectorAll<HTMLElement>("[data-bolt]");
-  // Keep the rim and face on the same plane in the DOM. Some WebKit
-  // renderers flatten nested 3D transforms, losing the exposed steel edge.
-  const rim = Array.from(scene.querySelectorAll<HTMLElement>(`.${styles.rim}`), (panel, i) => ({
-    style: panel.style,
-    pose: `translateX(calc(var(--diameter) * 0.5625)) rotateZ(${i * 10 - 85}deg) translateX(calc(var(--diameter) * 0.496)) rotateY(90deg)`,
-  }));
-  let lastTurn = -1;
-  let lastSwing = -1;
-
-  return (progress: number) => {
-    const turn = 270 * phase(progress, 0, 0.2);
-    const unlock = phase(progress, 0.07, 0.2);
-    const swing = phase(progress, 0.21, 0.56);
-    const approach = phase(progress, 0.47, 0.95);
-    const reveal = phase(progress, 0.85, 1);
-
-    if (turn !== lastTurn) {
-      lastTurn = turn;
-      wheel.transform = `rotate(${turn}deg)`;
-      // Blend two matching studio-light passes, half a spoke apart.
-      gleam.opacity = String(Math.sin(turn * Math.PI / 60) ** 2);
-      for (const bolt of bolts) bolt.style.transform = `translate3d(${-43 * unlock}%, 0, 0)`;
-    }
-
-    if (swing !== lastSwing) {
-      lastSwing = swing;
-      const hinge = `rotateY(${-76 * swing}deg)`;
-      door.transform = hinge;
-      for (const panel of rim) panel.style.transform = hinge + " " + panel.pose;
-      shading.opacity = String(swing);
-      shadow.opacity = String(1 - phase(progress, 0.23, 0.54));
-    }
-
-    portal.transform = `scale(${1 + 0.18 * swing + 0.48 * approach + 0.62 * reveal})`;
-    portal.opacity = String(1 - phase(progress, 0.82, 0.935));
-    vault.opacity = String(1 - reveal);
-  };
 }
 
 export default function VaultOpening({ children }: { children: ReactNode }) {
   const runway = useRef<HTMLDivElement>(null);
   const curtain = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
   const product = useRef<HTMLDivElement>(null);
-  const burst = useRef<HTMLDivElement>(null);
   const cue = useRef<HTMLButtonElement>(null);
 
   useLayoutEffect(() => {
     const track = runway.current!;
     const scene = curtain.current!;
+    const view = canvas.current!;
     const hero = product.current!;
     const button = cue.current!;
-    const open = prepareVault(scene);
-    const pour = prepareBurst(burst.current!);
+    const ctx = view.getContext("2d", { alpha: false })!;
+
+    const frames: (Frame | undefined)[] = new Array(FRAME_COUNT);
+    let disposed = false;
     let distance = 1;
+    let runwayTop = 0;
     let frame = 0;
-    let previous = -1;
-    let journey: { from: number; start: number } | undefined;
+    let target = 0; // scroll progress 0..1
+    let shown = 0; // damped progress actually painted
+    let drawnIndex = -1;
+    let lastTime = 0;
+    let journey: { from: number; to: number; start: number; duration: number } | undefined;
 
-    function paint(now: number) {
-      frame = 0;
-      let y = window.scrollY;
-      if (journey) {
-        const t = clamp((now - journey.start) / 2200);
-        y = journey.from + (distance - journey.from) * phase(t, 0, 1);
-        window.scrollTo({ top: y, behavior: "instant" });
-        if (t === 1) journey = undefined;
-        else schedule();
+    // ---------- frame loading ----------
+    async function load(i: number) {
+      if (frames[i] || disposed) return;
+      const img = new Image();
+      img.decoding = "async";
+      img.src = frameSrc(i);
+      try {
+        if (typeof createImageBitmap === "function") {
+          frames[i] = await createImageBitmap(img);
+        } else {
+          await img.decode();
+          frames[i] = img;
+        }
+      } catch {
+        try {
+          await img.decode();
+          frames[i] = img;
+        } catch {
+          return;
+        }
       }
-      // Allow for fractional scroll positions at an anchor on high-DPI screens.
-      const progress = y >= distance - 1 ? 1 : clamp(y / distance);
-      if (progress === previous) return;
-      previous = progress;
+      if (!disposed) schedule();
+    }
 
-      const done = progress === 1;
+    async function preloadAll() {
+      await load(0);
+      // Progressive batches, in playback order, a few at a time.
+      const batch = 6;
+      for (let start = 1; start < FRAME_COUNT && !disposed; start += batch) {
+        const jobs: Promise<void>[] = [];
+        for (let i = start; i < Math.min(FRAME_COUNT, start + batch); i++) jobs.push(load(i));
+        await Promise.all(jobs);
+      }
+    }
+
+    function nearestLoaded(i: number) {
+      if (frames[i]) return i;
+      for (let d = 1; d < FRAME_COUNT; d++) {
+        if (i - d >= 0 && frames[i - d]) return i - d;
+        if (i + d < FRAME_COUNT && frames[i + d]) return i + d;
+      }
+      return -1;
+    }
+
+    // ---------- drawing ----------
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
+      const w = Math.round(view.clientWidth * dpr);
+      const h = Math.round(view.clientHeight * dpr);
+      if (view.width !== w || view.height !== h) {
+        view.width = w;
+        view.height = h;
+      }
+      drawnIndex = -1;
+    }
+
+    function draw(index: number) {
+      const pick = nearestLoaded(index);
+      if (pick < 0 || pick === drawnIndex) return;
+      const src = frames[pick]!;
+      const cw = view.width;
+      const ch = view.height;
+      // object-fit: contain, centered
+      const scale = Math.min(cw / FRAME_W, ch / FRAME_H);
+      const dw = FRAME_W * scale;
+      const dh = FRAME_H * scale;
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(0, 0, cw, ch);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(src, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
+      drawnIndex = pick;
+      view.dataset.frame = String(pick);
+    }
+
+    function apply(progress: number) {
+      const done = progress >= 1;
       if (scene.hidden !== done) scene.hidden = done;
       const covered = progress < 0.94;
       if (hero.inert !== covered) hero.inert = covered;
-      pour(progress);
       if (done) {
-        // Leave the entire shopping flow in its own ordinary paint layer.
         hero.style.transform = "";
         return;
       }
+      // The product sits in normal flow under the sticky stage; no scroll compensation needed.
+      hero.style.transform = "";
+      button.style.opacity = String(1 - smooth(progress, 0, 0.1));
+      if (button.inert !== progress >= 0.1) button.inert = progress >= 0.1;
+      scene.style.opacity = String(1 - smooth(progress, 0.9, 1));
+      draw(Math.round(progress * (FRAME_COUNT - 1)));
+    }
 
-      // Only compensate for scroll during the short crossfade to the product.
-      hero.style.transform = progress < 0.83 ? "" : `translate3d(0, ${(y - distance) * 0.88}px, 0)`;
-      button.style.opacity = String(1 - phase(progress, 0, 0.1));
-      if (button.inert !== (progress >= 0.1)) button.inert = progress >= 0.1;
-      open(progress);
+    function measureProgress() {
+      const y = window.scrollY - runwayTop;
+      return y >= distance - 1 ? 1 : clamp(y / distance);
+    }
+
+    function paint(now: number) {
+      frame = 0;
+      if (journey) {
+        const t = clamp((now - journey.start) / journey.duration);
+        const y = journey.from + (journey.to - journey.from) * smooth(t, 0, 1);
+        window.scrollTo({ top: y, behavior: "instant" });
+        if (t >= 1) journey = undefined;
+      }
+      target = measureProgress();
+      const dt = lastTime ? Math.min(64, now - lastTime) : 16.7;
+      lastTime = now;
+      // Exponential damping for silky touch scrolling; snaps when essentially settled.
+      const k = 1 - Math.pow(1 - 0.28, dt / 16.7);
+      shown += (target - shown) * k;
+      if (Math.abs(target - shown) < 0.0008) shown = target;
+      apply(shown);
+      if (shown !== target || journey) schedule();
+      else lastTime = 0;
     }
 
     function schedule() {
-      if (!frame) frame = requestAnimationFrame(paint);
+      if (!frame && !disposed) frame = requestAnimationFrame(paint);
     }
 
     function onScroll() {
-      if (previous !== 1 || window.scrollY < distance) schedule();
+      schedule();
     }
 
     function unlock() {
-      journey = { from: window.scrollY, start: performance.now() };
+      journey = { from: window.scrollY, to: runwayTop + distance, start: performance.now(), duration: 2600 };
       schedule();
     }
 
@@ -168,16 +180,20 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
     }
 
     function measure() {
-      distance = Math.max(1, track.offsetHeight);
-      previous = -1;
-      cancelAnimationFrame(frame);
-      paint(performance.now());
+      runwayTop = track.getBoundingClientRect().top + window.scrollY;
+      // Sticky stage: the scrub distance is the runway minus one viewport.
+      // The stage is display:none once hidden, so measure the viewport, not the stage.
+      distance = Math.max(1, track.offsetHeight - window.innerHeight);
+      resize();
+      shown = measureProgress();
+      schedule();
     }
 
     measure();
+    preloadAll();
     const observer = new ResizeObserver(measure);
     observer.observe(track);
-    const events = new AbortController();
+        const events = new AbortController();
     const options = { passive: true, signal: events.signal };
     button.addEventListener("click", unlock, options);
     for (const event of ["wheel", "touchstart", "pointerdown", "keydown"]) {
@@ -185,10 +201,13 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
     }
     window.addEventListener("scroll", onScroll, options);
     window.addEventListener("pageshow", onScroll, options);
+    window.addEventListener("resize", measure, options);
     return () => {
+      disposed = true;
       cancelAnimationFrame(frame);
       observer.disconnect();
       events.abort();
+      for (const f of frames) if (f && "close" in f) f.close();
     };
   }, []);
 
@@ -196,8 +215,13 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
     <>
       <div id="vault-opening" className={styles.runway} ref={runway}>
         <div className={styles.curtain} ref={curtain} data-testid="vault-curtain">
-          <Vault />
-          <VaultBurst ref={burst} />
+          <canvas
+            ref={canvas}
+            className={styles.canvas}
+            data-testid="vault-canvas"
+            role="img"
+            aria-label="Noir Vault door opening as you scroll"
+          />
           <button ref={cue} type="button" className={styles.cue}>
             Scroll to unlock
             <svg width="20" height="10" viewBox="0 0 20 10" fill="none" aria-hidden="true">
