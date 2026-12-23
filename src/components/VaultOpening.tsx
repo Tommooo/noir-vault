@@ -3,12 +3,17 @@
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import styles from "./VaultOpening.module.css";
 
-const FRAME_COUNT = 120;
-const FRAME_W = 1080;
-const FRAME_H = 1920;
-const frameSrc = (i: number) => `/images/v12/frame-${String(i).padStart(3, "0")}.webp`;
+const FRAME_COUNT = 81;
+const FRAME_W = 576;
+const FRAME_H = 1024;
+const SHEET_COLS = 3;
+const SHEET_ROWS = 3;
+const FRAMES_PER_SHEET = SHEET_COLS * SHEET_ROWS;
+const SHEET_COUNT = 9;
+const POSTER_SRC = "/images/v13/frame-000.webp";
+const sheetSrc = (s: number) => `/images/v13/sheet-${s}.webp`;
 
-type Frame = ImageBitmap | HTMLImageElement;
+type DecodedImage = ImageBitmap | HTMLImageElement;
 
 function clamp(value: number) {
   return Math.max(0, Math.min(1, value));
@@ -17,6 +22,29 @@ function clamp(value: number) {
 function smooth(progress: number, start: number, end: number) {
   const t = clamp((progress - start) / (end - start));
   return t * t * (3 - 2 * t);
+}
+
+async function decodeUrl(url: string, signal: AbortSignal): Promise<DecodedImage | undefined> {
+  if (typeof createImageBitmap === "function") {
+    try {
+      const res = await fetch(url, { signal });
+      if (!res.ok) return undefined;
+      const blob = await res.blob();
+      if (signal.aborted) return undefined;
+      return await createImageBitmap(blob);
+    } catch {
+      if (signal.aborted) return undefined;
+    }
+  }
+  const img = new Image();
+  img.decoding = "async";
+  img.src = url;
+  try {
+    await img.decode();
+    return signal.aborted ? undefined : img;
+  } catch {
+    return undefined;
+  }
 }
 
 export default function VaultOpening({ children }: { children: ReactNode }) {
@@ -43,123 +71,135 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
       return;
     }
 
-    const frames: (Frame | undefined)[] = new Array(FRAME_COUNT);
+    const sheets: (DecodedImage | undefined)[] = new Array(SHEET_COUNT);
+    let poster: DecodedImage | undefined;
     let disposed = false;
+    let isTouch = window.matchMedia("(pointer: coarse)").matches;
+    let lastWidth = 0;
     let distance = 1;
     let runwayTop = 0;
     let frame = 0;
     let target = 0;
     let shown = 0;
-    let drawnIndex = -1;
+    let drawnKey = "";
     let lastTime = 0;
     let journey: { from: number; to: number; start: number; duration: number } | undefined;
 
-    // ---------- keyframe-first progressive loading ----------
-    async function load(i: number) {
-      if (frames[i] || disposed) return;
+    const events = new AbortController();
+    const { signal } = events;
+
+    // Consume <link rel="preload" as="image"> for frame-000 with zero duplicate HTTP request.
+    {
       const img = new Image();
       img.decoding = "async";
-      img.src = frameSrc(i);
-      try {
-        await img.decode();
+      img.src = POSTER_SRC;
+      void img.decode().then(() => {
         if (disposed) return;
-        if (typeof createImageBitmap === "function") {
-          frames[i] = await createImageBitmap(img);
-        } else {
-          frames[i] = img;
+        poster = img;
+        schedule();
+      }).catch(() => {});
+    }
+
+    for (let s = 0; s < SHEET_COUNT; s++) {
+      void decodeUrl(sheetSrc(s), signal).then((decoded) => {
+        if (disposed || !decoded) return;
+        sheets[s] = decoded;
+        schedule();
+      });
+    }
+
+    function nearestLoadedFrame(index: number): { sheet: DecodedImage; cell: number; frameIndex: number } | null {
+      const targetSheet = Math.floor(index / FRAMES_PER_SHEET);
+      if (sheets[targetSheet]) {
+        return { sheet: sheets[targetSheet]!, cell: index % FRAMES_PER_SHEET, frameIndex: index };
+      }
+      for (let d = 1; d < SHEET_COUNT; d++) {
+        if (targetSheet - d >= 0 && sheets[targetSheet - d]) {
+          const s = targetSheet - d;
+          return { sheet: sheets[s]!, cell: FRAMES_PER_SHEET - 1, frameIndex: s * FRAMES_PER_SHEET + FRAMES_PER_SHEET - 1 };
         }
-      } catch {
-        return;
+        if (targetSheet + d < SHEET_COUNT && sheets[targetSheet + d]) {
+          const s = targetSheet + d;
+          return { sheet: sheets[s]!, cell: 0, frameIndex: s * FRAMES_PER_SHEET };
+        }
       }
-      if (!disposed) schedule();
+      return null;
     }
 
-    async function loadBatches(indices: number[], batchSize: number) {
-      for (let start = 0; start < indices.length && !disposed; start += batchSize) {
-        const slice = indices.slice(start, start + batchSize);
-        await Promise.all(slice.map((idx) => load(idx)));
-      }
-    }
-
-    async function preloadAll() {
-      // 1. Frame 0 immediately for instant first paint.
-      await load(0);
-      // 2. Every 4th frame (30 keyframes + final frame) so early scrolling is immediately smooth.
-      const keyframes: number[] = [];
-      const rest: number[] = [];
-      for (let i = 1; i < FRAME_COUNT; i++) {
-        if (i % 4 === 0 || i === FRAME_COUNT - 1) keyframes.push(i);
-        else rest.push(i);
-      }
-      await loadBatches(keyframes, 6);
-      // 3. Backfill remaining 90 frames in parallel batches of 8.
-      await loadBatches(rest, 8);
-    }
-
-    function nearestLoaded(i: number) {
-      if (frames[i]) return i;
-      for (let d = 1; d < FRAME_COUNT; d++) {
-        if (i - d >= 0 && frames[i - d]) return i - d;
-        if (i + d < FRAME_COUNT && frames[i + d]) return i + d;
-      }
-      return -1;
-    }
-
-    // ---------- DPR-aware crisp canvas draw ----------
-    function resize() {
+    function resizeBackingStore() {
       const dpr = Math.min(window.devicePixelRatio || 1, 3);
-      const w = Math.round(view.clientWidth * dpr);
-      const h = Math.round(view.clientHeight * dpr);
+      const w = Math.max(1, Math.round(view.clientWidth * dpr));
+      const h = Math.max(1, Math.round(view.clientHeight * dpr));
       if (view.width !== w || view.height !== h) {
         view.width = w;
         view.height = h;
       }
-      drawnIndex = -1;
+      drawnKey = "";
     }
 
     function draw(index: number) {
-      const pick = nearestLoaded(index);
-      if (pick < 0 || pick === drawnIndex) return;
-      const src = frames[pick]!;
       const cw = view.width;
       const ch = view.height;
-      // Generous centered fit with zero harsh edge seams on pure #000000.
+      if (cw <= 0 || ch <= 0) return;
+
       const scale = Math.min(cw / FRAME_W, ch / FRAME_H);
       const dw = FRAME_W * scale;
       const dh = FRAME_H * scale;
-      ctx.fillStyle = "#000000";
-      ctx.fillRect(0, 0, cw, ch);
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = "high";
-      ctx.drawImage(src, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
-      drawnIndex = pick;
-      view.dataset.frame = String(pick);
+      const dx = (cw - dw) / 2;
+      const dy = (ch - dh) / 2;
+
+      const hit = nearestLoadedFrame(index);
+      if (hit) {
+        const key = `s:${hit.frameIndex}`;
+        if (key === drawnKey) return;
+        const col = hit.cell % SHEET_COLS;
+        const row = Math.floor(hit.cell / SHEET_COLS);
+        ctx.fillStyle = "#000000";
+        ctx.fillRect(0, 0, cw, ch);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(hit.sheet, col * FRAME_W, row * FRAME_H, FRAME_W, FRAME_H, dx, dy, dw, dh);
+        drawnKey = key;
+        view.dataset.frame = String(hit.frameIndex);
+        return;
+      }
+
+      if (poster && drawnKey !== "poster") {
+        ctx.fillStyle = "#000000";
+        ctx.fillRect(0, 0, cw, ch);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(poster, 0, 0, FRAME_W, FRAME_H, dx, dy, dw, dh);
+        drawnKey = "poster";
+        view.dataset.frame = "0";
+      }
     }
 
     function apply(progress: number) {
       const done = progress >= 1;
       if (scene.hidden !== done) scene.hidden = done;
-      const covered = progress < 0.94;
+      const covered = progress < 0.9;
       if (hero.inert !== covered) hero.inert = covered;
       if (done) {
         hero.style.transform = "";
         hero.style.opacity = "";
+        scene.style.opacity = "0";
         return;
       }
-      // Seamless one-piece unveil: poster gently rises & scales in as vault dissolves (82%..100%).
-      const unveil = smooth(progress, 0.82, 1);
-      if (progress < 0.82) {
-        hero.style.transform = "translate3d(0, 24px, 0) scale(0.96)";
+      // Seamless zero-jump cross-dissolve: vault fades 0.76..0.96 while framed poster rises 0.76..0.98.
+      const unveil = smooth(progress, 0.76, 0.98);
+      if (progress < 0.76) {
+        hero.style.transform = "translate3d(0, 28px, 0) scale(0.95)";
         hero.style.opacity = "0";
       } else {
-        const lift = (1 - unveil) * 24;
-        const sc = 0.96 + 0.04 * unveil;
+        const lift = (1 - unveil) * 28;
+        const sc = 0.95 + 0.05 * unveil;
         hero.style.transform = `translate3d(0, ${lift.toFixed(2)}px, 0) scale(${sc.toFixed(4)})`;
         hero.style.opacity = String(unveil);
       }
       button.style.opacity = String(1 - smooth(progress, 0, 0.1));
       if (button.inert !== progress >= 0.1) button.inert = progress >= 0.1;
-      scene.style.opacity = String(1 - smooth(progress, 0.86, 1));
+      scene.style.opacity = String(1 - smooth(progress, 0.76, 0.96));
       draw(Math.round(progress * (FRAME_COUNT - 1)));
     }
 
@@ -179,10 +219,17 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
       target = measureProgress();
       const dt = lastTime ? Math.min(64, now - lastTime) : 16.7;
       lastTime = now;
-      // Plush, weighted tactile scroll damping (0.15) so iPhone touch inertia glides smoothly.
-      const k = 1 - Math.pow(1 - 0.15, dt / 16.7);
-      shown += (target - shown) * k;
-      if (Math.abs(target - shown) < 0.0006) shown = target;
+
+      if (isTouch && !journey) {
+        // 1:1 mechanically locked to the user's thumb on iPhone / touch devices — zero input lag.
+        shown = target;
+      } else {
+        // Snappy 0.38 damping on desktop mouse wheel.
+        const k = 1 - Math.pow(1 - 0.38, dt / 16.7);
+        shown += (target - shown) * k;
+        if (Math.abs(target - shown) < 0.0006) shown = target;
+      }
+
       apply(shown);
       if (shown !== target || journey) schedule();
       else lastTime = 0;
@@ -196,8 +243,13 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
       schedule();
     }
 
+    function onTouchStart() {
+      isTouch = true;
+      journey = undefined;
+    }
+
     function unlock() {
-      journey = { from: window.scrollY, to: runwayTop + distance, start: performance.now(), duration: 2900 };
+      journey = { from: window.scrollY, to: runwayTop + distance, start: performance.now(), duration: 1800 };
       schedule();
     }
 
@@ -205,34 +257,37 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
       journey = undefined;
     }
 
-    function measure() {
+    function measure(force = false) {
+      const w = window.innerWidth;
+      // Ignore minor innerHeight changes from iOS Safari's collapsible URL bar so the canvas never clears or jumps mid-scroll.
+      if (!force && lastWidth > 0 && Math.abs(w - lastWidth) <= 1) return;
+      lastWidth = w;
       runwayTop = track.getBoundingClientRect().top + window.scrollY;
-      // The stage is display:none once hidden, so measure the viewport, not the stage.
-      distance = Math.max(1, track.offsetHeight - window.innerHeight);
-      resize();
+      const stageHeight = scene.offsetHeight || window.innerHeight;
+      distance = Math.max(1, track.offsetHeight - stageHeight);
+      resizeBackingStore();
       shown = measureProgress();
       schedule();
     }
 
-    measure();
-    preloadAll();
-    const observer = new ResizeObserver(measure);
-    observer.observe(track);
-    const events = new AbortController();
-    const options = { passive: true, signal: events.signal };
+    measure(true);
+    const onResize = () => measure(false);
+    const options = { passive: true, signal };
     button.addEventListener("click", unlock, options);
-    for (const event of ["wheel", "touchstart", "pointerdown", "keydown"]) {
+    window.addEventListener("touchstart", onTouchStart, options);
+    for (const event of ["wheel", "pointerdown", "keydown"]) {
       window.addEventListener(event, cancelJourney, options);
     }
     window.addEventListener("scroll", onScroll, options);
     window.addEventListener("pageshow", onScroll, options);
-    window.addEventListener("resize", measure, options);
+    window.addEventListener("resize", onResize, options);
+    window.addEventListener("orientationchange", () => measure(true), options);
     return () => {
       disposed = true;
       cancelAnimationFrame(frame);
-      observer.disconnect();
       events.abort();
-      for (const f of frames) if (f && "close" in f) f.close();
+      if (poster && "close" in poster) poster.close();
+      for (const s of sheets) if (s && "close" in s) s.close();
     };
   }, []);
 

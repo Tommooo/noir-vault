@@ -1,14 +1,14 @@
-/* Sticky full-viewport stage inside a 260svh scroll runway for 120-frame scrub. */
+/* Sticky full-viewport stage inside a 195svh scroll runway for 81-frame 9-sheet scrub. */
 .runway {
   position: relative;
   height: var(--opening);
   background: #000;
 }
 
-/* Pull the product up under the sticky stage so it unveils smoothly as the vault dissolves. */
+/* Pull the product up under the sticky stage using fixed svh so Safari URL bar never causes a jump. */
 :global(#product) {
   position: relative;
-  margin-top: -100dvh;
+  margin-top: -100svh;
 }
 
 .product {
@@ -20,10 +20,11 @@
   position: sticky;
   top: 0;
   z-index: 15;
-  height: 100dvh;
+  height: 100svh;
   overflow: clip;
   pointer-events: none;
   background: #000;
+  will-change: opacity;
 }
 
 .canvas {
