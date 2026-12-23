@@ -6,8 +6,7 @@ async function scroll(page: Page, top: number) {
     await new Promise(requestAnimationFrame);
     await new Promise(requestAnimationFrame);
   }, top);
-  // Allow the damped canvas scrubber to settle on the target frame.
-  await page.waitForTimeout(900);
+  await page.waitForTimeout(1200);
 }
 
 async function frame(page: Page) {
@@ -33,7 +32,7 @@ async function expectProduct(page: Page) {
   expect(Math.abs(offset)).toBeLessThanOrEqual(1);
 }
 
-test("the canvas vault sequence scrubs forward and rewinds with scroll", async ({ page }, info) => {
+test("the 120-frame canvas vault sequence scrubs forward and rewinds with scroll", async ({ page }, info) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (message) => {
@@ -58,17 +57,16 @@ test("the canvas vault sequence scrubs forward and rewinds with scroll", async (
   await expect(cue).toBeInViewport({ ratio: 1 });
   await expect(bag).toBeInViewport({ ratio: 1 });
   await expect.poll(() => frame(page)).toBe(0);
-  // No CSS-3D door or DOM bill sprites remain in the opening.
   expect(await curtain.locator('[data-testid="vault-door"], [data-testid="vault-burst"], [data-bolt]').count()).toBe(0);
   const iconX = await bag.evaluate((node) => node.getBoundingClientRect().x);
   await capture("opening.png");
 
   await scroll(page, distance * 0.45);
-  await expect.poll(() => frame(page)).toBe(Math.round(0.45 * 89));
+  await expect.poll(() => frame(page)).toBe(Math.round(0.45 * 119));
   await capture("opening-45.png");
 
   await scroll(page, distance * 0.75);
-  await expect.poll(() => frame(page)).toBe(Math.round(0.75 * 89));
+  await expect.poll(() => frame(page)).toBe(Math.round(0.75 * 119));
   await capture("money-75.png");
 
   await scroll(page, distance);
@@ -78,7 +76,7 @@ test("the canvas vault sequence scrubs forward and rewinds with scroll", async (
 
   await scroll(page, distance * 0.45);
   await expect(curtain).toBeVisible();
-  await expect.poll(() => frame(page)).toBe(Math.round(0.45 * 89));
+  await expect.poll(() => frame(page)).toBe(Math.round(0.45 * 119));
   await scroll(page, 0);
   await expect(cue).toHaveCSS("opacity", "1");
   await expect.poll(() => frame(page)).toBe(0);

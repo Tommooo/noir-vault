@@ -3,10 +3,10 @@
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import styles from "./VaultOpening.module.css";
 
-const FRAME_COUNT = 90;
-const FRAME_W = 720;
-const FRAME_H = 1280;
-const frameSrc = (i: number) => `/images/v11/frame-${String(i).padStart(3, "0")}.webp`;
+const FRAME_COUNT = 120;
+const FRAME_W = 1080;
+const FRAME_H = 1920;
+const frameSrc = (i: number) => `/images/v12/frame-${String(i).padStart(3, "0")}.webp`;
 
 type Frame = ImageBitmap | HTMLImageElement;
 
@@ -34,50 +34,66 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
     const button = cue.current!;
     const ctx = view.getContext("2d", { alpha: false })!;
 
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reducedMotion) {
+      scene.hidden = true;
+      hero.inert = false;
+      hero.style.transform = "";
+      hero.style.opacity = "";
+      return;
+    }
+
     const frames: (Frame | undefined)[] = new Array(FRAME_COUNT);
     let disposed = false;
     let distance = 1;
     let runwayTop = 0;
     let frame = 0;
-    let target = 0; // scroll progress 0..1
-    let shown = 0; // damped progress actually painted
+    let target = 0;
+    let shown = 0;
     let drawnIndex = -1;
     let lastTime = 0;
     let journey: { from: number; to: number; start: number; duration: number } | undefined;
 
-    // ---------- frame loading ----------
+    // ---------- keyframe-first progressive loading ----------
     async function load(i: number) {
       if (frames[i] || disposed) return;
       const img = new Image();
       img.decoding = "async";
       img.src = frameSrc(i);
       try {
+        await img.decode();
+        if (disposed) return;
         if (typeof createImageBitmap === "function") {
           frames[i] = await createImageBitmap(img);
         } else {
-          await img.decode();
           frames[i] = img;
         }
       } catch {
-        try {
-          await img.decode();
-          frames[i] = img;
-        } catch {
-          return;
-        }
+        return;
       }
       if (!disposed) schedule();
     }
 
-    async function preloadAll() {
-      await load(0);
-      // Progressive batches, in playback order, a few at a time.
-      const batch = 6;
-      for (let start = 1; start < FRAME_COUNT && !disposed; start += batch) {
-        const jobs: Promise<void>[] = [];
-        for (let i = start; i < Math.min(FRAME_COUNT, start + batch); i++) jobs.push(load(i));
-        await Promise.all(jobs);
+    async function loadBatches(indices: number[], batchSize: number) {
+      for (let start = 0; start < indices.length && !disposed; start += batchSize) {
+        const slice = indices.slice(start, start + batchSize);
+        await Promise.all(slice.map((idx) => load(idx)));
       }
+    }
+
+    async function preloadAll() {
+      // 1. Frame 0 immediately for instant first paint.
+      await load(0);
+      // 2. Every 4th frame (30 keyframes + final frame) so early scrolling is immediately smooth.
+      const keyframes: number[] = [];
+      const rest: number[] = [];
+      for (let i = 1; i < FRAME_COUNT; i++) {
+        if (i % 4 === 0 || i === FRAME_COUNT - 1) keyframes.push(i);
+        else rest.push(i);
+      }
+      await loadBatches(keyframes, 6);
+      // 3. Backfill remaining 90 frames in parallel batches of 8.
+      await loadBatches(rest, 8);
     }
 
     function nearestLoaded(i: number) {
@@ -89,7 +105,7 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
       return -1;
     }
 
-    // ---------- drawing ----------
+    // ---------- DPR-aware crisp canvas draw ----------
     function resize() {
       const dpr = Math.min(window.devicePixelRatio || 1, 3);
       const w = Math.round(view.clientWidth * dpr);
@@ -107,7 +123,7 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
       const src = frames[pick]!;
       const cw = view.width;
       const ch = view.height;
-      // object-fit: contain, centered
+      // Generous centered fit with zero harsh edge seams on pure #000000.
       const scale = Math.min(cw / FRAME_W, ch / FRAME_H);
       const dw = FRAME_W * scale;
       const dh = FRAME_H * scale;
@@ -127,13 +143,23 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
       if (hero.inert !== covered) hero.inert = covered;
       if (done) {
         hero.style.transform = "";
+        hero.style.opacity = "";
         return;
       }
-      // The product sits in normal flow under the sticky stage; no scroll compensation needed.
-      hero.style.transform = "";
+      // Seamless one-piece unveil: poster gently rises & scales in as vault dissolves (82%..100%).
+      const unveil = smooth(progress, 0.82, 1);
+      if (progress < 0.82) {
+        hero.style.transform = "translate3d(0, 24px, 0) scale(0.96)";
+        hero.style.opacity = "0";
+      } else {
+        const lift = (1 - unveil) * 24;
+        const sc = 0.96 + 0.04 * unveil;
+        hero.style.transform = `translate3d(0, ${lift.toFixed(2)}px, 0) scale(${sc.toFixed(4)})`;
+        hero.style.opacity = String(unveil);
+      }
       button.style.opacity = String(1 - smooth(progress, 0, 0.1));
       if (button.inert !== progress >= 0.1) button.inert = progress >= 0.1;
-      scene.style.opacity = String(1 - smooth(progress, 0.9, 1));
+      scene.style.opacity = String(1 - smooth(progress, 0.86, 1));
       draw(Math.round(progress * (FRAME_COUNT - 1)));
     }
 
@@ -153,10 +179,10 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
       target = measureProgress();
       const dt = lastTime ? Math.min(64, now - lastTime) : 16.7;
       lastTime = now;
-      // Exponential damping for silky touch scrolling; snaps when essentially settled.
-      const k = 1 - Math.pow(1 - 0.28, dt / 16.7);
+      // Plush, weighted tactile scroll damping (0.15) so iPhone touch inertia glides smoothly.
+      const k = 1 - Math.pow(1 - 0.15, dt / 16.7);
       shown += (target - shown) * k;
-      if (Math.abs(target - shown) < 0.0008) shown = target;
+      if (Math.abs(target - shown) < 0.0006) shown = target;
       apply(shown);
       if (shown !== target || journey) schedule();
       else lastTime = 0;
@@ -171,7 +197,7 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
     }
 
     function unlock() {
-      journey = { from: window.scrollY, to: runwayTop + distance, start: performance.now(), duration: 2600 };
+      journey = { from: window.scrollY, to: runwayTop + distance, start: performance.now(), duration: 2900 };
       schedule();
     }
 
@@ -181,7 +207,6 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
 
     function measure() {
       runwayTop = track.getBoundingClientRect().top + window.scrollY;
-      // Sticky stage: the scrub distance is the runway minus one viewport.
       // The stage is display:none once hidden, so measure the viewport, not the stage.
       distance = Math.max(1, track.offsetHeight - window.innerHeight);
       resize();
@@ -193,7 +218,7 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
     preloadAll();
     const observer = new ResizeObserver(measure);
     observer.observe(track);
-        const events = new AbortController();
+    const events = new AbortController();
     const options = { passive: true, signal: events.signal };
     button.addEventListener("click", unlock, options);
     for (const event of ["wheel", "touchstart", "pointerdown", "keydown"]) {

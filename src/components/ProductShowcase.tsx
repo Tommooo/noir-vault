@@ -5,7 +5,6 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type R
 import ArtworkViewer from "@/components/ArtworkViewer";
 import { BagIcon } from "@/components/BagButton";
 import { useBag } from "@/components/BagProvider";
-import FlutterBills from "@/components/FlutterBills";
 import FramedPrint from "@/components/FramedPrint";
 import HeroPreload from "@/components/HeroPreload";
 import VaultOpening from "@/components/VaultOpening";
@@ -304,7 +303,6 @@ export default function ProductShowcase() {
   return (
     <>
       <HeroPreload sizes={HERO_SIZES} />
-      <FlutterBills />
       <VaultOpening>
         <section className={styles.hero} aria-labelledby="print-title">
           <div className={styles.scene}>

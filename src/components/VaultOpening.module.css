@@ -1,11 +1,11 @@
-/* Sticky full-viewport stage inside a 240svh scroll runway. */
+/* Sticky full-viewport stage inside a 260svh scroll runway for 120-frame scrub. */
 .runway {
   position: relative;
   height: var(--opening);
   background: #000;
 }
 
-/* Pull the product up under the sticky stage so it is in place when the runway ends. */
+/* Pull the product up under the sticky stage so it unveils smoothly as the vault dissolves. */
 :global(#product) {
   position: relative;
   margin-top: -100dvh;
@@ -13,6 +13,7 @@
 
 .product {
   padding-top: calc(var(--header) + var(--safe-top));
+  will-change: transform, opacity;
 }
 
 .curtain {
@@ -45,22 +46,23 @@
   justify-items: center;
   align-content: center;
   gap: 13px;
-  color: #f1d7a6;
+  color: #e6cfa0;
   font-size: 11px;
   text-transform: uppercase;
-  letter-spacing: 0.26em;
+  letter-spacing: 0.28em;
   font-weight: 600;
-  text-shadow: 0 1px 5px #000;
+  text-shadow: 0 1px 6px #000;
 }
 
 @media (min-aspect-ratio: 4/5) {
-  .cue { bottom: calc(var(--safe-bottom) + 1.5svh); }
+  .cue { bottom: calc(var(--safe-bottom) + 1.8svh); }
 }
 
 @media (max-height: 540px) {
   .cue { bottom: var(--safe-bottom); gap: 6px; }
 }
 
-@media (scripting: none) {
+@media (scripting: none), (prefers-reduced-motion: reduce) {
   .runway { display: none; }
+  :global(#product) { margin-top: 0; }
 }

@@ -1,12 +1,13 @@
 :root {
-  --bg: #050507;
+  --bg: #000000;
+  --surface: #080809;
   --ink: #f6f3ec;
   --muted: #b0ada6;
-  --gold: #d4bc8a;
-  --line: rgb(248 239 223 / 16%);
+  --gold: #c8a96a;
+  --line: rgb(200 169 106 / 18%);
   --display: var(--serif), "Times New Roman", serif;
   --edge: clamp(18px, 5.6vw, 88px);
-  --opening: 240svh;
+  --opening: 260svh;
   --header: clamp(56px, 8svh, 74px);
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -131,8 +132,8 @@ h2 {
 }
 
 .quiet-btn {
-  background-color: #0c0c10;
-  border: 1px solid rgb(255 255 255 / 24%);
+  background-color: var(--surface);
+  border: 1px solid rgb(200 169 106 / 28%);
 }
 
 button:active {
@@ -178,15 +179,25 @@ html:has(#vault-opening) {
 
 /* Pin only the opening masthead, then let it leave with the product. */
 .app-shell:has(#vault-opening) > .site-header {
-  position: absolute;
-  inset: calc(var(--opening) - 100dvh) 0 auto;
+  position: fixed;
+  top: 0;
+  inset-inline: 0;
   z-index: 16;
+  background: rgb(0 0 0 / 72%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgb(200 169 106 / 14%);
+  transition: background-color 280ms ease, border-color 280ms ease;
 }
 
 .app-shell:has(#vault-opening > :not([hidden])) > .site-header {
   position: fixed;
   top: 0;
+  inset-inline: 0;
   background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom-color: transparent;
 }
 
 /* Reserve the desktop label's width so the bag stays still at the handoff. */
@@ -194,7 +205,7 @@ html:has(#vault-opening) {
   visibility: hidden;
 }
 
-@media (scripting: none) {
+@media (scripting: none), (prefers-reduced-motion: reduce) {
   :root { --opening: 0px; }
 }
 
