@@ -22,7 +22,9 @@ node scripts/build-images.mjs
 
 ## Vault opening
 
-At the top of the storefront, the two existing bill sprites fill a `100dvh` curtain. The scroll distance is `84svh` so Safari toolbar changes leave the product target in place. Tapping **Scroll to reveal** moves to the same target as scrolling. The opening is reversible and stays scroll-linked with Reduce Motion enabled. After the reveal, CSS alone animates the edge lanes.
+The opening uses a `260svh` scroll track. The first fifth turns the wheel and releases the bolts. The door swings on its left hinge, then the original bill sprites pour out of the vault. The last 15% fades into the product. Tapping **Scroll to unlock** plays the same sequence and a swipe or wheel input immediately returns control to the shopper. Scrolling back reverses the opening, including with Reduce Motion enabled.
+
+The door, wheel, lighting passes and chamber are pre-rendered WebP layers in `public/images/v10/`. A single animation frame callback updates transforms and opacity. The product wrapper drops its transform at the handoff and the existing CSS rain continues in the side lanes.
 
 ## Tests
 
@@ -32,7 +34,7 @@ npm run build
 npm test
 ```
 
-Playwright starts the production server and runs the storefront checks on WebKit at 390 × 844 and 430 × 932 (both 3×) and Chromium at 1440 × 900. The opening test saves screenshots at zero scroll, 40% of the reveal and the product in each project’s `test-results` folder. Mobile checks also cover shorter Safari viewports and simulated safe areas. Run without a Stripe key to exercise the unavailable checkout state. Successful redirects are mocked.
+Playwright starts the production server and runs the storefront checks on WebKit at 390 × 844 and 430 × 932 (both 3×) and Chromium at 1440 × 900. The opening test saves screenshots at 0%, 20%, 45%, 70%, 100% and after rewinding in each project’s `test-results` folder. Mobile checks also cover shorter Safari viewports and simulated safe areas. Run without a Stripe key to exercise the unavailable checkout state. Successful redirects are mocked.
 
 For a repeatable on-device scroll check, open the production build on an iPhone. Run [scroll-check.js](tests/manual/scroll-check.js) in Safari Web Inspector with the page in the foreground and the bag closed. It reports frame timing separately for the curtain and the shopping sections in both directions. Repeat with Reduce Motion on. In the Rendering Frames timeline, record a manual swipe with the Safari toolbar expanding and collapsing. Check that the hero buttons and all four craft cards leave the top edge, and that the frosted bar appears between the two sets of purchase controls.
 

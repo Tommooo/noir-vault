@@ -1,0 +1,72 @@
+.burst,
+.rain {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.burst img {
+  width: 100%;
+  height: auto;
+}
+
+.burst [data-note] {
+  position: absolute;
+  left: 50%;
+  top: 50svh;
+  translate: -50% -50%;
+}
+
+/* Warm reflected light on the paper and a soft shadow against the notes
+   behind it. Both travel on the same layer as the bill. */
+.burst [data-note]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -8% -7% -26%;
+  background: radial-gradient(ellipse closest-side, #070403b3 52%, transparent);
+}
+
+.burst [data-curled]::before {
+  transform: rotate(-14deg) scaleY(0.78);
+}
+
+.burst [data-note]:not([data-curled])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, #25140566, #f0bb610a 48%, #190d0244);
+}
+
+/* Keep small notes moving behind the scroll-linked arc, even on a pause. */
+.rain span {
+  position: absolute;
+  top: 0;
+  width: min(14vw, 12svh);
+  --light: 0.58;
+  animation: downpour 6.8s linear infinite paused;
+}
+
+.rain[data-active] span {
+  animation-play-state: running;
+}
+
+.rain span:nth-child(even) {
+  width: min(21vw, 18svh);
+  --light: 0.78;
+}
+
+@keyframes downpour {
+  0% { opacity: 0; transform: translate3d(-50%, -20lvh, 0) rotate(-36deg) rotateX(5deg); }
+  12.5% { transform: translate3d(-22%, -2.5lvh, 0) rotate(-21deg) rotateX(38deg); }
+  18% { opacity: 0; }
+  25% { transform: translate3d(-10%, 15lvh, 0) rotate(14deg) rotateX(55deg); }
+  28% { opacity: var(--light); }
+  37.5% { transform: translate3d(-22%, 32.5lvh, 0) rotate(42deg) rotateX(41deg); }
+  50% { transform: translate3d(-50%, 50lvh, 0) rotate(52deg) rotateX(10deg); }
+  62.5% { transform: translate3d(-78%, 67.5lvh, 0) rotate(42deg) rotateX(-35deg); }
+  75% { transform: translate3d(-90%, 85lvh, 0) rotate(16deg) rotateX(-52deg); }
+  87.5% { transform: translate3d(-78%, 102.5lvh, 0) rotate(-16deg) rotateX(-34deg); }
+  100% { opacity: var(--light); transform: translate3d(-50%, 120lvh, 0) rotate(-32deg) rotateX(5deg); }
+}
