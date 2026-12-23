@@ -5,7 +5,7 @@
   }
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
   const opening = document.getElementById("vault-opening");
-  if (!opening) throw new Error("Open the v9 storefront first.");
+  if (!opening) throw new Error("Open the storefront first.");
   await document.fonts.ready;
   scrollTo({ top: 0, behavior: "instant" });
   await wait(2100);
@@ -19,10 +19,10 @@
   const hero = opening.offsetHeight;
   const bottom = document.documentElement.scrollHeight - innerHeight;
   for (const [phase, from, to, ms] of [
-    ["Open vault", 0, hero, 1200],
+    ["Open vault", 0, hero, 3000],
     ["Shop down", hero, bottom, 3300],
     ["Shop up", bottom, hero, 3300],
-    ["Close vault", hero, 0, 1200],
+    ["Close vault", hero, 0, 3000],
   ]) {
     const interval = [];
     let start, last;

@@ -14,6 +14,8 @@ describe("scroll compositor", () => {
     expect(css).toMatch(/translate3d/);
     expect(css).toMatch(/will-change:\s*transform/);
     expect(css).toMatch(/@keyframes rain/);
+    expect(css).toMatch(/translate3d\([^)]*lvh/);
+    expect(css).not.toMatch(/\d(?:d|s)?vh\b/);
     expect(bills).toMatch(/data-side="left"/);
     expect(bills).toMatch(/data-side="right"/);
     expect(css).not.toMatch(/prefers-reduced-motion:\s*reduce/);
@@ -21,5 +23,16 @@ describe("scroll compositor", () => {
     expect(css).not.toMatch(/box-shadow/);
     expect(showcase).toMatch(/IntersectionObserver/);
     expect(showcase).not.toMatch(/prefers-reduced-motion/);
+  });
+
+  it("drives the vault and burst from one frame callback with stable rain travel", () => {
+    const component = (file: string) => readFileSync(path.join(root, "src/components", file), "utf8");
+    const opening = component("VaultOpening.tsx");
+    const burst = component("VaultBurst.tsx");
+    const rain = component("VaultBurst.module.css").split("@keyframes downpour")[1];
+    expect(opening.match(/requestAnimationFrame\(/g)).toHaveLength(1);
+    expect(burst).not.toMatch(/requestAnimationFrame|addEventListener|getBoundingClientRect/);
+    expect(rain).toMatch(/translate3d\([^)]*lvh/);
+    expect(rain).not.toMatch(/\d(?:d|s)?vh\b/);
   });
 });
