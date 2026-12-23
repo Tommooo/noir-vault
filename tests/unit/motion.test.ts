@@ -5,34 +5,23 @@ import { describe, expect, it } from "vitest";
 const root = path.resolve(__dirname, "../..");
 
 describe("scroll compositor", () => {
-  it("keeps bill motion on CSS transforms with no layout reads", () => {
-    const bills = readFileSync(path.join(root, "src/components/FlutterBills.tsx"), "utf8");
-    const css = readFileSync(path.join(root, "src/components/FlutterBills.module.css"), "utf8");
+  it("keeps showcase scroll reveals on IntersectionObserver with zero scroll listeners", () => {
     const showcase = readFileSync(path.join(root, "src/components/ProductShowcase.tsx"), "utf8");
-    expect(bills).not.toMatch(/getBoundingClientRect|addEventListener\("scroll"|requestAnimationFrame/);
     expect(showcase).not.toMatch(/getBoundingClientRect|addEventListener\("scroll"/);
-    expect(css).toMatch(/translate3d/);
-    expect(css).toMatch(/will-change:\s*transform/);
-    expect(css).toMatch(/@keyframes rain/);
-    expect(css).toMatch(/translate3d\([^)]*lvh/);
-    expect(css).not.toMatch(/\d(?:d|s)?vh\b/);
-    expect(bills).toMatch(/data-side="left"/);
-    expect(bills).toMatch(/data-side="right"/);
-    expect(css).not.toMatch(/prefers-reduced-motion:\s*reduce/);
-    expect(css).not.toMatch(/filter:\s*(blur|drop-shadow)/);
-    expect(css).not.toMatch(/box-shadow/);
+    expect(showcase).not.toMatch(/FlutterBills/);
     expect(showcase).toMatch(/IntersectionObserver/);
-    expect(showcase).not.toMatch(/prefers-reduced-motion/);
   });
 
-  it("drives the vault and burst from one frame callback with stable rain travel", () => {
-    const component = (file: string) => readFileSync(path.join(root, "src/components", file), "utf8");
-    const opening = component("VaultOpening.tsx");
-    const burst = component("VaultBurst.tsx");
-    const rain = component("VaultBurst.module.css").split("@keyframes downpour")[1];
+  it("drives the 120-frame canvas vault sequence from one frame callback with keyframe-first preloading", () => {
+    const opening = readFileSync(path.join(root, "src/components/VaultOpening.tsx"), "utf8");
+    const preload = readFileSync(path.join(root, "src/components/HeroPreload.tsx"), "utf8");
     expect(opening.match(/requestAnimationFrame\(/g)).toHaveLength(1);
-    expect(burst).not.toMatch(/requestAnimationFrame|addEventListener|getBoundingClientRect/);
-    expect(rain).toMatch(/translate3d\([^)]*lvh/);
-    expect(rain).not.toMatch(/\d(?:d|s)?vh\b/);
+    expect(opening).toMatch(/FRAME_COUNT = 120/);
+    expect(opening).toMatch(/<canvas/);
+    expect(opening).toMatch(/\/images\/v12\/frame-/);
+    expect(opening).toMatch(/prefers-reduced-motion: reduce/);
+    expect(opening).not.toMatch(/VaultBurst|preserve-3d|data-bolt/);
+    expect(preload).toMatch(/\/images\/v12\/frame-000\.webp/);
+    expect(preload).not.toMatch(/bill-(flat|curled)\.webp/);
   });
 });

@@ -38,9 +38,9 @@
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 40% 22% at 50% 18%, #efe2c42b, transparent),
-    radial-gradient(ellipse 50% 50%, #4a403470, transparent),
-    radial-gradient(ellipse 36% 16% at 50% 80%, #c4b08a20, transparent);
+    radial-gradient(ellipse 44% 26% at 50% 24%, rgb(232 206 154 / 20%), transparent 72%),
+    radial-gradient(ellipse 58% 52% at 50% 50%, rgb(200 169 106 / 16%), rgb(120 92 48 / 6%) 55%, transparent 78%),
+    radial-gradient(ellipse 40% 18% at 50% 82%, rgb(200 169 106 / 13%), transparent 72%);
 }
 
 .stage {
@@ -73,23 +73,15 @@
   padding-bottom: clamp(10px, 2.2svh, 28px);
 }
 
-/* On phones the lanes share space with the copy. Fade them out across
-   the whole width before the text, even while a reveal is in progress. */
-@media (max-width: 899px) {
-  .hero .order::before,
-  .guide::before,
-  .craft::before,
-  .close::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset-block: -40px;
-    left: 50%;
-    width: 100vw;
-    margin-left: -50vw;
-    pointer-events: none;
-    background: linear-gradient(transparent, var(--bg) 40px, var(--bg) calc(100% - 40px), transparent);
-  }
+/* Soft champagne-gold architectural ambient breath behind exhibition sections. */
+.guide::before,
+.craft::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -40px 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 68% 46% at 50% 38%, rgb(200 169 106 / 8%), transparent 72%);
 }
 
 .order :global(.kicker) {
@@ -130,9 +122,9 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   padding: 4px;
-  border: 1px solid rgb(248 239 223 / 16%);
+  border: 1px solid rgb(200 169 106 / 20%);
   border-radius: 999px;
-  background: #0b0b0d;
+  background: var(--surface);
 }
 
 .thumb {
@@ -367,8 +359,9 @@
   gap: 8px;
   min-height: 158px;
   padding: 16px clamp(12px, 4vw, 20px);
-  background: linear-gradient(140deg, #121213, #0b0b0f 72%);
-  border: 1px solid rgb(248 239 223 / 12%);
+  background: linear-gradient(155deg, rgb(20 18 15 / 92%), var(--surface) 62%, #040405);
+  border: 1px solid rgb(200 169 106 / 16%);
+  box-shadow: inset 0 1px 0 rgb(232 206 154 / 10%);
 }
 
 .specIcon {
