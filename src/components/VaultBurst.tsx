@@ -21,6 +21,7 @@ function Sprite({ curled = false }: { curled?: boolean }) {
       width={curled ? 825 : 960}
       height={curled ? 473 : 403}
       decoding="async"
+      fetchPriority="low"
       alt=""
     />
   );

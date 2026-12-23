@@ -114,10 +114,21 @@ test.describe("single-product storefront", () => {
       }
     }
     await expect(page.locator('link[rel="preload"][as="image"][type="image/avif"]')).toHaveCount(1);
-    await expect(page.locator('link[rel="preload"][href="/images/v5/bill-flat.webp"]').first()).toBeAttached();
-    await expect(page.locator('link[rel="preload"][href="/images/v5/bill-curled.webp"]').first()).toBeAttached();
-    await expect(page.locator('link[rel="preload"][href="/images/v5/bill-flat.webp"]').first()).toHaveAttribute("fetchpriority", "high");
-    await expect(page.getByTestId("hero-print").locator("img").first()).toHaveAttribute("fetchpriority", "high");
+    await expect(page.locator('link[rel="preload"][as="image"][type="image/avif"]')).not.toHaveAttribute("fetchpriority", "high");
+    await expect(page.locator('link[rel="preload"][as="image"][type="image/webp"][imagesrcset*="millionaire-loading-v5"]')).toHaveCount(0);
+    await expect(page.locator('link[rel="preload"][href="/images/v5/bill-flat.webp"]')).toHaveCount(1);
+    await expect(page.locator('link[rel="preload"][href="/images/v5/bill-curled.webp"]')).toHaveCount(1);
+    await expect(page.locator('link[rel="preload"][href="/images/v5/bill-flat.webp"]')).not.toHaveAttribute("fetchpriority", "high");
+    await expect(page.locator('link[rel="preload"][href="/images/v5/bill-curled.webp"]')).not.toHaveAttribute("fetchpriority", "high");
+    const highPriority = await page.locator('[fetchpriority="high"]').evaluateAll((nodes) =>
+      nodes.map((node) => node.getAttribute("href") || node.getAttribute("src") || node.outerHTML),
+    );
+    expect(highPriority.length).toBeGreaterThan(0);
+    expect(highPriority.every((value) => /\/images\/v10\/(frame|face|wheel)\.webp/.test(value))).toBe(true);
+    await expect(page.locator('img[src="/images/v10/frame.webp"]')).toHaveAttribute("fetchpriority", "high");
+    await expect(page.locator('img[src="/images/v10/face.webp"]')).toHaveAttribute("fetchpriority", "high");
+    await expect(page.locator('img[src="/images/v10/wheel.webp"]')).toHaveAttribute("fetchpriority", "high");
+    await expect(page.getByTestId("hero-print").locator("img").first()).toHaveAttribute("fetchpriority", "auto");
     await expect(page.getByTestId("hero-print").locator("img").first()).toHaveAttribute("decoding", "async");
     const billOpacity = await page.getByTestId("flutter-bills").locator("span").evaluateAll((nodes) =>
       nodes.map((node) => Number.parseFloat(getComputedStyle(node).opacity)),

@@ -51,7 +51,7 @@ export function productJsonLd() {
     name: PRODUCT.name,
     description: SITE_DESCRIPTION,
     image: PRODUCT_IMAGE,
-    brand: SITE_NAME,
+    brand: { "@type": "Brand", name: SITE_NAME },
     sku: skuFor(PRODUCT.slug, "50x70", DEFAULT_FINISH_ID),
     offers: SIZES.map((size) => ({
       "@type": "Offer",
