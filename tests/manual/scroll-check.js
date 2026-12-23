@@ -4,7 +4,8 @@
     throw new Error("Open the storefront and close any dialogs first.");
   }
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
-  const ms = 4500;
+  const opening = document.getElementById("vault-opening");
+  if (!opening) throw new Error("Open the v9 storefront first.");
   await document.fonts.ready;
   scrollTo({ top: 0, behavior: "instant" });
   await wait(2100);
@@ -15,9 +16,15 @@
     reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
     horizontalOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
   };
-  for (const direction of ["down", "up"]) {
+  const hero = opening.offsetHeight;
+  const bottom = document.documentElement.scrollHeight - innerHeight;
+  for (const [phase, from, to, ms] of [
+    ["Open vault", 0, hero, 1200],
+    ["Shop down", hero, bottom, 3300],
+    ["Shop up", bottom, hero, 3300],
+    ["Close vault", hero, 0, 1200],
+  ]) {
     const interval = [];
-    const distance = document.documentElement.scrollHeight - innerHeight;
     let start, last;
     await new Promise((resolve, reject) => {
       function frame(t) {
@@ -26,7 +33,7 @@
         if (last !== undefined) interval.push(t - last);
         last = t;
         const fraction = Math.min(1, (t - start) / ms);
-        scrollTo({ top: distance * (direction === "down" ? fraction : 1 - fraction), behavior: "instant" });
+        scrollTo({ top: from + (to - from) * fraction, behavior: "instant" });
         if (fraction === 1) resolve();
         else requestAnimationFrame(frame);
       }
@@ -34,7 +41,7 @@
     });
     interval.sort((a, b) => a - b);
     results.push({
-      direction,
+      phase,
       fps: Number((1000 * interval.length / (last - start)).toFixed(2)),
       p95ms: Number(interval[Math.ceil(interval.length * 0.95) - 1].toFixed(2)),
       worstMs: Number(interval[interval.length - 1].toFixed(2)),

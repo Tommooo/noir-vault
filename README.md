@@ -20,6 +20,10 @@ Responsive AVIF and WebP files live in `public/images/v5/`, including the photor
 node scripts/build-images.mjs
 ```
 
+## Vault opening
+
+At the top of the storefront, the two existing bill sprites fill a `100dvh` curtain. The scroll distance is `84svh` so Safari toolbar changes leave the product target in place. Tapping **Scroll to reveal** moves to the same target as scrolling. The opening is reversible and stays scroll-linked with Reduce Motion enabled. After the reveal, CSS alone animates the edge lanes.
+
 ## Tests
 
 ```bash
@@ -28,9 +32,9 @@ npm run build
 npm test
 ```
 
-Playwright starts the production server and runs the storefront checks on WebKit at 390 × 844 and 430 × 932 (both 3×) and Chromium at 1440 × 900. Mobile checks also cover shorter Safari viewports and simulated safe areas. Run without a Stripe key to exercise the unavailable checkout state. Successful redirects are mocked.
+Playwright starts the production server and runs the storefront checks on WebKit at 390 × 844 and 430 × 932 (both 3×) and Chromium at 1440 × 900. The opening test saves screenshots at zero scroll, 40% of the reveal and the product in each project’s `test-results` folder. Mobile checks also cover shorter Safari viewports and simulated safe areas. Run without a Stripe key to exercise the unavailable checkout state. Successful redirects are mocked.
 
-For a repeatable on-device scroll check, open the production build on an iPhone. Run [scroll-check.js](tests/manual/scroll-check.js) in Safari Web Inspector with the page in the foreground and the bag closed. It scrolls down and back over 4.5 seconds each way and reports animation frame timing. Also record a manual swipe in the Rendering Frames timeline to check for dropped frames with the Safari toolbar expanding and collapsing.
+For a repeatable on-device scroll check, open the production build on an iPhone. Run [scroll-check.js](tests/manual/scroll-check.js) in Safari Web Inspector with the page in the foreground and the bag closed. It reports frame timing separately for the curtain and the shopping sections in both directions. Repeat with Reduce Motion on. In the Rendering Frames timeline, record a manual swipe with the Safari toolbar expanding and collapsing. Check that the hero buttons and all four craft cards leave the top edge, and that the frosted bar appears between the two sets of purchase controls.
 
 ## Stripe
 

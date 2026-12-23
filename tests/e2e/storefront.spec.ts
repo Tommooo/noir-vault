@@ -1,4 +1,28 @@
-import { devices, expect, test, type Page } from "@playwright/test";
+import { devices, expect, test, type Locator, type Page } from "@playwright/test";
+
+async function scrollToProduct(page: Page) {
+  await page.locator("#product").evaluate((hero) => hero.scrollIntoView({ behavior: "instant" }));
+  await expect(page.getByTestId("vault-curtain")).toBeHidden();
+}
+
+async function openProduct(page: Page) {
+  await page.goto("/");
+  await scrollToProduct(page);
+}
+
+async function expectAboveRain(target: Locator) {
+  // Include the normally non-interactive rain in hit testing to check paint order.
+  const inFront = await target.evaluate((node) => {
+    const field = document.querySelector<HTMLElement>('[data-testid="flutter-bills"]')!;
+    const { x, y, width, height } = node.getBoundingClientRect();
+    const previous = field.style.pointerEvents;
+    field.style.pointerEvents = "auto";
+    const stack = document.elementsFromPoint(x + width / 2, y + height / 2);
+    field.style.pointerEvents = previous;
+    return stack.includes(node) && stack.indexOf(node) < stack.indexOf(field);
+  });
+  expect(inFront, target.toString()).toBe(true);
+}
 
 async function expectNoOverflow(page: Page) {
   const overflow = await page.evaluate(async () => {
@@ -24,9 +48,8 @@ async function expectBillsClearOfProduct(page: Page) {
   expect(sample.sources).toEqual(expect.arrayContaining(["/images/v5/bill-flat.webp", "/images/v5/bill-curled.webp"]));
   expect(sample.clearance).toBeGreaterThan(0);
   expect(sample.pointerEvents).toBe("none");
-  await expect(page.getByTestId("flutter-bills")).toHaveCSS("z-index", "0");
-  await expect(page.getByTestId("hero-print")).toHaveCSS("z-index", "10");
-  await expect(page.locator("#size-guide")).toHaveCSS("z-index", "10");
+  await expectAboveRain(page.getByTestId("hero-print"));
+  await expectAboveRain(page.locator("#print-title"));
   await expect(page.getByTestId("buy-now")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Millionaire Loading" }).first()).toBeVisible();
 }
@@ -64,7 +87,7 @@ async function expectStripeRedirect(page: Page, button: string, size: "a4" | "50
 
 test.describe("single-product storefront", () => {
   test("home paints Millionaire Loading as the only product", async ({ page }) => {
-    await page.goto("/");
+    await openProduct(page);
     const hero = page.getByTestId("hero-print").locator("img").first();
     await expect(hero).toBeVisible();
     await expect(page.getByRole("heading", { name: "Millionaire Loading" }).first()).toBeVisible();
@@ -114,7 +137,7 @@ test.describe("single-product storefront", () => {
 
   test("True Scale, craft cards and closing controls reveal on scroll even after a long pause", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/");
+    await openProduct(page);
     const phases = page.locator("[data-phase]");
     await expect(phases.first()).toHaveCSS("opacity", "0");
     // v7's 2.6s fallback revealed the entire page while the visitor was still looking at the hero.
@@ -135,13 +158,51 @@ test.describe("single-product storefront", () => {
       const items = section.locator("[data-phase]");
       await expect(items.last()).toHaveCSS("transition-duration", /0\.7s/);
       await expect(items.last()).toHaveCSS("opacity", "1");
+      await expect(items.last()).toHaveCSS("transform", "none");
+      await expectAboveRain(section.locator("h2"));
     }
     expect(await phases.evaluateAll((nodes) => nodes.every((node) => getComputedStyle(node).opacity === "1"))).toBe(true);
     await expectNoOverflow(page);
   });
 
+  test("hero actions, scale drawing and all four craft cards scroll completely off screen", async ({ page }) => {
+    await openProduct(page);
+    // Tall screens can fit the last row and the whole footer. Allow the closing
+    // section to reach the top without changing the layout of any section.
+    await page.addStyleTag({ content: "body::after { content: ''; display: block; height: 100svh; }" });
+    const groups = [
+      [page.locator('#print-title, [data-testid="hero-print"], [data-testid="buy-now"], [data-testid="add-to-bag"]'), 4, page.locator("#size-guide")],
+      [page.locator("#size-guide [data-phase]"), 2, page.locator("#craft")],
+      [page.locator("#craft [data-phase]"), 5, page.getByTestId("closing-cta")],
+    ] as const;
+    for (const [group, count, next] of groups) {
+      await expect(group).toHaveCount(count);
+      await expect(group.last()).toHaveCSS("transform", "none");
+      const before = await group.evaluateAll((nodes) => nodes.map((el) => el.getBoundingClientRect().top + scrollY));
+      await next.evaluate((section) => section.scrollIntoView({ behavior: "instant" }));
+      await expect(next.locator("[data-phase]").last()).toHaveCSS("opacity", "1");
+      const after = await group.evaluateAll((nodes) => nodes.map((el) => {
+        const { top, bottom } = el.getBoundingClientRect();
+        return { documentTop: top + scrollY, bottom };
+      }));
+      for (const [index, rect] of after.entries()) {
+        expect(Math.abs(rect.documentTop - before[index])).toBeLessThan(1);
+        expect(rect.bottom).toBeLessThanOrEqual(0);
+      }
+    }
+
+    const sticky = page.getByTestId("sticky-buy");
+    const finalBuy = page.getByTestId("buy-now-final");
+    await expect(sticky).not.toBeInViewport();
+    await finalBuy.evaluate((button) => scrollBy({ top: button.getBoundingClientRect().bottom + 8, behavior: "instant" }));
+    await expect(sticky).toBeInViewport({ ratio: 1 });
+    await page.evaluate(() => scrollBy({ top: -16, behavior: "instant" }));
+    await expect(finalBuy).toBeInViewport();
+    await expect(sticky).not.toBeInViewport();
+  });
+
   test("the scale labels clear the artwork and craft titles fit two lines in equal cards", async ({ page }) => {
-    await page.goto("/");
+    await openProduct(page);
     const drawing = page.getByTestId("size-drawing");
     await drawing.scrollIntoViewIfNeeded();
     await expect(drawing).toBeVisible();
@@ -167,11 +228,11 @@ test.describe("single-product storefront", () => {
     expect(Math.max(...titleLines)).toBeLessThanOrEqual(2);
   });
 
-  test("bills and purchase controls fit the first screen at full and reduced heights", async ({ page, isMobile }) => {
+  test("bills and purchase controls fit the revealed hero at full and reduced heights", async ({ page, isMobile }) => {
     await page.goto("/");
     async function checkHero(bottomInset = 0) {
+      await scrollToProduct(page);
       await expectNoOverflow(page);
-      expect(await page.evaluate(() => window.scrollY)).toBe(0);
       await expectBillsClearOfProduct(page);
       for (const id of ["size-a4", "size-50x70", "buy-now", "add-to-bag"]) {
         const button = page.getByTestId(id);
@@ -216,7 +277,7 @@ test.describe("single-product storefront", () => {
   });
 
   test("size toggle updates price and Buy Now posts the selected size", async ({ page }) => {
-    await page.goto("/");
+    await openProduct(page);
     await page.getByTestId("size-a4").click();
     await expect(page.getByTestId("size-a4")).toHaveAttribute("aria-pressed", "true");
     await expect(page.getByTestId("size-50x70")).toHaveAttribute("aria-pressed", "false");
@@ -260,7 +321,7 @@ test.describe("single-product storefront", () => {
   });
 
   test("keyboard users can change quantities and reopen a saved bag", async ({ page }) => {
-    await page.goto("/");
+    await openProduct(page);
     await page.getByTestId("add-to-bag").press("Enter");
     const bag = page.getByRole("dialog", { name: /bag/i });
     await expect(bag).toBeVisible();
@@ -283,7 +344,7 @@ test.describe("single-product storefront", () => {
   });
 
   test("a pending checkout locks both sets of purchase controls", async ({ page }) => {
-    await page.goto("/");
+    await openProduct(page);
     let release!: () => void;
     const pending = new Promise<void>((resolve) => { release = resolve; });
     await page.route("**/api/checkout", async (route) => {
@@ -305,13 +366,13 @@ test.describe("single-product storefront", () => {
   });
 
   test("Buy Now redirects to Stripe Checkout for the default Large print", async ({ page }) => {
-    await page.goto("/");
+    await openProduct(page);
     await expectStripeRedirect(page, "buy-now", "50x70");
   });
 
   test("closing controls, bag and checkout share the selected size with reduced motion", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/");
+    await openProduct(page);
     await page.getByTestId("size-a4").click();
     await expect(page.getByTestId("final-size-a4")).toHaveAttribute("aria-pressed", "true");
     await page.getByTestId("final-size-50x70").click();
@@ -337,7 +398,7 @@ test.describe("single-product storefront", () => {
     page.on("console", (message) => {
       if (message.type() === "error") errors.push(message.text());
     });
-    await page.goto("/");
+    await openProduct(page);
     await page.evaluate(() => document.fonts.ready);
     const start = await billYs(page);
     await page.waitForTimeout(800);
@@ -398,7 +459,7 @@ test.describe("single-product storefront", () => {
   });
 
   test("the sticky bar follows both Buy Now buttons and checks out the selected size", async ({ page, isMobile }) => {
-    await page.goto("/");
+    await openProduct(page);
     const sticky = page.getByTestId("sticky-buy");
     const floatingBuy = page.getByTestId("buy-now-sticky");
     const heroBuy = page.getByTestId("buy-now");
@@ -412,9 +473,20 @@ test.describe("single-product storefront", () => {
     await expect(sticky).toBeInViewport({ ratio: 1 });
     await expect(floatingBuy).toBeEnabled();
     await expect(floatingBuy).toHaveText("Buy Now — £169");
+    expect(await sticky.evaluate((node) => {
+      const style = getComputedStyle(node);
+      return style.getPropertyValue("backdrop-filter") || style.getPropertyValue("-webkit-backdrop-filter");
+    })).toBe("blur(16px)");
     if (isMobile) {
       expect(await floatingBuy.evaluate((button) => innerHeight - button.getBoundingClientRect().bottom)).toBeGreaterThanOrEqual(34);
     }
+
+    await page.evaluate(() => scrollBy({ top: -16, behavior: "instant" }));
+    await expect(heroBuy).toBeInViewport();
+    await expect(sticky).not.toBeInViewport();
+    await page.evaluate(() => scrollBy({ top: 16, behavior: "instant" }));
+    await expect(heroBuy).not.toBeInViewport();
+    await expect(sticky).toBeInViewport({ ratio: 1 });
 
     await page.route("**/api/checkout", (route) => route.fulfill({ json: { error: "Please try again" } }), { times: 1 });
     await floatingBuy.click();
@@ -439,8 +511,26 @@ test.describe("single-product storefront", () => {
     await expectStripeRedirect(page, "buy-now-sticky", "a4");
   });
 
+  test("jumping over the entire hero shows the sticky bar and returning to the opening hides it", async ({ page }) => {
+    await openProduct(page);
+    const sticky = page.getByTestId("sticky-buy");
+    const curtain = page.getByTestId("vault-curtain");
+    await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+    await expect(curtain).toBeVisible();
+    await expect(sticky).not.toBeInViewport();
+    await page.locator("#size-guide").evaluate((guide) => guide.scrollIntoView({ behavior: "instant" }));
+    await expect(curtain).toBeHidden();
+    await expect(page.getByTestId("buy-now")).not.toBeInViewport();
+    await expect(page.getByTestId("buy-now-final")).not.toBeInViewport();
+    await expect(sticky).toBeInViewport({ ratio: 1 });
+    await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+    await expect(curtain).toBeVisible();
+    await expect(sticky).not.toBeInViewport();
+    await expect(page.getByTestId("buy-now-sticky")).toBeDisabled();
+  });
+
   test("the full-screen artwork zooms and closes with Escape", async ({ page }) => {
-    await page.goto("/");
+    await openProduct(page);
     await page.getByRole("button", { name: "Enlarge artwork" }).click();
     const viewer = page.getByRole("dialog", { name: "Millionaire Loading" });
     await expect(viewer).toBeVisible();
@@ -457,6 +547,7 @@ test.describe("single-product storefront", () => {
     expect([307, 308]).toContain(response.status());
     await page.goto("/editions/el-capitan");
     await expect(page).toHaveURL(/\/$/);
+    await scrollToProduct(page);
     await expect(page.getByRole("heading", { name: "Millionaire Loading" }).first()).toBeVisible();
     await page.goto("/delivery");
     await expect(page).toHaveURL(/\/shipping$/);
