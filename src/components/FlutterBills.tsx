@@ -41,7 +41,7 @@ function Bill({
         height={size.height}
         decoding="async"
         loading="eager"
-        fetchPriority="high"
+        fetchPriority="low"
       />
     </span>
   );
