@@ -1,6 +1,8 @@
 import type { SizeId } from "@/lib/sizes";
 
-export const IMAGE_WIDTHS = [640, 1280, 1636, 2454] as const;
+export const IMAGE_WIDTHS = [640, 960, 1280, 1636, 2454] as const;
+export const HERO_POSTER_WIDTHS = [640, 960, 1280] as const;
+export const HERO_IMAGE_SIZES = "(max-width: 899px) min(58vw, 280px), min(34vw, 520px)";
 export const ART_WIDTH = 2454;
 export const ART_HEIGHT = 3318;
 
@@ -40,6 +42,7 @@ export function getArtwork(slug: string) {
 
 function fileWidth(width: number) {
   if (width <= 640) return 640;
+  if (width <= 960) return 960;
   if (width <= 1280) return 1280;
   if (width <= 1636) return 1636;
   return 2454;
@@ -51,6 +54,10 @@ export function artworkFile(slug: string, width: number, format: "avif" | "webp"
 
 export function artworkSrcSet(slug: string, format: "avif" | "webp") {
   return IMAGE_WIDTHS.map((width) => `${artworkFile(slug, width, format)} ${width}w`).join(", ");
+}
+
+export function heroPosterSrcSet() {
+  return HERO_POSTER_WIDTHS.map((width) => `/images/v5/${PRODUCT.slug}-v5-${width}.webp ${width}w`).join(", ");
 }
 
 export function artworkSrc(slug: string, size: "full" | "sm" = "full") {

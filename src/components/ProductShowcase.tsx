@@ -9,7 +9,7 @@ import FlutterBills from "@/components/FlutterBills";
 import FramedPrint from "@/components/FramedPrint";
 import HeroPreload from "@/components/HeroPreload";
 import VaultOpening from "@/components/VaultOpening";
-import { PRODUCT } from "@/lib/artworks";
+import { HERO_IMAGE_SIZES, PRODUCT } from "@/lib/artworks";
 import { checkout } from "@/lib/client-checkout";
 import { DEFAULT_FINISH_ID } from "@/lib/finishes";
 import { formatGBP } from "@/lib/pricing";
@@ -17,7 +17,7 @@ import { DELIVERY_TIME } from "@/lib/site";
 import { DEFAULT_SIZE_ID, formatDimensions, getSize, overallMm, SIZES, type SizeId } from "@/lib/sizes";
 import styles from "./ProductShowcase.module.css";
 
-const HERO_SIZES = "(max-width: 899px) min(58vw, 280px), min(34vw, 520px)";
+const HERO_SIZES = HERO_IMAGE_SIZES;
 const SCALE_SIZES = "(max-width: 899px) 46vw, 340px";
 const REVEAL_THRESHOLD = 0.14;
 type BuySource = "hero" | "sticky" | "final";

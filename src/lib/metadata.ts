@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE } from "@/lib/site";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, canonicalUrl } from "@/lib/site";
 
 const OG_IMAGE = {
   url: "/images/v5/og.jpg",
@@ -23,7 +23,7 @@ export function pageMetadata({
   return {
     title,
     description,
-    alternates: { canonical: path },
+    alternates: { canonical: canonicalUrl(path) },
     robots: index ? undefined : { index: false, follow: false },
     openGraph: {
       type: "website",
