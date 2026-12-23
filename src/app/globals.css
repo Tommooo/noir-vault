@@ -6,7 +6,7 @@
   --line: rgb(248 239 223 / 16%);
   --display: var(--serif), "Times New Roman", serif;
   --edge: clamp(18px, 5.6vw, 88px);
-  --opening: 260svh;
+  --opening: 240svh;
   --header: clamp(56px, 8svh, 74px);
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -179,7 +179,7 @@ html:has(#vault-opening) {
 /* Pin only the opening masthead, then let it leave with the product. */
 .app-shell:has(#vault-opening) > .site-header {
   position: absolute;
-  inset: var(--opening) 0 auto;
+  inset: calc(var(--opening) - 100dvh) 0 auto;
   z-index: 16;
 }
 
