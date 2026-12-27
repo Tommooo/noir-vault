@@ -13,12 +13,6 @@ async function skipCurtain(page: Page) {
 async function openGallery(page: Page) {
   await skipCurtain(page);
   await page.goto("/");
-  const opening = page.getByTestId("vault-opening");
-  const reduced = await page.evaluate(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  if (!reduced) {
-    const distance = await opening.evaluate((node) => Math.max(0, node.clientHeight - window.innerHeight));
-    await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), distance + 8);
-  }
   await expect(page.getByTestId("hero-print")).toBeVisible();
   await page.getByTestId("buy-now").scrollIntoViewIfNeeded();
 }
@@ -57,7 +51,7 @@ test.describe("obsidian gallery storefront", () => {
     const curtain = page.getByTestId("curtain-preloader");
     await expect(curtain).toBeVisible();
     await expect(curtain).toHaveCount(0, { timeout: 2500 });
-    await expect(page.getByTestId("opening-print")).toBeVisible();
+    await expect(page.getByTestId("hero-print")).toBeVisible();
   });
 
   test("home paints Millionaire Loading as the only product", async ({ page }) => {
@@ -90,17 +84,17 @@ test.describe("obsidian gallery storefront", () => {
     await expectNoOverflow(page);
   });
 
-  test("gallery cards, inspector size and finish stay in sync with price", async ({ page }) => {
+  test("size and finish stay in sync with price", async ({ page }) => {
     await openGallery(page);
-    await page.getByTestId("edition-small").scrollIntoViewIfNeeded();
-    await page.getByTestId("edition-small").click();
+    await page.getByTestId("size-a4").click();
     await expect(page.getByTestId("live-price")).toHaveText("£59");
-    await expect(page.getByTestId("inspect-size-a4")).toHaveAttribute("aria-pressed", "true");
-    await page.getByTestId("inspect-size-50x70").click();
+    await expect(page.getByTestId("final-size-a4")).toHaveAttribute("aria-pressed", "true");
+    await page.getByTestId("size-50x70").click();
     await expect(page.getByTestId("live-price")).toHaveText("£169");
-    await expect(page.getByTestId("inspect-finish-matte-black")).toHaveAttribute("aria-pressed", "true");
-    await page.getByTestId("finish-matte-black").click();
+    await expect(page.getByTestId("finish-matte-black")).toHaveAttribute("aria-pressed", "true");
     await expect(page.getByTestId("hero-print")).toHaveAttribute("data-finish", "matte-black");
+    await expect(page.getByTestId("edition-grid")).toHaveCount(0);
+    await expect(page.getByTestId("edition-inspector")).toHaveCount(0);
   });
 
   test("size toggle updates price and Buy Now posts the selected size", async ({ page }) => {

@@ -4,11 +4,9 @@
     throw new Error("Open the storefront and close any dialogs first.");
   }
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
-  const opening = document.getElementById("vault-opening");
-  if (!opening) throw new Error("Open the storefront first.");
   await document.fonts.ready;
   scrollTo({ top: 0, behavior: "instant" });
-  await wait(2100);
+  await wait(800);
 
   const results = [];
   const screenInfo = {
@@ -16,13 +14,12 @@
     reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
     horizontalOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
   };
-  const hero = opening.offsetHeight;
   const bottom = document.documentElement.scrollHeight - innerHeight;
   for (const [phase, from, to, ms] of [
-    ["Open vault", 0, hero, 3000],
-    ["Shop down", hero, bottom, 3300],
-    ["Shop up", bottom, hero, 3300],
-    ["Close vault", hero, 0, 3000],
+    ["Shop down", 0, bottom, 3300],
+    ["Shop up", bottom, 0, 3300],
+    ["Shop down again", 0, bottom, 3300],
+    ["Shop up again", bottom, 0, 3300],
   ]) {
     const interval = [];
     let start, last;
@@ -47,7 +44,7 @@
       worstMs: Number(interval[interval.length - 1].toFixed(2)),
       over22ms: interval.filter(delta => delta > 22).length,
     });
-    await wait(900);
+    await wait(400);
   }
   console.log(screenInfo);
   console.table(results);

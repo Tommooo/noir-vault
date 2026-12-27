@@ -53,7 +53,7 @@ export default function CurtainPreloader() {
       }, wait);
     };
 
-    const hero = document.querySelector<HTMLImageElement>("[data-testid='opening-print'] img, [data-testid='hero-print'] img");
+    const hero = document.querySelector<HTMLImageElement>("[data-testid='hero-print'] img");
     const ready = Promise.race([
       Promise.all([
         document.fonts?.ready ?? Promise.resolve(),

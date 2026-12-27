@@ -22,7 +22,7 @@ node scripts/build-images.mjs
 
 ## Obsidian Gallery
 
-The storefront opens with a short curtain, then a pinned vault aperture. Scrolling splits the doors and expands the framed portal into the gallery. Motion uses Lenis for desktop wheel smoothing, native touch scrolling on iPhone, and GSAP ScrollTrigger for opacity, transform, and clip-path only. WebGL is off. Reduce Motion skips the curtain and the pinned scrub.
+The storefront opens with a short curtain onto a single framed Millionaire Loading print on a continuous `#0B0B0C` ground. Scrolling is native on iPhone, with Lenis reserved for desktop wheel smoothing. Sections phase in with IntersectionObserver opacity and transform. There is no pinned split-door ScrollTrigger. WebGL is off. Reduce Motion skips the curtain and the phase-ins.
 
 ## Tests
 
