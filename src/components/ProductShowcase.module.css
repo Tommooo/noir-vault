@@ -2,6 +2,7 @@
 .story {
   position: relative;
   z-index: 1;
+  background: #0b0b0c;
 }
 
 .scene,
@@ -11,9 +12,7 @@
 .story section,
 .scaleFrame,
 .sizes,
-.sizes button,
-.card,
-.inspectPrint {
+.sizes button {
   position: relative;
 }
 
@@ -40,6 +39,19 @@
   width: 100%;
   box-shadow: 0 24px 44px -12px #000;
   transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero {
+    animation: hero-phase 720ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@keyframes hero-phase {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
 }
 
 .print[data-size="a4"] {
@@ -196,8 +208,6 @@
   padding: clamp(48px, 9svh, 104px) 0 clamp(100px, 16svh, 180px);
 }
 
-.collection,
-.inspector,
 .guide,
 .craft,
 .close {
@@ -205,8 +215,6 @@
   margin-inline: auto;
 }
 
-.collection h2,
-.inspector h2,
 .guide h2,
 .craft h2,
 .close h2 {
@@ -214,97 +222,11 @@
   margin-top: 10px;
 }
 
-.lede,
 .measure,
 .finishNote {
   margin-top: 12px;
   color: var(--muted);
   max-width: 38rem;
-}
-
-.grid {
-  display: grid;
-  gap: 18px;
-  margin-top: 32px;
-}
-
-.card {
-  display: grid;
-  gap: 14px;
-  width: 100%;
-  padding: 0;
-  text-align: left;
-  transition: transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.cardArt {
-  display: block;
-  overflow: hidden;
-  padding: 8px;
-  box-shadow: 0 18px 40px rgb(0 0 0 / 42%);
-  transition: box-shadow 480ms cubic-bezier(0.22, 1, 0.36, 1), transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.cardArt :global(img) {
-  transition: transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.cardMeta {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  color: var(--muted);
-  font-size: 13px;
-  letter-spacing: 0.04em;
-}
-
-.cardMeta strong {
-  color: var(--ink);
-  font-weight: 550;
-}
-
-.note {
-  display: grid;
-  align-content: end;
-  min-height: 220px;
-  padding: 24px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-}
-
-.note h3 {
-  margin: 10px 0 12px;
-  font-size: 32px;
-}
-
-.note p:last-child {
-  color: var(--muted);
-}
-
-.inspector {
-  margin-top: clamp(56px, 10svh, 112px);
-}
-
-.inspectStage {
-  display: grid;
-  gap: 28px;
-  margin-top: 28px;
-}
-
-.inspectPrint {
-  width: min(100%, 420px);
-  margin-inline: auto;
-  box-shadow: 0 24px 48px rgb(0 0 0 / 46%);
-  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.inspectPrint[data-size="a4"] {
-  transform: scale(0.82);
-}
-
-.inspectCopy .meta,
-.inspectCopy .finishes {
-  justify-content: flex-start;
 }
 
 .guide {
@@ -340,9 +262,22 @@
 .preview {
   display: block;
   width: 100%;
+  height: 100%;
   box-shadow: 0 18px 34px rgb(0 0 0 / 55%);
   outline: 1px solid transparent;
   transition: outline-color 280ms ease;
+}
+
+.silhouette {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  background:
+    linear-gradient(145deg, #2a2a2d 0%, #121214 42%, #0a0a0b 100%);
+  box-shadow:
+    inset 0 0 0 7px #161618,
+    inset 0 0 0 8px rgb(244 241 234 / 12%);
 }
 
 .scaleFrame[data-selected="true"] .preview {
@@ -483,7 +418,7 @@
   align-items: center;
   gap: 10px;
   padding: 12px var(--right) calc(12px + var(--safe-bottom)) var(--left);
-  background: rgb(11 11 12 / 82%);
+  background: #0b0b0c;
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
   border-top: 1px solid var(--line);
@@ -522,20 +457,6 @@
 .sticky [role="alert"] {
   grid-column: 1 / -1;
   margin: 0;
-}
-
-@media (hover: hover) {
-  .card:hover {
-    transform: translate3d(0, -8px, 0);
-  }
-
-  .card:hover .cardArt {
-    box-shadow: 0 28px 54px rgb(0 0 0 / 55%);
-  }
-
-  .card:hover .cardArt :global(img) {
-    transform: scale(1.08);
-  }
 }
 
 @media (min-width: 900px) {
@@ -578,40 +499,9 @@
     justify-content: flex-start;
   }
 
-  .grid {
-    grid-template-columns: 1.35fr 0.85fr;
-    grid-template-rows: auto auto;
-    gap: 28px 36px;
-    align-items: end;
-  }
-
-  .cardWide {
-    grid-row: span 2;
-  }
-
-  .cardWide .cardArt {
-    width: min(100%, 520px);
-  }
-
-  .cardTall .cardArt {
-    width: min(100%, 280px);
-    margin-left: auto;
-  }
-
-  .inspectStage {
-    grid-template-columns: minmax(0, 1.1fr) minmax(280px, 0.9fr);
-    align-items: start;
-  }
-
-  .inspectPrint {
-    margin: 0;
-  }
-
   .guide,
   .craft,
-  .close,
-  .collection,
-  .inspector {
+  .close {
     width: min(78vw, 1120px);
   }
 
@@ -644,13 +534,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .hero,
   .print,
   .thumb,
-  .scaleFrame,
-  .card,
-  .cardArt,
-  .cardArt :global(img),
-  .inspectPrint {
+  .scaleFrame {
+    animation: none;
     transition: none;
   }
 }

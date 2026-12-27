@@ -355,9 +355,16 @@ button:active {
   color: var(--muted);
 }
 
+[data-reveal] {
+  transition:
+    opacity 640ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 640ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0s);
+}
+
 [data-reveal="wait"] {
   opacity: 0;
-  transform: translate3d(0, 28px, 0);
+  transform: translate3d(0, 22px, 0);
 }
 
 [data-reveal="in"] {
@@ -418,5 +425,6 @@ button:active {
   [data-reveal] {
     opacity: 1;
     transform: none;
+    transition: none;
   }
 }

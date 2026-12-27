@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -16,16 +16,18 @@ describe("gallery motion", () => {
     expect(motion).toMatch(/prefers-reduced-motion/);
   });
 
-  it("scrubs the vault opening with GSAP transform and clip-path only", () => {
-    const opening = readFileSync(path.join(root, "src/components/VaultOpening.tsx"), "utf8");
-    expect(opening).toMatch(/ScrollTrigger/);
-    expect(opening).toMatch(/scrub:/);
-    expect(opening).toMatch(/clipPath/);
-    expect(opening).toMatch(/xPercent/);
-    expect(opening).toMatch(/prefersReducedMotion/);
-    expect(opening).not.toMatch(/<canvas/);
-    expect(opening).not.toMatch(/createImageBitmap/);
-    expect(opening).not.toMatch(/requestAnimationFrame/);
+  it("opens on a native-scroll hero with no pinned split-door scrub", () => {
+    expect(existsSync(path.join(root, "src/components/VaultOpening.tsx"))).toBe(false);
+    const showcase = readFileSync(path.join(root, "src/components/ProductShowcase.tsx"), "utf8");
+    const reveal = readFileSync(path.join(root, "src/components/Reveal.tsx"), "utf8");
+    expect(showcase).toMatch(/hero-print/);
+    expect(showcase).not.toMatch(/VaultOpening/);
+    expect(showcase).not.toMatch(/ScrollTrigger/);
+    expect(showcase).not.toMatch(/scrub:/);
+    expect(showcase).not.toMatch(/<canvas/);
+    expect(reveal).toMatch(/IntersectionObserver/);
+    expect(reveal).not.toMatch(/ScrollTrigger/);
+    expect(reveal).toMatch(/prefersReducedMotion/);
   });
 
   it("keeps the curtain preloader short and reduced-motion safe", () => {

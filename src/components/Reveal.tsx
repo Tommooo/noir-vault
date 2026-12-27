@@ -1,11 +1,7 @@
 "use client";
 
-import { useLayoutEffect, useRef, type ReactNode } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { prefersReducedMotion } from "@/lib/motion";
-
-gsap.registerPlugin(ScrollTrigger);
 
 export default function Reveal({
   children,
@@ -22,41 +18,48 @@ export default function Reveal({
     const node = ref.current;
     if (!node) return;
 
-    if (prefersReducedMotion() || performance.now() > 2500) {
+    const show = () => {
       node.dataset.reveal = "in";
-      gsap.set(node, { opacity: 1, y: 0 });
+    };
+
+    if (prefersReducedMotion() || typeof IntersectionObserver === "undefined") {
+      show();
       return;
     }
 
     node.dataset.reveal = "wait";
-    const tween = gsap.fromTo(
-      node,
-      { opacity: 0, y: 28 },
-      {
-        opacity: 1,
-        y: 0,
-        duration: 0.78,
-        delay,
-        ease: "power2.out",
-        scrollTrigger: {
-          trigger: node,
-          start: "top 88%",
-          once: true,
-        },
-        onComplete: () => {
-          node.dataset.reveal = "in";
-        },
-      },
-    );
 
-    return () => {
-      tween.scrollTrigger?.kill();
-      tween.kill();
+    const revealIfNeeded = () => {
+      const box = node.getBoundingClientRect();
+      if (box.bottom > 0 && box.top < window.innerHeight * 0.92) show();
     };
-  }, [delay]);
+
+    revealIfNeeded();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight) {
+            show();
+            observer.disconnect();
+          }
+        }
+      },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.01 },
+    );
+    observer.observe(node);
+    window.addEventListener("scroll", revealIfNeeded, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", revealIfNeeded);
+    };
+  }, []);
 
   return (
-    <div ref={ref} className={className} data-reveal="wait" data-phase="">
+    <div
+      ref={ref}
+      className={className}
+      style={delay ? ({ ["--reveal-delay" as string]: `${delay}s` } as CSSProperties) : undefined}
+    >
       {children}
     </div>
   );

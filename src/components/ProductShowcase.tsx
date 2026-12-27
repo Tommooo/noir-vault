@@ -8,7 +8,6 @@ import { useBag } from "@/components/BagProvider";
 import FramedPrint from "@/components/FramedPrint";
 import HeroPreload from "@/components/HeroPreload";
 import Reveal from "@/components/Reveal";
-import VaultOpening from "@/components/VaultOpening";
 import { HERO_IMAGE_SIZES, PRODUCT } from "@/lib/artworks";
 import { checkout } from "@/lib/client-checkout";
 import { DEFAULT_FINISH_ID, FINISHES, getFinish, type FinishId } from "@/lib/finishes";
@@ -18,8 +17,6 @@ import { DEFAULT_SIZE_ID, formatDimensions, getSize, overallMm, SIZES, type Size
 import styles from "./ProductShowcase.module.css";
 
 const HERO_SIZES = HERO_IMAGE_SIZES;
-const GALLERY_SIZES = "(max-width: 899px) 86vw, 42vw";
-const SCALE_SIZES = "(max-width: 899px) 46vw, 340px";
 type BuySource = "hero" | "sticky" | "final";
 
 function SizeToggle({
@@ -155,12 +152,10 @@ function PurchaseControls({
 
 function SizeComparison({
   sizeId,
-  finishId,
   onSelect,
   buying,
 }: {
   sizeId: SizeId;
-  finishId: FinishId;
   onSelect: (id: SizeId) => void;
   buying: boolean;
 }) {
@@ -187,7 +182,7 @@ function SizeComparison({
             }}
           >
             <span className={styles.preview} aria-hidden="true">
-              <FramedPrint sizes={SCALE_SIZES} sizeId={size.id} finishId={finishId} />
+              <span className={styles.silhouette} />
             </span>
             <span className={styles.calloutX} aria-hidden="true">
               {size.widthCm} cm
@@ -304,8 +299,7 @@ export default function ProductShowcase() {
   useEffect(() => {
     const hero = heroBuy.current;
     const close = finalBuy.current;
-    const opening = document.getElementById("vault-opening");
-    if (!hero || !close || !opening || typeof IntersectionObserver === "undefined") return;
+    if (!hero || !close || typeof IntersectionObserver === "undefined") return;
 
     const visible = new Set<Element>();
     const observer = new IntersectionObserver((entries) => {
@@ -315,7 +309,6 @@ export default function ProductShowcase() {
       }
       setSticky(visible.size === 0);
     });
-    observer.observe(opening);
     observer.observe(hero);
     observer.observe(close);
     return () => observer.disconnect();
@@ -324,97 +317,24 @@ export default function ProductShowcase() {
   return (
     <>
       <HeroPreload sizes={HERO_SIZES} />
-      <VaultOpening>
-        <section className={styles.hero} aria-labelledby="print-title">
-          <div className={styles.scene}>
-            <div className={styles.stage}>
-              <div className={`hero-print ${styles.print}`} data-testid="hero-print" data-size={sizeId} data-finish={finishId}>
-                <FramedPrint sizes={HERO_SIZES} priority sizeId={sizeId} finishId={finishId} />
-              </div>
-              <ArtworkViewer />
+      <section id="product" className={styles.hero} aria-labelledby="print-title" data-testid="product-hero">
+        <div className={styles.scene}>
+          <div className={styles.stage}>
+            <div className={`hero-print ${styles.print}`} data-testid="hero-print" data-size={sizeId} data-finish={finishId}>
+              <FramedPrint sizes={HERO_SIZES} priority sizeId={sizeId} finishId={finishId} />
             </div>
+            <ArtworkViewer />
           </div>
-          <div className={`buy-dock ${styles.order}`} data-testid="buy-dock">
-            <p className="kicker">Framed archival print</p>
-            <h1 id="print-title">Millionaire <em>Loading</em></h1>
-            <p className={styles.finish}>{finish.note}</p>
-            <PurchaseControls {...controls} buyRef={heroBuy} error={error?.source === "hero" ? error.message : undefined} />
-          </div>
-        </section>
-      </VaultOpening>
+        </div>
+        <div className={`buy-dock ${styles.order}`} data-testid="buy-dock">
+          <p className="kicker">Framed archival print</p>
+          <h1 id="print-title">Millionaire <em>Loading</em></h1>
+          <p className={styles.finish}>{finish.note}</p>
+          <PurchaseControls {...controls} buyRef={heroBuy} error={error?.source === "hero" ? error.message : undefined} />
+        </div>
+      </section>
 
       <div className={styles.story}>
-        <section id="gallery" className={styles.collection} aria-labelledby="gallery-title">
-          <Reveal>
-            <p className="kicker">The collection</p>
-            <h2 id="gallery-title">Framed editions</h2>
-            <p className={styles.lede}>One archival work, hung as a gallery object. Choose the scale, then inspect the frame.</p>
-          </Reveal>
-          <div className={styles.grid} data-testid="edition-grid">
-            <Reveal className={styles.cardWide}>
-              <button
-                type="button"
-                className={styles.card}
-                data-testid="edition-large"
-                onClick={() => controls.onSelect("50x70")}
-              >
-                <span className={styles.cardArt}>
-                  <FramedPrint sizes={GALLERY_SIZES} sizeId="50x70" finishId={finishId} />
-                </span>
-                <span className={styles.cardMeta}>
-                  <strong>Large · 50 × 70 cm</strong>
-                  <span>{formatGBP(getSize("50x70").pricePence)}</span>
-                </span>
-              </button>
-            </Reveal>
-            <Reveal className={styles.cardTall} delay={0.08}>
-              <button
-                type="button"
-                className={styles.card}
-                data-testid="edition-small"
-                onClick={() => controls.onSelect("a4")}
-              >
-                <span className={styles.cardArt}>
-                  <FramedPrint sizes={GALLERY_SIZES} sizeId="a4" finishId={finishId} />
-                </span>
-                <span className={styles.cardMeta}>
-                  <strong>Small · A4</strong>
-                  <span>{formatGBP(getSize("a4").pricePence)}</span>
-                </span>
-              </button>
-            </Reveal>
-            <Reveal className={styles.cardNote} delay={0.12}>
-              <article className={styles.note}>
-                <p className="kicker">Inspector</p>
-                <h3>Made to hang</h3>
-                <p>20 mm matte-black wood, cotton rag, and UV gallery glazing. Framed to order in the UK.</p>
-              </article>
-            </Reveal>
-          </div>
-        </section>
-
-        <section id="inspector" className={styles.inspector} data-testid="edition-inspector" aria-labelledby="inspector-title">
-          <Reveal>
-            <p className="kicker">Edition inspector</p>
-            <h2 id="inspector-title">Choose the frame</h2>
-          </Reveal>
-          <div className={styles.inspectStage}>
-            <div className={styles.inspectPrint} data-size={sizeId} data-finish={finishId}>
-              <FramedPrint sizes={GALLERY_SIZES} sizeId={sizeId} finishId={finishId} />
-            </div>
-            <div className={styles.inspectCopy}>
-              <p className={styles.meta}>
-                <span>{formatDimensions(size, PRODUCT.orientation)}</span>
-                <span aria-hidden="true">·</span>
-                <span>{formatGBP(size.pricePence)}</span>
-              </p>
-              <SizeToggle sizeId={sizeId} onSelect={controls.onSelect} buying={buying} prefix="inspect-" />
-              <FinishToggle finishId={finishId} onSelect={controls.onFinish} buying={buying} prefix="inspect-" />
-              <p className={styles.finishNote}>{finish.note}</p>
-            </div>
-          </div>
-        </section>
-
         <section id="size-guide" className={styles.guide} data-testid="checkout-beat" aria-labelledby="size-title">
           <Reveal>
             <p className="kicker">True scale</p>
@@ -424,7 +344,7 @@ export default function ProductShowcase() {
             </p>
           </Reveal>
           <Reveal delay={0.08}>
-            <SizeComparison sizeId={sizeId} finishId={finishId} onSelect={controls.onSelect} buying={buying} />
+            <SizeComparison sizeId={sizeId} onSelect={controls.onSelect} buying={buying} />
           </Reveal>
         </section>
 
