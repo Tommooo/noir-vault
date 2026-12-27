@@ -4,26 +4,34 @@ import { describe, expect, it } from "vitest";
 
 const root = path.resolve(__dirname, "../..");
 
-describe("scroll compositor", () => {
-  it("keeps showcase scroll reveals on IntersectionObserver with zero scroll listeners", () => {
-    const showcase = readFileSync(path.join(root, "src/components/ProductShowcase.tsx"), "utf8");
-    expect(showcase).not.toMatch(/getBoundingClientRect|addEventListener\("scroll"/);
-    expect(showcase).not.toMatch(/FlutterBills/);
-    expect(showcase).toMatch(/IntersectionObserver/);
+describe("gallery motion", () => {
+  it("uses Lenis on desktop wheel input and leaves touch scrolling native", () => {
+    const scroll = readFileSync(path.join(root, "src/components/SmoothScroll.tsx"), "utf8");
+    const motion = readFileSync(path.join(root, "src/lib/motion.ts"), "utf8");
+    expect(scroll).toMatch(/from "lenis"/);
+    expect(scroll).toMatch(/syncTouch: false/);
+    expect(scroll).toMatch(/smoothWheel: true/);
+    expect(scroll).toMatch(/ignoreMobileResize: true/);
+    expect(motion).toMatch(/pointer: coarse/);
+    expect(motion).toMatch(/prefers-reduced-motion/);
   });
 
-  it("drives the 81-frame 9-sheet canvas vault sequence from one frame callback with off-thread bitmap decoding", () => {
+  it("scrubs the vault opening with GSAP transform and clip-path only", () => {
     const opening = readFileSync(path.join(root, "src/components/VaultOpening.tsx"), "utf8");
-    const preload = readFileSync(path.join(root, "src/components/HeroPreload.tsx"), "utf8");
-    expect(opening.match(/requestAnimationFrame\(/g)).toHaveLength(1);
-    expect(opening).toMatch(/FRAME_COUNT = 81/);
-    expect(opening).toMatch(/SHEET_COUNT = 9/);
-    expect(opening).toMatch(/createImageBitmap/);
-    expect(opening).toMatch(/<canvas/);
-    expect(opening).toMatch(/\/images\/v13\/sheet-/);
-    expect(opening).toMatch(/prefers-reduced-motion: reduce/);
-    expect(opening).not.toMatch(/VaultBurst|preserve-3d|data-bolt/);
-    expect(preload).toMatch(/\/images\/v13\/frame-000\.webp/);
-    expect(preload).not.toMatch(/bill-(flat|curled)\.webp/);
+    expect(opening).toMatch(/ScrollTrigger/);
+    expect(opening).toMatch(/scrub:/);
+    expect(opening).toMatch(/clipPath/);
+    expect(opening).toMatch(/xPercent/);
+    expect(opening).toMatch(/prefersReducedMotion/);
+    expect(opening).not.toMatch(/<canvas/);
+    expect(opening).not.toMatch(/createImageBitmap/);
+    expect(opening).not.toMatch(/requestAnimationFrame/);
+  });
+
+  it("keeps the curtain preloader short and reduced-motion safe", () => {
+    const curtain = readFileSync(path.join(root, "src/components/CurtainPreloader.tsx"), "utf8");
+    expect(curtain).toMatch(/prefersReducedMotion/);
+    expect(curtain).toMatch(/MAX_MS = 820/);
+    expect(curtain).toMatch(/curtain-preloader/);
   });
 });

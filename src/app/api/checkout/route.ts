@@ -23,7 +23,7 @@ export async function GET() {
     mode,
     message:
       mode === "unset"
-        ? "Stripe isn’t configured yet. Add STRIPE_SECRET_KEY before checkout can take payment."
+        ? "Checkout is unavailable just now."
         : mode === "test"
           ? "Stripe test mode is configured. Checkout will not take a live payment."
           : "Stripe live mode is configured.",
@@ -50,7 +50,7 @@ export async function POST(request: Request) {
     return Response.json(
       {
         error:
-          "Stripe isn’t configured yet. Add STRIPE_SECRET_KEY before checkout can take payment. Your bag is saved.",
+          "Checkout is unavailable just now. Your bag is saved. Please retry in a moment.",
         mode,
       },
       { status: 503 },

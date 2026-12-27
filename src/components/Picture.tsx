@@ -20,7 +20,7 @@ export default function Picture({
         width={PRODUCT.width}
         height={PRODUCT.height}
         sizes={sizes}
-        fetchPriority="auto"
+        fetchPriority={priority ? "high" : "auto"}
         loading={priority ? "eager" : "lazy"}
         decoding="async"
       />

@@ -1,14 +1,15 @@
 .frame {
   position: relative;
-  z-index: 10;
+  z-index: 2;
   width: 100%;
   background:
-    linear-gradient(145deg, #454549 0%, #1c1c1f 22%, #0a0a0c 58%, #1a1a1d 100%);
+    linear-gradient(145deg, color-mix(in srgb, var(--frame-swatch, #1c1c1f) 72%, #fff) 0%, var(--frame-swatch, #1c1c1f) 28%, var(--frame-edge, #0a0a0b) 62%, var(--frame-swatch, #1a1a1d) 100%);
   box-shadow:
-    inset 0 1px 0 #ffffff3d,
-    inset 1px 0 0 #ffffff1c,
-    inset -1px 0 0 #000000d9,
-    inset 0 -1px 0 #000000f0;
+    inset 0 1px 0 rgb(255 255 255 / 18%),
+    inset 1px 0 0 rgb(255 255 255 / 8%),
+    inset -1px 0 0 rgb(0 0 0 / 72%),
+    inset 0 -1px 0 rgb(0 0 0 / 82%);
+  transition: box-shadow 420ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .frame::before,
@@ -18,23 +19,24 @@
   inset: 0 0 auto;
   height: var(--rail-y);
   clip-path: polygon(0 0, 100% 0, calc(100% - var(--rail)) 100%, var(--rail) 100%);
-  background: linear-gradient(180deg, #4a4a4e 0%, #2a2a2d 46%, #141416 100%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--frame-swatch, #2a2a2d) 80%, #fff) 0%, var(--frame-swatch, #2a2a2d) 46%, var(--frame-edge, #141416) 100%);
   border-block: 1px solid;
-  border-color: #ffffff38 #0000 #000000b3;
+  border-color: rgb(255 255 255 / 16%) #0000 rgb(0 0 0 / 55%);
 }
 
 .frame::after {
   inset: auto 0 0;
   transform: scaleY(-1);
-  background: linear-gradient(180deg, #1c1c1f, #101012 52%, #08080a);
-  border-color: #ffffff12 #0000 #ffffff1f;
+  background: linear-gradient(180deg, var(--frame-swatch, #1c1c1f), var(--frame-edge, #101012) 52%, #08080a);
+  border-color: rgb(255 255 255 / 6%) #0000 rgb(255 255 255 / 10%);
 }
 
 .glass {
   position: absolute;
   inset: var(--rail-y) var(--rail);
   background: #09090a;
-  outline: 1px solid #000000d9;
+  outline: 1px solid rgb(0 0 0 / 78%);
+  overflow: hidden;
 }
 
 .glass::before {
@@ -47,24 +49,10 @@
     linear-gradient(90deg, #000000c2, transparent 6px, transparent calc(100% - 4px), #00000073);
 }
 
-.glass::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(
-    118deg,
-    #ffffff00 0%,
-    #ffffff00 34%,
-    #ffffff1c 46%,
-    #ffffff08 52%,
-    #ffffff00 64%,
-    #ffffff00 100%
-  );
-}
-
 .glass img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transform: scale(1.04);
+  transform-origin: center center;
 }
