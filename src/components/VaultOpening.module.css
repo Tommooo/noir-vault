@@ -1,69 +1,143 @@
-/* Sticky full-viewport stage inside a 195svh scroll runway for 81-frame 9-sheet scrub. */
 .runway {
   position: relative;
-  height: var(--opening);
-  background: #000;
+  height: 220svh;
+  margin-top: calc(-1 * (var(--header) + var(--safe-top)));
+  background: #0b0b0c;
 }
 
-/* Pull the product up under the sticky stage using fixed svh so Safari URL bar never causes a jump. */
-:global(#product) {
+.runway[data-reduced="true"] {
+  height: auto;
+}
+
+.stage {
   position: relative;
-  margin-top: -100svh;
-}
-
-.product {
-  padding-top: calc(var(--header) + var(--safe-top));
-  will-change: transform, opacity;
-}
-
-.curtain {
-  position: sticky;
-  top: 0;
-  z-index: 15;
+  display: grid;
+  place-items: center;
   height: 100svh;
-  overflow: clip;
-  pointer-events: none;
-  background: #000;
-  will-change: opacity;
+  overflow: hidden;
+  background: #0b0b0c;
 }
 
-.canvas {
-  position: absolute;
-  inset: 0;
-  display: block;
+.aperture {
+  position: relative;
+  z-index: 1;
+  width: min(62vw, 280px);
+  clip-path: inset(4% 18% 4% 18%);
+  transform: scale(0.96);
+  transform-origin: center center;
+  will-change: transform, clip-path;
+}
+
+.print {
   width: 100%;
-  height: 100%;
-  background: #000;
+  box-shadow: 0 28px 60px rgb(0 0 0 / 55%);
+}
+
+.door {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  bottom: 0;
+  width: 42%;
+  background:
+    linear-gradient(90deg, #101012 0%, #0b0b0c 42%, #121214 100%);
+  box-shadow: inset 0 0 0 1px rgb(244 241 234 / 8%);
+  will-change: transform;
+}
+
+.door[data-side="left"] {
+  left: 0;
+  border-right: 1px solid rgb(244 241 234 / 14%);
+}
+
+.door[data-side="right"] {
+  right: 0;
+  border-left: 1px solid rgb(244 241 234 / 14%);
+}
+
+.door::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  border: 1px solid rgb(244 241 234 / 28%);
+  border-radius: 50%;
+  transform: translateY(-50%);
+}
+
+.door[data-side="left"]::after {
+  right: 18px;
+}
+
+.door[data-side="right"]::after {
+  left: 18px;
 }
 
 .cue {
-  pointer-events: auto;
   position: absolute;
-  inset: auto 0 calc(var(--safe-bottom) + clamp(20px, 5svh, 64px));
-  margin-inline: auto;
-  width: fit-content;
-  min-height: 54px;
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: 13px;
-  color: #e6cfa0;
+  z-index: 4;
+  bottom: calc(28px + var(--safe-bottom));
+  margin: 0;
+  color: rgb(244 241 234 / 72%);
   font-size: 11px;
-  text-transform: uppercase;
   letter-spacing: 0.28em;
-  font-weight: 600;
-  text-shadow: 0 1px 6px #000;
+  text-transform: uppercase;
 }
 
-@media (min-aspect-ratio: 4/5) {
-  .cue { bottom: calc(var(--safe-bottom) + 1.8svh); }
+.gallery {
+  position: relative;
+  z-index: 2;
+  background: #0b0b0c;
 }
 
-@media (max-height: 540px) {
-  .cue { bottom: var(--safe-bottom); gap: 6px; }
+.runway[data-reduced="true"] .aperture {
+  clip-path: inset(0% 0% 0% 0%);
+  transform: none;
+  width: min(72vw, 320px);
+  margin: 12svh auto 8svh;
 }
 
-@media (scripting: none), (prefers-reduced-motion: reduce) {
-  .runway { display: none; }
-  :global(#product) { margin-top: 0; }
+.runway[data-reduced="true"] .door,
+.runway[data-reduced="true"] .cue {
+  display: none;
+}
+
+.runway[data-reduced="true"] .stage {
+  height: auto;
+  padding: calc(var(--header) + var(--safe-top) + 24px) var(--left) 24px var(--right);
+}
+
+@media (min-width: 900px) {
+  .aperture {
+    width: min(28vw, 420px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .runway {
+    height: auto;
+  }
+
+  .aperture,
+  .door,
+  .gallery {
+    will-change: auto;
+  }
+}
+
+@media (scripting: none) {
+  .runway {
+    height: auto;
+  }
+
+  .door,
+  .cue {
+    display: none;
+  }
+
+  .aperture {
+    clip-path: none;
+    transform: none;
+  }
 }

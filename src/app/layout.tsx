@@ -2,8 +2,11 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { BagProvider } from "@/components/BagProvider";
 import BagChrome from "@/components/BagChrome";
+import CurtainPreloader from "@/components/CurtainPreloader";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
+import SmoothScroll from "@/components/SmoothScroll";
+import ViewportSync from "@/components/ViewportSync";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, siteUrl } from "@/lib/site";
 import "./globals.css";
 
@@ -62,14 +65,17 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#000000",
+  themeColor: "#0B0B0C",
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html data-scroll-behavior="smooth" className={`${manrope.variable} ${bodoni.variable}`} lang="en-GB">
+    <html className={`${manrope.variable} ${bodoni.variable}`} lang="en-GB">
       <body>
         <BagProvider>
+          <SmoothScroll />
+          <ViewportSync />
+          <CurtainPreloader />
           <div className="app-shell">
             <SiteHeader />
             {children}
