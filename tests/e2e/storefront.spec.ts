@@ -134,6 +134,7 @@ test.describe("obsidian gallery storefront", () => {
 
     await page.getByTestId("size-drawing").getByRole("button", { name: /Large Statement/ }).click();
     await expect(page.getByTestId("live-price")).toHaveText("£169");
+    await page.locator("#product").scrollIntoViewIfNeeded();
     await page.getByTestId("add-to-bag").click();
     await expect(page.getByTestId("bag-line-millionaire-loading-50x70-matte-black")).toBeVisible();
     await page.getByRole("button", { name: "Close", exact: true }).click();
@@ -141,6 +142,7 @@ test.describe("obsidian gallery storefront", () => {
     const checkoutRequest = page.waitForRequest(
       (item) => item.url().includes("/api/checkout") && item.method() === "POST",
     );
+    await page.locator("#product").scrollIntoViewIfNeeded();
     await page.getByTestId("add-to-bag").click();
     await page.getByTestId("checkout-btn").click();
     const bagBody = (await checkoutRequest).postDataJSON() as { items: Array<Record<string, unknown>> };
