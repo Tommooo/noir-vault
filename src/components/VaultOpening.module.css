@@ -59,7 +59,28 @@
 @media (min-aspect-ratio: 1/1) {
   .poster,
   .canvas {
-    object-fit: cover;
+    object-fit: contain;
+  }
+
+  .curtain::before,
+  .curtain::after {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    top: 0;
+    bottom: 0;
+    width: min(18vw, 160px);
+    pointer-events: none;
+  }
+
+  .curtain::before {
+    left: 0;
+    background: linear-gradient(90deg, #0b0b0c 0%, rgb(11 11 12 / 0) 100%);
+  }
+
+  .curtain::after {
+    right: 0;
+    background: linear-gradient(270deg, #0b0b0c 0%, rgb(11 11 12 / 0) 100%);
   }
 }
 

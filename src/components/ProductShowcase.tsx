@@ -154,7 +154,6 @@ function SizeComparison({
       {SIZES.map((size) => {
         const { widthMm, heightMm } = overallMm(size);
         const selected = sizeId === size.id;
-        const morph = size.id === "a4" ? 0.68 : 1;
         return (
           <button
             key={size.id}
@@ -167,8 +166,8 @@ function SizeComparison({
             onClick={() => onSelect(size.id)}
             data-size={size.id}
             style={{
-              ["--scale" as string]: `${(widthMm / large.widthMm) * (selected ? 1 : 0.96)}`,
-              ["--morph" as string]: `${selected ? morph : morph * 0.94}`,
+              ["--scale" as string]: `${widthMm / large.widthMm}`,
+              ["--emphasis" as string]: `${selected ? 1.04 : 0.96}`,
               ["--frame-ratio" as string]: `${widthMm} / ${heightMm}`,
             }}
           >

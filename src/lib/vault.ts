@@ -47,3 +47,14 @@ export function vaultPrintReveal(progress: number) {
     lift: (1 - unveil) * 28,
   };
 }
+
+export function vaultCurtainOpacity(progress: number) {
+  if (progress >= 1) return 0;
+  return 1 - smoothstep(progress, 0.9, 1);
+}
+
+export function vaultCopyReveal(progress: number) {
+  const curtain = vaultCurtainOpacity(progress);
+  if (curtain >= 0.15) return 0;
+  return clamp01((0.15 - curtain) / 0.15);
+}

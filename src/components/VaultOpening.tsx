@@ -11,6 +11,8 @@ import {
   VAULT_SHEET_COUNT,
   smoothstep,
   vaultApertureScale,
+  vaultCopyReveal,
+  vaultCurtainOpacity,
   vaultFrameIndex,
   vaultPrintReveal,
   vaultProgress,
@@ -76,12 +78,14 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
     const root = document.documentElement;
     if (reducedMotion) {
       root.dataset.vault = "done";
+      root.style.setProperty("--vault-copy", "1");
       curtainEl.hidden = true;
       productEl.inert = false;
       productEl.style.transform = "";
       productEl.style.opacity = "";
       return () => {
         delete root.dataset.vault;
+        root.style.removeProperty("--vault-copy");
       };
     }
 
@@ -173,7 +177,8 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
       const ch = canvasEl.height;
       if (cw <= 0 || ch <= 0) return;
 
-      const cover = cw / ch > VAULT_FRAME_W / VAULT_FRAME_H;
+      const landscape = cw > ch;
+      const cover = !landscape && cw / ch > VAULT_FRAME_W / VAULT_FRAME_H;
       const scale = cover
         ? Math.max(cw / VAULT_FRAME_W, ch / VAULT_FRAME_H)
         : Math.min(cw / VAULT_FRAME_W, ch / VAULT_FRAME_H);
@@ -181,6 +186,21 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
       const dh = VAULT_FRAME_H * scale;
       const dx = (cw - dw) / 2;
       const dy = (ch - dh) / 2;
+
+      const featherContainEdges = () => {
+        if (!landscape || dw >= cw - 1) return;
+        const feather = Math.max(28, Math.round(dw * 0.08));
+        const left = ctx.createLinearGradient(dx, 0, dx + feather, 0);
+        left.addColorStop(0, "#0B0B0C");
+        left.addColorStop(1, "rgb(11 11 12 / 0)");
+        ctx.fillStyle = left;
+        ctx.fillRect(dx, dy, feather, dh);
+        const right = ctx.createLinearGradient(dx + dw - feather, 0, dx + dw, 0);
+        right.addColorStop(0, "rgb(11 11 12 / 0)");
+        right.addColorStop(1, "#0B0B0C");
+        ctx.fillStyle = right;
+        ctx.fillRect(dx + dw - feather, dy, feather, dh);
+      };
 
       const hit = nearestLoadedFrame(index);
       if (hit) {
@@ -193,6 +213,7 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = "high";
         ctx.drawImage(hit.sheet, col * VAULT_FRAME_W, row * VAULT_FRAME_H, VAULT_FRAME_W, VAULT_FRAME_H, dx, dy, dw, dh);
+        featherContainEdges();
         drawnKey = key;
         canvasEl.dataset.frame = String(hit.frameIndex);
         canvasEl.dataset.ready = "true";
@@ -205,6 +226,7 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = "high";
         ctx.drawImage(poster, 0, 0, VAULT_FRAME_W, VAULT_FRAME_H, dx, dy, dw, dh);
+        featherContainEdges();
         drawnKey = `poster:${cw}x${ch}`;
         canvasEl.dataset.frame = "0";
         canvasEl.dataset.ready = "true";
@@ -217,7 +239,8 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
       const aperture = vaultApertureScale(progress);
       const reveal = vaultPrintReveal(progress);
       curtainEl.style.visibility = done ? "hidden" : "visible";
-      curtainEl.style.opacity = done ? "0" : String(1 - smoothstep(progress, 0.9, 1));
+      curtainEl.style.opacity = String(vaultCurtainOpacity(progress));
+      root.style.setProperty("--vault-copy", vaultCopyReveal(progress).toFixed(4));
       canvasEl.style.transform = `scale(${aperture.toFixed(4)})`;
       veilEl.style.opacity = String(smoothstep(progress, 0.7, 0.96));
       const covered = progress < 0.9;
@@ -289,6 +312,7 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
       closeDecoded(poster);
       for (const sheet of sheets) closeDecoded(sheet);
       delete root.dataset.vault;
+      root.style.removeProperty("--vault-copy");
     };
   }, []);
 

@@ -29,6 +29,8 @@ describe("gallery motion", () => {
     expect(showcase).toMatch(/requestAnimationFrame/);
     expect(vault).toMatch(/window\.scrollY/);
     expect(vault).toMatch(/<canvas/);
+    expect(vault).toMatch(/Math\.min\(cw \/ VAULT_FRAME_W, ch \/ VAULT_FRAME_H\)/);
+    expect(css).toMatch(/object-fit:\s*contain/);
     expect(vaultLib).not.toMatch(/bill-flat\.png/);
     expect(vault).not.toMatch(/vault-bills/);
     expect(vault).not.toMatch(/ScrollTrigger/);

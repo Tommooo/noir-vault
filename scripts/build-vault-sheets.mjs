@@ -68,6 +68,51 @@ async function encodeFrame(raw, w, h) {
     .toBuffer();
 }
 
+function isDoorFace(r, g, b) {
+  const y = lum(r, g, b);
+  const gold = r > b + 12 && y > 40;
+  return y >= 12 && y <= 88 && !gold;
+}
+
+function doorRgb(raw, w, h) {
+  let r = 0;
+  let g = 0;
+  let b = 0;
+  let n = 0;
+  const x0 = Math.round(w * 0.37);
+  const x1 = Math.round(w * 0.63);
+  const y0 = Math.round(h * 0.39);
+  const y1 = Math.round(h * 0.6);
+  for (let y = y0; y < y1; y += 2) {
+    for (let x = x0; x < x1; x += 2) {
+      const p = (y * w + x) * 3;
+      if (!isDoorFace(raw[p], raw[p + 1], raw[p + 2])) continue;
+      r += raw[p];
+      g += raw[p + 1];
+      b += raw[p + 2];
+      n += 1;
+    }
+  }
+  const count = Math.max(1, n);
+  return { r: r / count, g: g / count, b: b / count };
+}
+
+function matchDoorGrade(raw, w, h, target) {
+  const current = doorRgb(raw, w, h);
+  if (current.r + current.g + current.b <= 3) return raw;
+  const gainR = target.r / Math.max(1, current.r);
+  const gainG = target.g / Math.max(1, current.g);
+  const gainB = target.b / Math.max(1, current.b);
+  const out = Buffer.from(raw);
+  for (let p = 0; p < out.length; p += 3) {
+    if (!isDoorFace(out[p], out[p + 1], out[p + 2])) continue;
+    out[p] = Math.max(0, Math.min(255, Math.round(out[p] * gainR)));
+    out[p + 1] = Math.max(0, Math.min(255, Math.round(out[p + 1] * gainG)));
+    out[p + 2] = Math.max(0, Math.min(255, Math.round(out[p + 2] * gainB)));
+  }
+  return out;
+}
+
 async function zoomRaw(raw, w, h, scale) {
   const zw = Math.round(w * scale);
   const zh = Math.round(h * scale);
@@ -101,21 +146,21 @@ async function buildMacroAssets() {
     .webp({ quality: 86, effort: 5 })
     .toFile(path.join(OUT, "macro-ink.webp"));
 
+  const paperSize = 420;
   await sharp(art)
     .extract({
-      left: Math.round(artW * 0.04),
-      top: Math.round(artH * 0.04),
-      width: Math.round(artW * 0.22),
-      height: Math.round(artH * 0.16),
+      left: 1968,
+      top: 1048,
+      width: paperSize,
+      height: paperSize,
     })
-    .resize(1400, 1400, { fit: "cover", kernel: "lanczos3" })
-    .modulate({ brightness: 0.78, saturation: 0.35 })
-    .webp({ quality: 86, effort: 5 })
+    .resize(1400, 1400, { kernel: "lanczos3" })
+    .webp({ quality: 90, effort: 5 })
     .toFile(path.join(OUT, "macro-paper.webp"));
 
-  const framedW = 1400;
-  const framedH = 1880;
-  const rail = 72;
+  const framedW = 8167;
+  const framedH = 10967;
+  const rail = 420;
   const print = await sharp(art)
     .resize(framedW - rail * 2, framedH - rail * 2, { fit: "cover", kernel: "lanczos3" })
     .toBuffer();
@@ -132,8 +177,8 @@ async function buildMacroAssets() {
     <polygon points="${framedW},0 ${framedW - rail},0 ${framedW - rail},${rail} ${framedW},${rail}" fill="#121214"/>
     <polygon points="0,${framedH} ${rail},${framedH} ${rail},${framedH - rail} 0,${framedH - rail}" fill="#101012"/>
     <polygon points="${framedW},${framedH} ${framedW - rail},${framedH} ${framedW - rail},${framedH - rail} ${framedW},${framedH - rail}" fill="#0c0c0e"/>
-    <line x1="0" y1="0" x2="${rail}" y2="${rail}" stroke="#3a3a3e" stroke-width="1.2"/>
-    <rect x="${rail}" y="${rail}" width="${framedW - rail * 2}" height="${framedH - rail * 2}" fill="none" stroke="#050506" stroke-width="3"/>
+    <line x1="0" y1="0" x2="${rail}" y2="${rail}" stroke="#3a3a3e" stroke-width="7"/>
+    <rect x="${rail}" y="${rail}" width="${framedW - rail * 2}" height="${framedH - rail * 2}" fill="none" stroke="#050506" stroke-width="17.5"/>
   </svg>`);
   const framed = await sharp({
     create: {
@@ -151,9 +196,8 @@ async function buildMacroAssets() {
     .toBuffer();
 
   await sharp(framed)
-    .extract({ left: 0, top: 0, width: 240, height: 240 })
-    .resize(1400, 1400, { kernel: "lanczos3" })
-    .webp({ quality: 88, effort: 5 })
+    .extract({ left: 0, top: 0, width: 1400, height: 1400 })
+    .webp({ quality: 90, effort: 5 })
     .toFile(path.join(OUT, "macro-mitre.webp"));
 }
 
@@ -177,10 +221,42 @@ async function main() {
   const open = doorRaw[DOOR_LAST];
 
   const frames = [];
+  const doorFrames = [];
   for (let i = 0; i < DOOR_FRAMES; i += 1) {
     const src = doorRaw[doorSourceIndex(i)];
-    frames.push(await encodeFrame(src.data, src.width, src.height));
+    doorFrames.push({ data: Buffer.from(src.data), width: src.width, height: src.height });
   }
+
+  const flash = doorFrames[29];
+  const rgb28 = doorRgb(doorFrames[28].data, doorFrames[28].width, doorFrames[28].height);
+  const rgb30 = doorRgb(doorFrames[30].data, doorFrames[30].width, doorFrames[30].height);
+  const target = {
+    r: (rgb28.r + rgb30.r) / 2,
+    g: (rgb28.g + rgb30.g) / 2,
+    b: (rgb28.b + rgb30.b) / 2,
+  };
+  flash.data = matchDoorGrade(flash.data, flash.width, flash.height, target);
+
+  for (const frame of doorFrames) {
+    frames.push(await encodeFrame(frame.data, frame.width, frame.height));
+  }
+
+  const encoded28 = await sharp(frames[28]).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const encoded29 = await sharp(frames[29]).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const encoded30 = await sharp(frames[30]).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const encodedRgb28 = doorRgb(encoded28.data, encoded28.info.width, encoded28.info.height);
+  const encodedRgb30 = doorRgb(encoded30.data, encoded30.info.width, encoded30.info.height);
+  const encodedTarget = {
+    r: (encodedRgb28.r + encodedRgb30.r) / 2,
+    g: (encodedRgb28.g + encodedRgb30.g) / 2,
+    b: (encodedRgb28.b + encodedRgb30.b) / 2,
+  };
+  const matched29 = matchDoorGrade(encoded29.data, encoded29.info.width, encoded29.info.height, encodedTarget);
+  frames[29] = await sharp(matched29, {
+    raw: { width: encoded29.info.width, height: encoded29.info.height, channels: 3 },
+  })
+    .webp({ quality: 84, effort: 5, smartSubsample: true })
+    .toBuffer();
 
   const pushCount = FRAME_COUNT - DOOR_FRAMES;
   for (let i = 0; i < pushCount; i += 1) {
