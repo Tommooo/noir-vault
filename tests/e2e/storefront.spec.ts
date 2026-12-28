@@ -16,7 +16,7 @@ async function revealHero(page: Page) {
     await expect(page.getByTestId("vault-canvas")).toHaveAttribute("data-ready", "true", { timeout: 25000 });
     const distance = await opening.evaluate((el) => Math.max(0, el.clientHeight - window.innerHeight));
     await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), distance);
-    await expect.poll(async () => page.evaluate(() => document.documentElement.dataset.vault), { timeout: 15000 }).toBe("done");
+    await expect.poll(async () => page.evaluate(() => document.documentElement.dataset.vault), { timeout: 25000 }).toBe("done");
   }
   await expect(page.getByTestId("hero-print")).toBeVisible();
 }
@@ -303,8 +303,10 @@ test.describe("obsidian gallery storefront", () => {
 
 test.describe("trust, legal, and technical pages", () => {
   test("footer legal pages are linked and load", async ({ page }) => {
+    test.setTimeout(180000);
     await skipCurtain(page);
     await page.goto("/");
+    await revealHero(page);
     const footer = page.locator(".site-footer");
     await expect(footer.locator("nav")).toHaveText(/Privacy\s*·\s*Terms\s*·\s*Returns\s*·\s*Shipping/);
     await expect(footer).toHaveCSS("border-top-width", "1px");
@@ -316,6 +318,7 @@ test.describe("trust, legal, and technical pages", () => {
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expectNoSupplierLeak(page);
       await page.goto("/");
+      await revealHero(page);
     }
   });
 

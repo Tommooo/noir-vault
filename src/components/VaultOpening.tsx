@@ -153,8 +153,11 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
           const finishHide = () => {
             hideTimer = 0;
             if (disposed) return;
-            if (!vaultStageHidden(progressRef.current, vaultCurtainOpacity(progressRef.current), target)) return;
-            if (Number(getComputedStyle(curtainEl).opacity) > 0.005) {
+            if (!vaultStageHidden(progressRef.current, vaultCurtainOpacity(progressRef.current), target)) {
+              if (target >= 0.995) hideTimer = window.setTimeout(finishHide, 40);
+              return;
+            }
+            if (Number(curtainEl.style.opacity || "1") > 0.005) {
               hideTimer = window.setTimeout(finishHide, 40);
               return;
             }
@@ -166,6 +169,10 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
               hideTimer = window.setTimeout(finishHide, 0);
             });
           });
+          window.setTimeout(() => {
+            if (disposed || !hideTimer) return;
+            finishHide();
+          }, 180);
         }
       } else {
         if (hideTimer) {
@@ -223,7 +230,7 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
       smoothed = damp(smoothed, target, VAULT_DAMP_LAMBDA, dt);
       if (Math.abs(target - smoothed) < 0.0004) smoothed = target;
       apply(smoothed);
-      if (Math.abs(target - smoothed) >= 0.0004) {
+      if (Math.abs(target - smoothed) >= 0.0004 || (target >= 0.995 && root.dataset.vault !== "done")) {
         frame = requestAnimationFrame(tick);
       }
     }

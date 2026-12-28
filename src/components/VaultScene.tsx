@@ -1,6 +1,6 @@
 "use client";
 
-import { Environment, Lightformer } from "@react-three/drei";
+import { Environment } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useMemo, useRef, type MutableRefObject } from "react";
 import * as THREE from "three";
@@ -30,47 +30,46 @@ type ProgressRef = MutableRefObject<number>;
 
 function StudioEnvironment() {
   const gl = useThree((state) => state.gl);
-
-  useEffect(() => {
+  const baked = useMemo(() => {
     const pmrem = new THREE.PMREMGenerator(gl);
     pmrem.compileEquirectangularShader();
     const studio = new THREE.Scene();
     studio.background = new THREE.Color("#070708");
-    const panel = (color: string, intensity: number, position: [number, number, number], size: [number, number], yaw = 0) => {
+    const panel = (
+      color: string,
+      intensity: number,
+      position: [number, number, number],
+      size: [number, number],
+      yaw = 0,
+      pitch = 0,
+    ) => {
       const material = new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide });
       material.color.multiplyScalar(intensity);
       const mesh = new THREE.Mesh(new THREE.PlaneGeometry(size[0], size[1]), material);
       mesh.position.set(position[0], position[1], position[2]);
-      mesh.rotation.y = yaw;
+      mesh.rotation.set(pitch, yaw, 0);
       studio.add(mesh);
     };
-    panel("#fff7ea", 4.6, [0, 5.2, 3.4], [11.5, 1.35]);
-    panel("#e6c98a", 3.2, [4.6, 2.4, 3.2], [4.2, 2.6], -Math.PI / 3.1);
-    panel("#c5ced8", 2.1, [-5.2, -1.5, 2.6], [3.8, 2.2], Math.PI / 2.6);
-    panel("#1a1c22", 0.35, [0, 0, -7.5], [16, 10]);
-    const baked = pmrem.fromScene(studio, 0.04);
-    baked.dispose();
+    panel("#fff7ea", 11.2, [0, 5.8, 2.6], [14.4, 1.15], 0, -Math.PI / 2.3);
+    panel("#fff4e6", 6.4, [0.12, 3.6, 6.6], [9.4, 2.8]);
+    panel("#e8edf2", 4.1, [0.04, 0.35, 7.4], [8.2, 5.2]);
+    panel("#e6c98a", 7.2, [4.8, 2.45, 3.0], [4.6, 2.9], -Math.PI / 3.05);
+    panel("#c5ced8", 5.1, [-5.6, -1.45, 2.4], [4.2, 2.5], Math.PI / 2.55);
+    panel("#1a1c22", 0.18, [0, 0, -8.2], [18, 12]);
+    const target = pmrem.fromScene(studio, 0.028);
     studio.traverse((object) => {
       if (object instanceof THREE.Mesh) {
         object.geometry.dispose();
         (object.material as THREE.Material).dispose();
       }
     });
-    return () => pmrem.dispose();
+    pmrem.dispose();
+    return target;
   }, [gl]);
 
-  return (
-    <Environment resolution={256} frames={1} environmentIntensity={1.28}>
-      <color attach="background" args={["#070708"]} />
-      <Lightformer form="rect" intensity={5.2} color="#fff7ea" position={[0, 5.4, 3.6]} scale={[12, 1.45, 1]} />
-      <Lightformer form="rect" intensity={3.0} color="#f4efe4" position={[0.3, 3.6, 6.8]} scale={[8.4, 2.8, 1]} />
-      <Lightformer form="rect" intensity={2.15} color="#e4e9ef" position={[0.1, 0.35, 7.4]} scale={[7.2, 5.2, 1]} />
-      <Lightformer form="rect" intensity={3.6} color="#e6c98a" position={[4.8, 2.6, 3.4]} rotation-y={-Math.PI / 3.1} scale={[4.4, 2.8, 1]} />
-      <Lightformer form="rect" intensity={2.4} color="#c5ced8" position={[-5.4, -1.6, 2.8]} rotation-y={Math.PI / 2.6} scale={[4, 2.4, 1]} />
-      <Lightformer form="rect" intensity={0.24} color="#1a1c22" position={[0, 0, -8]} scale={[18, 12, 1]} />
-      <Lightformer form="ring" intensity={0.7} color="#dcc79a" position={[0, 0.15, 6.6]} scale={2.1} />
-    </Environment>
-  );
+  useEffect(() => () => baked.dispose(), [baked]);
+
+  return <Environment map={baked.texture} environmentIntensity={1.48} />;
 }
 
 function FirstFrame({ onReady }: { onReady?: () => void }) {
@@ -153,7 +152,7 @@ function DemandLoop({
 function CameraRig({ progressRef }: { progressRef: ProgressRef }) {
   useFrame((state) => {
     const portrait = state.size.height >= state.size.width;
-    const startZ = portrait ? 8.15 : 5.55;
+    const startZ = portrait ? 8.15 : 7.35;
     const progress = progressRef.current;
     state.camera.position.set(0, portrait ? 0.02 : 0, vaultCameraZ(progress, startZ));
     state.camera.lookAt(0, 0, 0);
@@ -177,7 +176,7 @@ function BoltRing({ geometry, material }: { geometry: THREE.BufferGeometry; mate
     const dummy = new THREE.Object3D();
     for (let i = 0; i < BOLT_COUNT; i += 1) {
       const angle = (i / BOLT_COUNT) * Math.PI * 2 - Math.PI / 2;
-      dummy.position.set(Math.cos(angle) * BOLT_RADIUS, Math.sin(angle) * BOLT_RADIUS, 0.086);
+      dummy.position.set(Math.cos(angle) * BOLT_RADIUS, Math.sin(angle) * BOLT_RADIUS, 0.062);
       dummy.rotation.set(0, 0, angle);
       dummy.updateMatrix();
       instanced.setMatrixAt(i, dummy.matrix);
@@ -231,10 +230,10 @@ function VaultAssembly({ progressRef }: { progressRef: ProgressRef }) {
   const seamLight = useRef<THREE.SpotLight>(null);
   const chamberLight = useRef<THREE.SpotLight>(null);
 
-  const mapSize = typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches ? 512 : 1024;
+  const mapSize = 1024;
   const steelMaps = useMemo(() => createBrushedMetalMaps(mapSize), [mapSize]);
   const latheMaps = useMemo(() => createLatheMaps(mapSize), [mapSize]);
-  const goldMaps = useMemo(() => createGoldMaps(Math.min(mapSize, 512)), [mapSize]);
+  const goldMaps = useMemo(() => createGoldMaps(mapSize), [mapSize]);
   const monogram = useMemo(() => createMonogramMaps(mapSize), [mapSize]);
   const geometries = useMemo(() => createVaultGeometries(), []);
 
@@ -246,13 +245,14 @@ function VaultAssembly({ progressRef }: { progressRef: ProgressRef }) {
         roughness: 0.32,
         anisotropy: 0.78,
         anisotropyRotation: Math.PI / 2,
-        envMapIntensity: 2.15,
+        envMapIntensity: 2.85,
         map: steelMaps.map,
         roughnessMap: steelMaps.roughnessMap,
         normalMap: steelMaps.normalMap,
-        normalScale: new THREE.Vector2(0.58, 0.58),
+        normalScale: new THREE.Vector2(0.86, 0.86),
         aoMap: steelMaps.aoMap,
-        aoMapIntensity: 0.7,
+        aoMapIntensity: 0.78,
+        side: THREE.DoubleSide,
       }),
     [steelMaps],
   );
@@ -263,13 +263,14 @@ function VaultAssembly({ progressRef }: { progressRef: ProgressRef }) {
         color: "#2a2e38",
         metalness: 0.92,
         roughness: 0.3,
-        envMapIntensity: 1.82,
+        envMapIntensity: 2.05,
         map: latheMaps.map,
         roughnessMap: latheMaps.roughnessMap,
         normalMap: latheMaps.normalMap,
         normalScale: new THREE.Vector2(0.62, 0.62),
         aoMap: latheMaps.aoMap,
         aoMapIntensity: 0.82,
+        side: THREE.DoubleSide,
       }),
     [latheMaps],
   );
@@ -280,11 +281,12 @@ function VaultAssembly({ progressRef }: { progressRef: ProgressRef }) {
         color: "#d2b475",
         metalness: 0.95,
         roughness: 0.26,
-        envMapIntensity: 1.42,
+        envMapIntensity: 1.55,
         map: goldMaps.map,
         roughnessMap: goldMaps.roughnessMap,
         normalMap: goldMaps.normalMap,
         normalScale: new THREE.Vector2(0.3, 0.3),
+        side: THREE.DoubleSide,
       }),
     [goldMaps],
   );
@@ -295,7 +297,7 @@ function VaultAssembly({ progressRef }: { progressRef: ProgressRef }) {
         color: "#22262e",
         metalness: 0.92,
         roughness: 0.36,
-        envMapIntensity: 1.85,
+        envMapIntensity: 2.05,
         map: steelMaps.map,
         roughnessMap: steelMaps.roughnessMap,
         normalMap: steelMaps.normalMap,
@@ -311,6 +313,7 @@ function VaultAssembly({ progressRef }: { progressRef: ProgressRef }) {
         color: "#141518",
         metalness: 0.12,
         roughness: 0.86,
+        envMapIntensity: 0.35,
       }),
     [],
   );
@@ -318,16 +321,16 @@ function VaultAssembly({ progressRef }: { progressRef: ProgressRef }) {
   const chamber = useMemo(
     () =>
       new THREE.MeshPhysicalMaterial({
-        color: "#303640",
-        metalness: 0.5,
-        roughness: 0.46,
-        envMapIntensity: 0.9,
+        color: "#22262e",
+        metalness: 0.92,
+        roughness: 0.36,
+        envMapIntensity: 1.55,
         map: latheMaps.map,
         roughnessMap: latheMaps.roughnessMap,
         normalMap: latheMaps.normalMap,
         normalScale: new THREE.Vector2(0.38, 0.38),
         aoMap: latheMaps.aoMap,
-        aoMapIntensity: 0.9,
+        aoMapIntensity: 0.7,
         side: THREE.DoubleSide,
       }),
     [latheMaps],
@@ -336,29 +339,17 @@ function VaultAssembly({ progressRef }: { progressRef: ProgressRef }) {
   const ribSteel = useMemo(
     () =>
       new THREE.MeshPhysicalMaterial({
-        color: "#1c1f26",
-        metalness: 0.82,
-        roughness: 0.38,
-        envMapIntensity: 0.85,
-        map: steelMaps.map,
-        roughnessMap: steelMaps.roughnessMap,
-        normalMap: steelMaps.normalMap,
-        normalScale: new THREE.Vector2(0.4, 0.4),
-        aoMap: steelMaps.aoMap,
-        aoMapIntensity: 0.75,
+        color: "#3a404c",
+        metalness: 0.92,
+        roughness: 0.28,
+        envMapIntensity: 1.85,
+        map: latheMaps.map,
+        roughnessMap: latheMaps.roughnessMap,
+        normalMap: latheMaps.normalMap,
+        normalScale: new THREE.Vector2(0.44, 0.44),
+        side: THREE.DoubleSide,
       }),
-    [steelMaps],
-  );
-
-  const chamberBack = useMemo(
-    () =>
-      new THREE.MeshPhysicalMaterial({
-        color: "#050506",
-        metalness: 0.12,
-        roughness: 0.92,
-        envMapIntensity: 0.0,
-      }),
-    [],
+    [latheMaps],
   );
 
   const hub = useMemo(
@@ -371,20 +362,39 @@ function VaultAssembly({ progressRef }: { progressRef: ProgressRef }) {
         roughnessMap: monogram.roughnessMap,
         bumpMap: monogram.bumpMap,
         bumpScale: 0.045,
-        envMapIntensity: 1.35,
+        envMapIntensity: 1.45,
       }),
     [monogram],
   );
 
+  const shadowMap = useMemo(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 256;
+    canvas.height = 256;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("2D canvas unavailable");
+    const gradient = ctx.createRadialGradient(128, 128, 18, 128, 128, 124);
+    gradient.addColorStop(0, "rgba(3, 3, 5, 0.92)");
+    gradient.addColorStop(0.38, "rgba(3, 3, 5, 0.58)");
+    gradient.addColorStop(0.72, "rgba(3, 3, 5, 0.18)");
+    gradient.addColorStop(1, "rgba(3, 3, 5, 0)");
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, 256, 256);
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.needsUpdate = true;
+    return texture;
+  }, []);
+
   const shadow = useMemo(
     () =>
       new THREE.MeshBasicMaterial({
-        color: "#050506",
+        map: shadowMap,
         transparent: true,
-        opacity: 0.58,
+        opacity: 1,
         depthWrite: false,
       }),
-    [],
+    [shadowMap],
   );
 
   useEffect(() => {
@@ -392,7 +402,7 @@ function VaultAssembly({ progressRef }: { progressRef: ProgressRef }) {
       disposeMetalMaps(steelMaps);
       disposeMetalMaps(latheMaps);
       disposeMetalMaps(goldMaps);
-      disposeTextures([monogram.map, monogram.roughnessMap, monogram.bumpMap]);
+      disposeTextures([monogram.map, monogram.roughnessMap, monogram.bumpMap, shadowMap]);
       disposeVaultGeometries(geometries);
       steel.dispose();
       lathe.dispose();
@@ -401,11 +411,10 @@ function VaultAssembly({ progressRef }: { progressRef: ProgressRef }) {
       gasket.dispose();
       chamber.dispose();
       ribSteel.dispose();
-      chamberBack.dispose();
       hub.dispose();
       shadow.dispose();
     };
-  }, [steelMaps, latheMaps, goldMaps, monogram, geometries, steel, lathe, gold, darkSteel, gasket, chamber, ribSteel, chamberBack, hub, shadow]);
+  }, [steelMaps, latheMaps, goldMaps, monogram, geometries, steel, lathe, gold, darkSteel, gasket, chamber, ribSteel, hub, shadow, shadowMap]);
 
   useFrame(() => {
     const progress = progressRef.current;
@@ -413,50 +422,40 @@ function VaultAssembly({ progressRef }: { progressRef: ProgressRef }) {
     if (doorPivot.current) doorPivot.current.rotation.y = -vaultDoorAngle(progress);
     const open = vaultDoorAngle(progress) / ((108 * Math.PI) / 180);
     const crack = THREE.MathUtils.smoothstep(progress, 0.25, 0.7);
-    if (seamLight.current) seamLight.current.intensity = crack * 3.4;
-    if (chamberLight.current) chamberLight.current.intensity = 4.6 + open * 2.8;
+    if (seamLight.current) seamLight.current.intensity = crack * 2.6;
+    if (chamberLight.current) chamberLight.current.intensity = 5.2 + open * 3.4;
   });
 
   return (
     <group>
       <mesh geometry={geometries.chamber} material={chamber} />
       <mesh geometry={geometries.ribs} material={ribSteel} />
-      <mesh geometry={geometries.chamberBack} material={chamberBack} visible={false} />
 
       <AimedSpot
         lightRef={chamberLight}
-        position={[0.04, 0.78, -0.12]}
-        target={[0.0, 0.98, -1.55]}
-        angle={0.72}
-        penumbra={0.88}
-        intensity={8.6}
-        distance={4.4}
-        decay={1.15}
-        color="#e4c992"
-      />
-      <pointLight position={[0.02, 0.74, -0.48]} intensity={9.2} distance={3.4} decay={1.35} color="#e6c98a" />
-      <pointLight position={[-0.08, 0.58, -1.42]} intensity={5.2} distance={2.9} decay={1.45} color="#dcc79a" />
-      <pointLight position={[0.0, 0.42, -2.05]} intensity={2.8} distance={2.2} decay={1.55} color="#cbb892" />
-      <AimedSpot
-        position={[-0.72, 0.12, -0.18]}
-        target={[-0.78, 0.22, -1.25]}
+        position={[0.06, 1.38, 0.62]}
+        target={[0.0, 0.72, -1.7]}
         angle={0.58}
         penumbra={0.92}
-        intensity={2.1}
-        distance={3.6}
-        decay={1.35}
-        color="#c5ced8"
+        intensity={7.4}
+        distance={5.4}
+        decay={1.32}
+        color="#dcc79a"
       />
       <AimedSpot
-        position={[0.58, 0.22, -0.16]}
-        target={[0.7, 0.28, -1.18]}
+        position={[-0.55, 1.05, 0.34]}
+        target={[-0.28, 0.58, -1.95]}
         angle={0.5}
-        penumbra={0.9}
-        intensity={1.8}
-        distance={3.4}
+        penumbra={0.94}
+        intensity={2.6}
+        distance={5.0}
         decay={1.4}
-        color="#d8c49a"
+        color="#c9d0d8"
       />
+      <pointLight position={[0.0, 0.82, -0.55]} intensity={2.2} distance={2.4} decay={1.6} color="#d8c49a" />
+      <pointLight position={[0.04, 0.48, -2.15]} intensity={1.15} distance={1.8} decay={1.7} color="#cbb892" />
+      <directionalLight position={[-2.4, 0.4, 1.6]} intensity={0.7} color="#d7c49a" />
+      <directionalLight position={[-1.8, 0.2, -0.4]} intensity={0.55} color="#c5ced8" />
       <AimedSpot
         lightRef={seamLight}
         position={[0.95, 0.12, 0.2]}
@@ -480,18 +479,18 @@ function VaultAssembly({ progressRef }: { progressRef: ProgressRef }) {
           <mesh geometry={geometries.doorFace} material={steel} />
           <mesh geometry={geometries.doorSteel} material={lathe} />
           <mesh geometry={geometries.doorGold} material={gold} />
-          <mesh position={[0.05, -0.07, 0.186]} material={shadow}>
-            <circleGeometry args={[0.78, 48]} />
+          <mesh position={[0.04, -0.07, 0.191]} material={shadow}>
+            <circleGeometry args={[1.02, 64]} />
           </mesh>
           <group ref={wheel}>
             <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0.22]} material={lathe}>
-              <cylinderGeometry args={[0.22, 0.22, 0.055, 64]} />
+              <cylinderGeometry args={[0.24, 0.24, 0.058, 64]} />
             </mesh>
-            <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0.255]} material={hub}>
-              <cylinderGeometry args={[0.176, 0.176, 0.064, 64]} />
+            <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0.258]} material={hub}>
+              <cylinderGeometry args={[0.182, 0.182, 0.068, 64]} />
             </mesh>
-            <mesh position={[0, 0, 0.29]}>
-              <circleGeometry args={[0.166, 64]} />
+            <mesh position={[0, 0, 0.294]}>
+              <circleGeometry args={[0.17, 64]} />
               <meshPhysicalMaterial
                 map={monogram.map}
                 roughnessMap={monogram.roughnessMap}
@@ -500,10 +499,11 @@ function VaultAssembly({ progressRef }: { progressRef: ProgressRef }) {
                 metalness={0.62}
                 roughness={0.28}
                 color="#ffffff"
-                envMapIntensity={1.25}
+                envMapIntensity={1.35}
               />
             </mesh>
-            <mesh geometry={geometries.wheelHardware} material={gold} />
+            <mesh geometry={geometries.wheelSteel} material={lathe} />
+            <mesh geometry={geometries.wheelGold} material={gold} />
           </group>
         </group>
       </group>
@@ -529,29 +529,31 @@ export default function VaultScene({
         alpha: false,
         powerPreference: "high-performance",
         toneMapping: THREE.ACESFilmicToneMapping,
-        toneMappingExposure: 1.16,
+        toneMappingExposure: 1.12,
         failIfMajorPerformanceCaveat: false,
       }}
       camera={{ fov: 32, near: 0.08, far: 40, position: [0, 0, 5.35] }}
       onCreated={({ gl }) => {
         gl.setClearColor("#0A0A0B", 1);
         gl.toneMapping = THREE.ACESFilmicToneMapping;
-        gl.toneMappingExposure = 1.16;
+        gl.toneMappingExposure = 1.12;
         gl.outputColorSpace = THREE.SRGBColorSpace;
         gl.shadowMap.enabled = false;
       }}
       style={{ width: "100%", height: "100%", display: "block", background: "#0A0A0B" }}
     >
       <color attach="background" args={["#0A0A0B"]} />
-      <ambientLight intensity={0.12} />
-      <directionalLight position={[2.8, 3.6, 4.8]} intensity={2.05} color="#fff1d6" />
-      <directionalLight position={[-3.6, -0.5, 2.6]} intensity={0.85} color="#c5ced8" />
+      <ambientLight intensity={0.14} />
+      <directionalLight position={[2.8, 3.6, 4.8]} intensity={2.15} color="#fff1d6" />
+      <directionalLight position={[-3.6, -0.5, 2.6]} intensity={1.15} color="#c5ced8" />
+      <directionalLight position={[-2.6, 0.8, 2.4]} intensity={1.7} color="#e8d7b0" />
+      <directionalLight position={[0.2, 0.4, 5.2]} intensity={0.85} color="#e8edf2" />
       <AimedSpot
         position={[0.15, 4.4, 3.2]}
         target={[0, 1.35, 0.05]}
         angle={0.38}
         penumbra={0.55}
-        intensity={3.2}
+        intensity={3.8}
         distance={10}
         decay={1.2}
         color="#fff6e8"

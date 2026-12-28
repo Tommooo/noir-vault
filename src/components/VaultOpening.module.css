@@ -32,6 +32,11 @@
 .fallback {
   position: absolute;
   inset: 0;
+  pointer-events: none;
+}
+
+.canvasHost * {
+  pointer-events: none;
 }
 
 .canvasHost {
@@ -66,7 +71,7 @@
   pointer-events: auto;
   position: absolute;
   z-index: 3;
-  inset: auto 0 calc(var(--safe-bottom) + clamp(18px, 4.4svh, 48px));
+  inset: auto 0 calc(var(--safe-bottom) + clamp(10px, 2.2svh, 28px));
   margin-inline: auto;
   width: fit-content;
   min-height: 44px;

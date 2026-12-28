@@ -116,9 +116,12 @@ describe("vault assets", () => {
     expect(existsSync(path.join(root, "scripts/build-vault-sheets.mjs"))).toBe(false);
     const scene = readFileSync(path.join(root, "src/components/VaultScene.tsx"), "utf8");
     expect(scene).toMatch(/@react-three\/fiber/);
-    expect(scene).toMatch(/Lightformer/);
     expect(scene).toMatch(/PMREMGenerator/);
-    expect(scene).toMatch(/resolution=\{256\}/);
+    expect(scene).toMatch(/fromScene/);
+    expect(scene).toMatch(/#262932/);
+    expect(scene).toMatch(/#22262e/);
+    expect(scene).toMatch(/#d2b475/);
+    expect(scene).toMatch(/mapSize = 1024/);
     expect(scene).toMatch(/instancedMesh/);
     expect(scene).not.toMatch(/createGoldGlowTexture/);
     expect(scene).toMatch(/ACESFilmicToneMapping/);

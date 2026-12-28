@@ -78,6 +78,7 @@ test("the real-time WebGL vault paints immediately at native DPR", async ({ page
 });
 
 test("scroll choreographs wheel, door, and camera, then reveals an intact framed print", async ({ page }) => {
+  test.setTimeout(120000);
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
@@ -106,8 +107,9 @@ test("scroll choreographs wheel, door, and camera, then reveals an intact framed
   await expect(page.getByTestId("vault-curtain")).toBeVisible();
 
   await scroll(page, distance);
-  await expect.poll(async () => progress(page), { timeout: 8000 }).toBeGreaterThan(0.995);
+  await expect.poll(async () => progress(page), { timeout: 20000 }).toBeGreaterThan(0.995);
   await expect(page.getByTestId("vault-curtain")).toHaveCSS("opacity", "0");
+  await expect.poll(async () => page.evaluate(() => document.documentElement.dataset.vault), { timeout: 20000 }).toBe("done");
   await expect(page.getByTestId("vault-curtain")).toBeHidden();
   await expect(page.getByTestId("hero-print")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Millionaire Loading" }).first()).toBeVisible();

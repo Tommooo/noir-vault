@@ -125,18 +125,18 @@ export function createBrushedMetalMaps(size = 1024): MetalMaps {
       const radius = Math.hypot(dx, dy);
       const angle = Math.atan2(dy, dx);
       const radial = radius / maxR;
-      const brush = Math.sin(angle * 240);
-      const grain = Math.sin(angle * 480 + radius * 0.04) * 0.22;
-      const fine = (hash(Math.floor(angle * 160), Math.floor(radius * 0.55)) - 0.5) * 0.008;
+      const brush = Math.sin(angle * 220);
+      const grain = Math.sin(angle * 440 + radius * 0.05) * 0.22;
+      const fine = (hash(Math.floor(angle * 220), Math.floor(radius * 0.7)) - 0.5) * 0.012;
       const lathe = Math.sin(radius * 0.48) * 0.028;
       const i = y * size + x;
-      const streak = brush * 0.045 + grain * 0.016 + fine + lathe;
-      albedo[i] = 0.94 + streak;
-      roughness[i] = 0.34 + brush * 0.028 + fine * 0.4;
-      height[i] = 0.5 + brush * 0.032 + grain * 0.01 + lathe;
-      const dish = radial < 0.26 ? 0.7 + radial * 0.95 : 1;
-      const rim = radial > 0.9 ? 0.78 + (1 - radial) * 1.8 : 1;
-      const ringAo = 0.94 + Math.sin(radius * 0.55) * 0.04;
+      const streak = brush * 0.12 + grain * 0.04 + fine + lathe;
+      albedo[i] = 0.9 + streak;
+      roughness[i] = 0.31 + brush * 0.06 + fine * 0.5;
+      height[i] = 0.5 + brush * 0.09 + grain * 0.028 + lathe;
+      const dish = radial < 0.28 ? 0.58 + radial * 1.15 : 1;
+      const rim = radial > 0.88 ? 0.7 + (1 - radial) * 2.1 : 1;
+      const ringAo = 0.9 + Math.sin(radius * 0.62) * 0.07;
       ao[i] = Math.min(1, dish * rim * ringAo);
     }
   }
@@ -158,10 +158,10 @@ export function createLatheMaps(size = 1024): MetalMaps {
       const ring = Math.sin(radius * 1.55);
       const micro = Math.sin(radius * 5.4) * 0.4;
       const i = y * size + x;
-      albedo[i] = 0.93 + ring * 0.035 + micro * 0.016;
-      roughness[i] = 0.31 + ring * 0.03;
-      height[i] = 0.5 + ring * 0.055 + micro * 0.018;
-      ao[i] = 0.84 + ring * 0.12;
+      albedo[i] = 0.9 + ring * 0.055 + micro * 0.024;
+      roughness[i] = 0.3 + ring * 0.04;
+      height[i] = 0.5 + ring * 0.07 + micro * 0.024;
+      ao[i] = 0.78 + ring * 0.16;
     }
   }
 
