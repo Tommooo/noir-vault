@@ -73,6 +73,13 @@ it("quotes free tracked UK delivery in 3–5 working days in Stripe Checkout", a
     success_url: "https://example.org/checkout/success?session_id={CHECKOUT_SESSION_ID}",
     cancel_url: "https://example.org/?checkout=cancelled",
     adaptive_pricing: { enabled: false },
+    branding_settings: {
+      display_name: "Noir Vault",
+      background_color: "#0A0A0B",
+      button_color: "#C8A96A",
+      border_style: "rectangular",
+    },
+    payment_intent_data: { statement_descriptor: "NOIR VAULT" },
     line_items: [{
       price_data: {
         currency: "gbp",

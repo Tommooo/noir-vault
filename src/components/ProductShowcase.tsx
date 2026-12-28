@@ -198,13 +198,13 @@ export default function ProductShowcase() {
   const [finishId] = useState<FinishId>(DEFAULT_FINISH_ID);
   const [buying, setBuying] = useState(false);
   const [sticky, setSticky] = useState(false);
-  const [macro, setMacro] = useState(0);
   const [error, setError] = useState<{ source: BuySource; message: string } | null>(null);
   const heroBuy = useRef<HTMLButtonElement>(null);
   const finalBuy = useRef<HTMLButtonElement>(null);
   const hero = useRef<HTMLElement>(null);
   const craft = useRef<HTMLElement>(null);
   const acquire = useRef<HTMLElement>(null);
+  const macroStage = useRef<HTMLDivElement>(null);
   const { add } = useBag();
   const size = getSize(sizeId);
   const item = { artworkId: PRODUCT.slug, size: sizeId, finish: finishId, quantity: 1 };
@@ -249,44 +249,103 @@ export default function ProductShowcase() {
     }
 
     let frame = 0;
+    let heroTop = 0;
+    let craftTop = 0;
+    let craftHeight = 1;
+    let acquireTop = 0;
+    let lastMacro = -1;
+    let lastAct2 = "";
+    let lastAct3 = "";
+    let lastAct4 = "";
+    let lastSheen = "";
+    let vh = window.innerHeight;
+    const cacheLayout = () => {
+      const y = window.scrollY;
+      vh = window.innerHeight;
+      if (hero.current) heroTop = hero.current.getBoundingClientRect().top + y;
+      if (craft.current) {
+        craftTop = craft.current.getBoundingClientRect().top + y;
+        craftHeight = craft.current.offsetHeight;
+      }
+      if (acquire.current) acquireTop = acquire.current.getBoundingClientRect().top + y;
+    };
+    const paintMacro = (index: number) => {
+      if (index === lastMacro) return;
+      lastMacro = index;
+      const stage = macroStage.current;
+      if (!stage) return;
+      stage.dataset.macro = String(index);
+      const plates = stage.querySelectorAll<HTMLElement>("[data-active]");
+      for (let i = 0; i < plates.length; i += 1) {
+        plates[i].dataset.active = i === index ? "true" : "false";
+      }
+    };
     const paint = () => {
       frame = 0;
-      const vh = window.innerHeight;
+      const y = window.scrollY;
       if (hero.current) {
-        const box = hero.current.getBoundingClientRect();
-        const progress = clamp01((vh * 0.92 - box.top) / (vh * 0.55));
-        root.style.setProperty("--act2", progress.toFixed(4));
-        root.style.setProperty("--tilt", ((progress - 0.5) * 8).toFixed(3));
-        root.style.setProperty("--sheen", (0.12 + progress * 0.28).toFixed(3));
+        const top = heroTop - y;
+        const progress = clamp01((vh * 0.92 - top) / (vh * 0.55));
+        const act2 = progress.toFixed(4);
+        if (act2 !== lastAct2) {
+          lastAct2 = act2;
+          root.style.setProperty("--act2", act2);
+        }
+        const sheen = (0.12 + progress * 0.28).toFixed(3);
+        if (sheen !== lastSheen) {
+          lastSheen = sheen;
+          root.style.setProperty("--sheen", sheen);
+        }
       }
       if (craft.current) {
-        const box = craft.current.getBoundingClientRect();
-        const travel = Math.max(1, craft.current.offsetHeight - vh);
-        const progress = clamp01(-box.top / travel);
-        root.style.setProperty("--act3", progress.toFixed(4));
-        setMacro(Math.min(2, Math.floor(progress * 2.999)));
-        if (box.top < vh && box.bottom > 0) {
-          root.style.setProperty("--tilt", ((progress - 0.5) * 6).toFixed(3));
-          root.style.setProperty("--sheen", (0.18 + Math.sin(progress * Math.PI) * 0.32).toFixed(3));
+        const top = craftTop - y;
+        const travel = Math.max(1, craftHeight - vh);
+        const progress = clamp01(-top / travel);
+        const act3 = progress.toFixed(4);
+        if (act3 !== lastAct3) {
+          lastAct3 = act3;
+          root.style.setProperty("--act3", act3);
+        }
+        paintMacro(Math.min(2, Math.floor(progress * 2.999)));
+        if (top < vh && top + craftHeight > 0) {
+          const sheen = (0.18 + Math.sin(progress * Math.PI) * 0.32).toFixed(3);
+          if (sheen !== lastSheen) {
+            lastSheen = sheen;
+            root.style.setProperty("--sheen", sheen);
+          }
         }
       }
       if (acquire.current) {
-        const box = acquire.current.getBoundingClientRect();
-        const progress = clamp01((vh * 0.86 - box.top) / (vh * 0.5));
-        root.style.setProperty("--act4", progress.toFixed(4));
+        const top = acquireTop - y;
+        const progress = clamp01((vh * 0.86 - top) / (vh * 0.5));
+        const act4 = progress.toFixed(4);
+        if (act4 !== lastAct4) {
+          lastAct4 = act4;
+          root.style.setProperty("--act4", act4);
+        }
       }
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(paint);
     };
+    const onResize = () => {
+      cacheLayout();
+      schedule();
+    };
 
+    cacheLayout();
     paint();
     window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
+    window.addEventListener("resize", onResize);
+    const layoutObserver = new ResizeObserver(onResize);
+    if (hero.current) layoutObserver.observe(hero.current);
+    if (craft.current) layoutObserver.observe(craft.current);
+    if (acquire.current) layoutObserver.observe(acquire.current);
     return () => {
       cancelAnimationFrame(frame);
+      layoutObserver.disconnect();
       window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
+      window.removeEventListener("resize", onResize);
     };
   }, []);
 
@@ -296,26 +355,35 @@ export default function ProductShowcase() {
     const footer = document.querySelector<HTMLElement>(".site-footer");
     if (!heroButton || !close) return;
 
-    const update = () => {
+    let heroGone = false;
+    let closeNear = false;
+    let footerNear = false;
+    const applySticky = () => {
       const vaultScrubbing = document.documentElement.dataset.vault === "scrub";
-      const heroGone = heroButton.getBoundingClientRect().bottom <= 0;
-      const closeBox = close.getBoundingClientRect();
-      const closeNear = closeBox.top < window.innerHeight - 8 && closeBox.bottom > 0;
-      const footerNear = footer ? footer.getBoundingClientRect().top < window.innerHeight : false;
       setSticky(!vaultScrubbing && heroGone && !closeNear && !footerNear);
     };
-
-    update();
-    const observer = new IntersectionObserver(update, { threshold: [0, 0.01, 1] });
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (let i = 0; i < entries.length; i += 1) {
+          const entry = entries[i];
+          if (!entry) continue;
+          if (entry.target === heroButton) heroGone = !entry.isIntersecting;
+          if (entry.target === close) closeNear = entry.isIntersecting;
+          if (footer && entry.target === footer) footerNear = entry.isIntersecting;
+        }
+        applySticky();
+      },
+      { threshold: [0, 0.01, 1] },
+    );
     observer.observe(heroButton);
     observer.observe(close);
     if (footer) observer.observe(footer);
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
+    const vaultObserver = new MutationObserver(applySticky);
+    vaultObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-vault"] });
+    applySticky();
     return () => {
       observer.disconnect();
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
+      vaultObserver.disconnect();
     };
   }, []);
 
@@ -358,13 +426,13 @@ export default function ProductShowcase() {
         <div className={styles.craftPin}>
           <p className="kicker">The object</p>
           <h2 id="craft-title">Made to hang</h2>
-          <div className={styles.macroStage} data-macro={macro}>
+          <div className={styles.macroStage} data-macro="0" ref={macroStage}>
             <div className={styles.macroPrint}>
               <FramedPrint sizes={HERO_SIZES} sizeId={sizeId} finishId={finishId} alt="" />
             </div>
             <div className={styles.macroPlates} data-testid="details-specs">
               {MACROS.map((item, index) => (
-                <figure key={item.id} className={styles.macroPlate} data-active={macro === index ? "true" : "false"}>
+                <figure key={item.id} className={styles.macroPlate} data-active={index === 0 ? "true" : "false"}>
                   <img src={item.src} alt="" width={1400} height={1400} />
                   <figcaption>{item.callout}</figcaption>
                 </figure>

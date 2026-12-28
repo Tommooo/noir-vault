@@ -9,6 +9,7 @@ import {
   vaultDoorAngle,
   vaultWheelAngle,
 } from "@/lib/vault";
+import { createVaultGeometries, disposeVaultGeometries } from "@/lib/vault-geometry";
 import {
   createBrushedMetalMaps,
   createGoldGlowTexture,
@@ -16,8 +17,6 @@ import {
   disposeTextures,
 } from "@/lib/vault-textures";
 
-const DOOR_RADIUS = 1.16;
-const DOOR_THICKNESS = 0.24;
 const HINGE_X = -1.22;
 
 type ProgressRef = MutableRefObject<number>;
@@ -35,22 +34,73 @@ function StudioEnvironment() {
   );
 }
 
+function FirstFrame({ onReady }: { onReady?: () => void }) {
+  const ready = useRef(false);
+  const { gl, scene, camera, invalidate } = useThree();
+  useFrame(() => {
+    if (ready.current) return;
+    ready.current = true;
+    gl.compile(scene, camera);
+    invalidate();
+    requestAnimationFrame(() => {
+      gl.compile(scene, camera);
+      onReady?.();
+    });
+  });
+  return null;
+}
+
 function DemandLoop({ progressRef }: { progressRef: ProgressRef }) {
   const invalidate = useThree((state) => state.invalidate);
+  const gl = useThree((state) => state.gl);
 
   useEffect(() => {
     let frame = 0;
     let last = Number.NaN;
+    let running = true;
+    let paused = false;
+    const canvas = gl.domElement;
+
+    const pause = () => {
+      paused = true;
+      canvas.style.visibility = "hidden";
+    };
+    const unpause = () => {
+      paused = false;
+      canvas.style.visibility = "visible";
+    };
+
     const tick = () => {
-      if (progressRef.current !== last) {
-        last = progressRef.current;
-        invalidate();
+      frame = 0;
+      if (!running) return;
+      const progress = progressRef.current;
+      if (progress >= 1) {
+        if (!paused) {
+          last = progress;
+          invalidate();
+          pause();
+        }
+      } else {
+        if (paused) unpause();
+        if (progress !== last) {
+          last = progress;
+          invalidate();
+        }
       }
       frame = requestAnimationFrame(tick);
     };
+    const resume = () => {
+      if (!running || frame) return;
+      frame = requestAnimationFrame(tick);
+    };
     frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [invalidate, progressRef]);
+    window.addEventListener("scroll", resume, { passive: true });
+    return () => {
+      running = false;
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", resume);
+    };
+  }, [gl, invalidate, progressRef]);
 
   return null;
 }
@@ -79,9 +129,11 @@ function VaultAssembly({ progressRef }: { progressRef: ProgressRef }) {
   const chamberLight = useRef<THREE.PointLight>(null);
   const glow = useRef<THREE.Sprite>(null);
 
-  const maps = useMemo(() => createBrushedMetalMaps(1024), []);
-  const monogram = useMemo(() => createMonogramMaps(1024), []);
-  const glowMap = useMemo(() => createGoldGlowTexture(512), []);
+  const mapSize = typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches ? 512 : 1024;
+  const maps = useMemo(() => createBrushedMetalMaps(mapSize), [mapSize]);
+  const monogram = useMemo(() => createMonogramMaps(mapSize), [mapSize]);
+  const glowMap = useMemo(() => createGoldGlowTexture(256), []);
+  const geometries = useMemo(() => createVaultGeometries(), []);
 
   const steel = useMemo(
     () =>
@@ -89,10 +141,8 @@ function VaultAssembly({ progressRef }: { progressRef: ProgressRef }) {
         color: "#1b1c1f",
         metalness: 0.94,
         roughness: 0.32,
-        anisotropy: 0.72,
+        anisotropy: 0.35,
         anisotropyRotation: Math.PI / 2,
-        clearcoat: 0.28,
-        clearcoatRoughness: 0.22,
         envMapIntensity: 1.25,
         map: maps.map,
         roughnessMap: maps.roughnessMap,
@@ -108,8 +158,6 @@ function VaultAssembly({ progressRef }: { progressRef: ProgressRef }) {
         color: "#c4a46a",
         metalness: 1,
         roughness: 0.2,
-        clearcoat: 0.45,
-        clearcoatRoughness: 0.12,
         envMapIntensity: 1.45,
       }),
     [],
@@ -160,21 +208,19 @@ function VaultAssembly({ progressRef }: { progressRef: ProgressRef }) {
   useEffect(() => {
     return () => {
       disposeTextures([maps.map, maps.roughnessMap, maps.bumpMap, monogram.map, monogram.roughnessMap, monogram.bumpMap, glowMap]);
+      disposeVaultGeometries(geometries);
       steel.dispose();
       gold.dispose();
       darkSteel.dispose();
       chamber.dispose();
       hub.dispose();
     };
-  }, [maps, monogram, glowMap, steel, gold, darkSteel, chamber, hub]);
+  }, [maps, monogram, glowMap, geometries, steel, gold, darkSteel, chamber, hub]);
 
   useFrame(() => {
     const progress = progressRef.current;
     if (wheel.current) wheel.current.rotation.z = vaultWheelAngle(progress);
-    if (doorPivot.current) {
-      doorPivot.current.rotation.y = -vaultDoorAngle(progress);
-      doorPivot.current.updateMatrixWorld();
-    }
+    if (doorPivot.current) doorPivot.current.rotation.y = -vaultDoorAngle(progress);
     const open = vaultDoorAngle(progress) / ((108 * Math.PI) / 180);
     if (chamberLight.current) chamberLight.current.intensity = 0.35 + open * 3.4;
     if (glow.current) {
@@ -188,10 +234,10 @@ function VaultAssembly({ progressRef }: { progressRef: ProgressRef }) {
   return (
     <group>
       <mesh position={[0, 0, -1.05]} rotation={[Math.PI / 2, 0, 0]} material={chamber}>
-        <cylinderGeometry args={[1.2, 1.2, 2.1, 72, 1, true]} />
+        <cylinderGeometry args={[1.2, 1.2, 2.1, 48, 1, true]} />
       </mesh>
       <mesh position={[0, 0, -2.08]} rotation={[0, 0, 0]}>
-        <circleGeometry args={[1.2, 72]} />
+        <circleGeometry args={[1.2, 48]} />
         <meshStandardMaterial color="#0B0B0C" roughness={0.92} metalness={0.08} />
       </mesh>
 
@@ -200,77 +246,23 @@ function VaultAssembly({ progressRef }: { progressRef: ProgressRef }) {
         <spriteMaterial map={glowMap} transparent depthWrite={false} blending={THREE.AdditiveBlending} opacity={0.18} />
       </sprite>
 
-      <mesh material={steel}>
-        <torusGeometry args={[1.42, 0.1, 28, 96]} />
-      </mesh>
-      <mesh material={gold}>
-        <torusGeometry args={[1.34, 0.012, 12, 96]} />
-      </mesh>
-      <mesh position={[0, 0, 0.02]} material={darkSteel}>
-        <torusGeometry args={[1.27, 0.045, 20, 96]} />
-      </mesh>
-      <mesh material={gold}>
-        <torusGeometry args={[1.22, 0.01, 10, 96]} />
-      </mesh>
-      <mesh position={[0, 0, -0.04]} material={steel}>
-        <torusGeometry args={[1.5, 0.055, 18, 96]} />
-      </mesh>
-      <mesh position={[0, 0, -0.02]} rotation={[Math.PI / 2, 0, 0]} material={steel}>
-        <cylinderGeometry args={[1.5, 1.5, 0.16, 80, 1, true]} />
-      </mesh>
-
-      {[-0.42, 0.42].map((y) => (
-        <group key={y} position={[HINGE_X - 0.08, y, 0.02]}>
-          <mesh material={darkSteel}>
-            <cylinderGeometry args={[0.075, 0.075, 0.34, 24]} />
-          </mesh>
-          <mesh position={[0, 0.19, 0]} material={gold}>
-            <cylinderGeometry args={[0.082, 0.082, 0.045, 24]} />
-          </mesh>
-          <mesh position={[0, -0.19, 0]} material={gold}>
-            <cylinderGeometry args={[0.082, 0.082, 0.045, 24]} />
-          </mesh>
-          <mesh position={[0.12, 0, 0]} rotation={[0, 0, Math.PI / 2]} material={steel}>
-            <boxGeometry args={[0.08, 0.22, 0.16]} />
-          </mesh>
-        </group>
-      ))}
+      <mesh geometry={geometries.frameSteel} material={steel} />
+      <mesh geometry={geometries.frameGold} material={gold} />
+      <mesh geometry={geometries.hingeSteel} material={steel} />
+      <mesh geometry={geometries.hingeGold} material={gold} />
 
       <group ref={doorPivot} position={[HINGE_X, 0, 0.03]}>
         <group position={[-HINGE_X, 0, 0]}>
-          <mesh rotation={[Math.PI / 2, 0, 0]} material={steel}>
-            <cylinderGeometry args={[DOOR_RADIUS, DOOR_RADIUS, DOOR_THICKNESS, 80]} />
-          </mesh>
-          <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0.125]} material={darkSteel}>
-            <cylinderGeometry args={[1.02, 1.02, 0.03, 80]} />
-          </mesh>
-          <mesh position={[0, 0, 0.13]} material={gold}>
-            <torusGeometry args={[1.04, 0.012, 10, 80]} />
-          </mesh>
-          <mesh position={[0, 0, 0.13]} material={steel}>
-            <torusGeometry args={[0.86, 0.018, 12, 80]} />
-          </mesh>
-          <mesh position={[0, 0, 0.13]} material={gold}>
-            <torusGeometry args={[0.78, 0.008, 10, 80]} />
-          </mesh>
-          <mesh material={steel}>
-            <torusGeometry args={[DOOR_RADIUS - 0.01, 0.028, 12, 80]} />
-          </mesh>
-
-          {[-0.42, 0.42].map((y) => (
-            <mesh key={`arm-${y}`} position={[HINGE_X + 0.16, y, 0.02]} material={steel}>
-              <boxGeometry args={[0.28, 0.1, 0.08]} />
+          <mesh geometry={geometries.doorSteel} material={steel} />
+          <mesh geometry={geometries.doorGold} material={gold} />
+          <group ref={wheel}>
+            <mesh position={[0, 0, 0.2]} material={gold}>
+              <torusGeometry args={[0.2, 0.018, 12, 96]} />
             </mesh>
-          ))}
-
-          <group ref={wheel} position={[0, 0, 0.2]}>
-            <mesh material={gold}>
-              <torusGeometry args={[0.2, 0.018, 12, 48]} />
-            </mesh>
-            <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0.01]} material={hub}>
+            <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0.21]} material={hub}>
               <cylinderGeometry args={[0.175, 0.175, 0.07, 48]} />
             </mesh>
-            <mesh position={[0, 0, 0.052]}>
+            <mesh position={[0, 0, 0.252]}>
               <circleGeometry args={[0.168, 64]} />
               <meshPhysicalMaterial
                 map={monogram.map}
@@ -283,19 +275,8 @@ function VaultAssembly({ progressRef }: { progressRef: ProgressRef }) {
                 envMapIntensity={1.1}
               />
             </mesh>
-            {Array.from({ length: 6 }, (_, index) => {
-              const angle = (index * Math.PI) / 3;
-              return (
-                <group key={angle} rotation={[0, 0, angle]}>
-                  <mesh position={[0, 0.4, 0]} material={darkSteel}>
-                    <cylinderGeometry args={[0.018, 0.028, 0.46, 12]} />
-                  </mesh>
-                  <mesh position={[0, 0.66, 0.02]} material={gold}>
-                    <sphereGeometry args={[0.055, 24, 24]} />
-                  </mesh>
-                </group>
-              );
-            })}
+            <mesh geometry={geometries.spokes} material={darkSteel} />
+            <mesh geometry={geometries.knobs} material={gold} />
           </group>
         </group>
       </group>
@@ -313,7 +294,7 @@ export default function VaultScene({
   return (
     <Canvas
       frameloop="demand"
-      dpr={[1, 2]}
+      dpr={[1.5, 2]}
       gl={{
         antialias: true,
         alpha: false,
@@ -327,7 +308,8 @@ export default function VaultScene({
         gl.setClearColor("#0B0B0C", 1);
         gl.toneMapping = THREE.ACESFilmicToneMapping;
         gl.toneMappingExposure = 1.08;
-        onReady?.();
+        gl.outputColorSpace = THREE.SRGBColorSpace;
+        gl.shadowMap.enabled = false;
       }}
       style={{ width: "100%", height: "100%", display: "block", background: "#0B0B0C" }}
     >
@@ -336,6 +318,7 @@ export default function VaultScene({
       <directionalLight position={[2.4, 3.2, 4.5]} intensity={1.15} color="#fff4dc" />
       <directionalLight position={[-3.2, 0.4, 2.2]} intensity={0.35} color="#c9d0da" />
       <StudioEnvironment />
+      <FirstFrame onReady={onReady} />
       <DemandLoop progressRef={progressRef} />
       <CameraRig progressRef={progressRef} />
       <VaultAssembly progressRef={progressRef} />

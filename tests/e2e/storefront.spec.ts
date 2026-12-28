@@ -60,6 +60,7 @@ test.describe("obsidian gallery storefront", () => {
     await page.goto("/");
     await expect(page.getByTestId("curtain-preloader")).toHaveCount(0);
     await expect(page.getByTestId("vault-canvas")).toBeVisible({ timeout: 20000 });
+    await expect(page.locator("[data-painted='true']")).toBeVisible({ timeout: 20000 });
     await expect(page.getByTestId("vault-cue")).toContainText(/scroll to unlock/i);
   });
 

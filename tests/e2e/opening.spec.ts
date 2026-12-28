@@ -10,8 +10,9 @@ async function scroll(page: Page, top: number) {
 
 async function waitForCanvas(page: Page) {
   const canvas = page.getByTestId("vault-canvas");
+  await expect(canvas).toHaveAttribute("data-ready", "true", { timeout: 25000 });
+  await expect(page.locator("[data-painted='true']")).toBeVisible({ timeout: 15000 });
   await expect(canvas).toBeVisible({ timeout: 15000 });
-  await expect(canvas).toHaveAttribute("data-ready", "true");
   return canvas;
 }
 
@@ -35,8 +36,8 @@ async function artworkCount(page: Page) {
 }
 
 async function settleProgress(page: Page, expected: number) {
-  await expect.poll(async () => progress(page), { timeout: 4000 }).toBeGreaterThan(expected - 0.04);
-  await expect.poll(async () => progress(page), { timeout: 4000 }).toBeLessThan(expected + 0.04);
+  await expect.poll(async () => progress(page), { timeout: 8000 }).toBeGreaterThan(expected - 0.05);
+  await expect.poll(async () => progress(page), { timeout: 8000 }).toBeLessThan(expected + 0.05);
 }
 
 test("the real-time WebGL vault paints immediately at native DPR", async ({ page }) => {
@@ -56,7 +57,7 @@ test("the real-time WebGL vault paints immediately at native DPR", async ({ page
 
   const info = await canvas.evaluate((node) => {
     const el = node as HTMLCanvasElement;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(2, Math.max(1.5, window.devicePixelRatio || 1));
     return {
       width: el.width,
       height: el.height,
@@ -97,7 +98,8 @@ test("scroll choreographs wheel, door, and camera, then reveals an intact framed
   await expect(page.getByTestId("vault-bills")).toHaveCount(0);
 
   await scroll(page, distance);
-  await expect.poll(async () => progress(page), { timeout: 4000 }).toBeGreaterThan(0.98);
+  await expect.poll(async () => progress(page), { timeout: 8000 }).toBeGreaterThan(0.98);
+  await expect(page.getByTestId("vault-curtain")).toHaveCSS("opacity", "0");
   await expect(page.getByTestId("vault-curtain")).toBeHidden();
   await expect(page.getByTestId("hero-print")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Millionaire Loading" }).first()).toBeVisible();

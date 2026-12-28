@@ -7,9 +7,5 @@ export function isCoarsePointer() {
 }
 
 export function shouldUseLenis() {
-  if (typeof window === "undefined") return false;
-  if (prefersReducedMotion()) return false;
-  // Keep iPhone / touch scrolling native. Lenis only smooths desktop wheel input.
-  if (isCoarsePointer()) return false;
-  return true;
+  return false;
 }

@@ -5,16 +5,18 @@ import { describe, expect, it } from "vitest";
 const root = path.resolve(__dirname, "../..");
 
 describe("gallery motion", () => {
-  it("uses Lenis on desktop wheel input and leaves touch scrolling native", () => {
+  it("keeps gallery scrolling native without wheel or touch hijacking", () => {
     const scroll = readFileSync(path.join(root, "src/components/SmoothScroll.tsx"), "utf8");
     const motion = readFileSync(path.join(root, "src/lib/motion.ts"), "utf8");
     const css = readFileSync(path.join(root, "src/app/globals.css"), "utf8");
-    expect(scroll).toMatch(/from "lenis"/);
-    expect(scroll).toMatch(/syncTouch: false/);
-    expect(scroll).toMatch(/smoothWheel: true/);
-    expect(scroll).toMatch(/ignoreMobileResize: true/);
-    expect(motion).toMatch(/pointer: coarse/);
+    const vault = readFileSync(path.join(root, "src/components/VaultOpening.tsx"), "utf8");
+    expect(scroll).not.toMatch(/from "lenis"/);
+    expect(scroll).not.toMatch(/preventDefault/);
+    expect(scroll).toMatch(/dataset\.scroll = "native"/);
+    expect(motion).toMatch(/shouldUseLenis\(\) \{\n  return false;/);
     expect(motion).toMatch(/prefers-reduced-motion/);
+    expect(vault).not.toMatch(/preventDefault/);
+    expect(vault).toMatch(/passive:\s*true/);
     expect(css).toMatch(/animation-timeline:\s*scroll\(root block\)/);
   });
 
@@ -44,7 +46,22 @@ describe("gallery motion", () => {
     expect(css).toMatch(/prefers-reduced-motion:\s*reduce/);
     expect(reveal).toMatch(/IntersectionObserver/);
     expect(reveal).not.toMatch(/ScrollTrigger/);
+    expect(reveal).not.toMatch(/addEventListener\("scroll"/);
     expect(reveal).toMatch(/prefersReducedMotion/);
+    expect(vaultLib).toMatch(/VAULT_RUNWAY_SVH = 230/);
+    expect(vaultLib).toMatch(/VAULT_DAMP_LAMBDA = 18/);
+    expect(vault).toMatch(/image\.decode/);
+    expect(css).toMatch(/100svh/);
+    expect(css).toMatch(/100dvh/);
+    expect(showcase).not.toMatch(/getBoundingClientRect\(\)\.bottom/);
+    expect(showcase).toMatch(/IntersectionObserver/);
+    const showcaseCss = readFileSync(path.join(root, "src/components/ProductShowcase.module.css"), "utf8");
+    expect(showcaseCss).not.toMatch(/backdrop-filter/);
+    expect(showcaseCss).not.toMatch(/mix-blend-mode/);
+    expect(showcaseCss).not.toMatch(/drop-shadow/);
+    expect(showcaseCss).toMatch(/content-visibility:\s*auto/);
+    expect(showcaseCss).toMatch(/contain:\s*layout style paint/);
+    expect(showcaseCss).toMatch(/translate3d/);
   });
 
   it("paints the WebGL vault immediately without a blocking curtain or poster swap", () => {

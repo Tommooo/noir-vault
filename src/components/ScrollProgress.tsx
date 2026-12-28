@@ -9,18 +9,27 @@ export default function ScrollProgress() {
     const node = fill.current;
     if (!node) return;
 
+    let max = 1;
+    const cache = () => {
+      max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    };
     const update = () => {
-      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       const progress = Math.max(0, Math.min(1, window.scrollY / max));
       node.style.transform = `scaleY(${progress.toFixed(4)})`;
     };
 
+    const onResize = () => {
+      cache();
+      update();
+    };
+
+    cache();
     update();
     window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
+    window.addEventListener("resize", onResize);
     return () => {
       window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
+      window.removeEventListener("resize", onResize);
     };
   }, []);
 

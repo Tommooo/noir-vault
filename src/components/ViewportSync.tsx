@@ -17,11 +17,11 @@ export default function ViewportSync() {
     const viewport = window.visualViewport;
     const onChange = () => setViewportVars();
     viewport?.addEventListener("resize", onChange);
-    viewport?.addEventListener("scroll", onChange);
+    window.addEventListener("resize", onChange);
     window.addEventListener("orientationchange", onChange);
     return () => {
       viewport?.removeEventListener("resize", onChange);
-      viewport?.removeEventListener("scroll", onChange);
+      window.removeEventListener("resize", onChange);
       window.removeEventListener("orientationchange", onChange);
     };
   }, []);

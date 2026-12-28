@@ -80,40 +80,86 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
     let disposed = false;
     let frame = 0;
     let lastWidth = 0;
+    let lastHeight = 0;
     let distance = 1;
     let runwayTop = 0;
     let target = 0;
     let smoothed = 0;
     let lastTime = performance.now();
     let lastApplied = Number.NaN;
+    let canvas: HTMLCanvasElement | null = null;
+    let canvasHost: HTMLElement | null = null;
+    let heroDecoded = false;
+    let lastCurtain = "";
+    let lastCopy = "";
+    let lastCue = "";
+    let lastProductOpacity = "";
+    let lastProductTransform = "";
+    const reveal = { opacity: 0, scale: 0.985, lift: 16 };
 
     const events = new AbortController();
     const { signal } = events;
+
+    function decodeHero() {
+      if (heroDecoded) return;
+      heroDecoded = true;
+      const images = document.querySelectorAll<HTMLImageElement>("[data-testid='hero-print'] img, #craft img, #size-guide img");
+      for (let i = 0; i < images.length; i += 1) {
+        const image = images[i];
+        if (image && typeof image.decode === "function") void image.decode().catch(() => {});
+      }
+    }
 
     function apply(progress: number) {
       progressRef.current = progress;
       if (progress === lastApplied) return;
       lastApplied = progress;
       const done = progress >= 0.999;
+      const curtainOpacity = vaultCurtainOpacity(progress);
+      const hidden = curtainOpacity <= 0;
       root.dataset.vault = done ? "done" : "scrub";
-      const reveal = vaultPrintReveal(progress);
-      curtainEl.style.visibility = done ? "hidden" : "visible";
-      curtainEl.style.opacity = String(vaultCurtainOpacity(progress));
-      curtainEl.style.display = done ? "none" : "";
+      vaultPrintReveal(progress, reveal);
+      const curtainText = curtainOpacity.toFixed(4);
+      if (curtainText !== lastCurtain) {
+        lastCurtain = curtainText;
+        curtainEl.style.opacity = curtainText;
+      }
+      curtainEl.style.visibility = hidden ? "hidden" : "visible";
+      curtainEl.style.pointerEvents = "none";
+      if (!canvasHost) canvasHost = curtainEl.querySelector("[data-painted]");
+      if (canvasHost) canvasHost.dataset.paused = hidden ? "true" : "false";
+      if (progress >= 0.45) decodeHero();
       curtainEl.dataset.phase = vaultPhase(progress);
-      root.style.setProperty("--vault-copy", vaultCopyReveal(progress).toFixed(4));
-      const covered = progress < 0.9;
+      const copyText = vaultCopyReveal(progress).toFixed(4);
+      if (copyText !== lastCopy) {
+        lastCopy = copyText;
+        root.style.setProperty("--vault-copy", copyText);
+      }
+      const covered = progress < 0.92;
       if (productEl.inert !== covered) productEl.inert = covered;
+      const productTransform = `translate3d(0, ${reveal.lift.toFixed(2)}px, 0)`;
+      const productOpacity = reveal.opacity.toFixed(4);
+      if (productTransform !== lastProductTransform) {
+        lastProductTransform = productTransform;
+        productEl.style.transform = productTransform;
+      }
+      if (productOpacity !== lastProductOpacity) {
+        lastProductOpacity = productOpacity;
+        productEl.style.opacity = productOpacity;
+      }
       if (done) {
         productEl.style.transform = "";
         productEl.style.opacity = "";
-      } else {
-        productEl.style.transform = `translate3d(0, ${reveal.lift.toFixed(2)}px, 0) scale(${reveal.scale.toFixed(4)})`;
-        productEl.style.opacity = String(reveal.opacity);
+        lastProductTransform = "";
+        lastProductOpacity = "";
       }
-      cueEl.style.opacity = String(1 - Math.min(1, progress / 0.08));
+      const cueText = progress <= 0.001 ? "1" : (1 - Math.min(1, progress / 0.08)).toFixed(4);
+      if (cueText !== lastCue) {
+        lastCue = cueText;
+        cueEl.style.opacity = cueText;
+      }
       cueEl.inert = progress >= 0.08;
-      const canvas = curtainEl.querySelector("canvas");
+      if (!canvas) canvas = curtainEl.querySelector("canvas");
       if (canvas) {
         canvas.dataset.progress = progress.toFixed(4);
         canvas.dataset.phase = vaultPhase(progress);
@@ -149,10 +195,12 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
 
     function measure(force = false) {
       const w = window.innerWidth;
-      if (!force && lastWidth > 0 && Math.abs(w - lastWidth) <= 1) return;
+      const h = window.innerHeight;
+      if (!force && lastWidth > 0 && Math.abs(w - lastWidth) <= 1 && Math.abs(h - lastHeight) <= 1) return;
       lastWidth = w;
+      lastHeight = h;
       runwayTop = stageEl.getBoundingClientRect().top + window.scrollY;
-      distance = Math.max(1, stageEl.offsetHeight - window.innerHeight);
+      distance = Math.max(1, stageEl.offsetHeight - h);
       schedule();
     }
 
@@ -162,7 +210,16 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
       schedule();
     }
 
+    const stampCanvas = () => {
+      const canvas = curtainEl.querySelector("canvas");
+      if (canvas) canvas.dataset.testid = "vault-canvas";
+    };
+    stampCanvas();
+    const canvasObserver = new MutationObserver(stampCanvas);
+    canvasObserver.observe(curtainEl, { childList: true, subtree: true });
+
     measure(true);
+    decodeHero();
     apply(0);
     schedule();
 
@@ -170,12 +227,16 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
     cueEl.addEventListener("click", skipToHero, options);
     window.addEventListener("scroll", schedule, options);
     window.addEventListener("pageshow", schedule, options);
-    window.addEventListener("resize", () => measure(false), options);
+    window.addEventListener("resize", () => measure(true), options);
     window.addEventListener("orientationchange", () => measure(true), options);
+    const runwayObserver = new ResizeObserver(() => measure(true));
+    runwayObserver.observe(stageEl);
 
     return () => {
       disposed = true;
       cancelAnimationFrame(frame);
+      runwayObserver.disconnect();
+      canvasObserver.disconnect();
       events.abort();
       delete root.dataset.vault;
       root.style.removeProperty("--vault-copy");
@@ -195,17 +256,24 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
         <div className={styles.stage} ref={stage} data-testid="vault-curtain" data-phase="unlock">
           <div className={styles.fallback} aria-hidden="true" />
           {live ? (
-            <div className={styles.canvasHost}>
+            <div className={styles.canvasHost} data-painted="false">
               <VaultScene
                 progressRef={progressRef}
                 onReady={() => {
+                  const host = stage.current?.querySelector<HTMLElement>("[data-painted]");
                   const canvas = stage.current?.querySelector("canvas");
-                  if (!canvas) return;
-                  canvas.dataset.testid = "vault-canvas";
-                  canvas.dataset.ready = "true";
-                  canvas.dataset.progress = progressRef.current.toFixed(4);
-                  canvas.setAttribute("role", "img");
-                  canvas.setAttribute("aria-label", "Noir Vault door opening as you scroll");
+                  if (canvas) {
+                    canvas.dataset.testid = "vault-canvas";
+                    canvas.dataset.ready = "true";
+                    canvas.dataset.progress = progressRef.current.toFixed(4);
+                    canvas.setAttribute("role", "img");
+                    canvas.setAttribute("aria-label", "Noir Vault door opening as you scroll");
+                  }
+                  requestAnimationFrame(() => {
+                    requestAnimationFrame(() => {
+                      if (host) host.dataset.painted = "true";
+                    });
+                  });
                 }}
               />
             </div>

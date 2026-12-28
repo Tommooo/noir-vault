@@ -30,7 +30,9 @@ function walk(dir: string): string[] {
 describe("vault scroll mapper", () => {
   it("maps scroll position onto a reversible 0–1 progress value", () => {
     expect(vaultProgress(0, 0, 1000)).toBe(0);
+    expect(vaultProgress(1, 0, 1000)).toBe(0);
     expect(vaultProgress(500, 0, 1000)).toBe(0.5);
+    expect(vaultProgress(999, 0, 1000)).toBe(1);
     expect(vaultProgress(1000, 0, 1000)).toBe(1);
     expect(vaultProgress(200, 0, 1000)).toBe(vaultProgress(200, 0, 1000));
   });
@@ -52,14 +54,18 @@ describe("vault scroll mapper", () => {
 
   it("raises the framed print without a hard cut", () => {
     expect(vaultPrintReveal(0.2).opacity).toBe(0);
+    expect(vaultPrintReveal(0.8).opacity).toBe(0);
+    expect(vaultPrintReveal(0.8).lift).toBe(16);
     expect(vaultPrintReveal(1).opacity).toBe(1);
     expect(vaultPrintReveal(1).scale).toBeCloseTo(1, 5);
-    expect(vaultPrintReveal(0.72).scale).toBeCloseTo(0.94, 5);
+    expect(vaultPrintReveal(0.8).scale).toBeCloseTo(0.985, 5);
   });
 
-  it("holds Act 2 copy until the vault curtain falls below 0.15 opacity", () => {
-    expect(vaultCurtainOpacity(0.9)).toBeGreaterThan(0.15);
-    expect(vaultCopyReveal(0.9)).toBe(0);
+  it("crossfades the vault curtain across the final fifth of the runway", () => {
+    expect(vaultCurtainOpacity(0.8)).toBe(1);
+    expect(vaultCurtainOpacity(0.9)).toBeCloseTo(0.5, 5);
+    expect(vaultCopyReveal(0.8)).toBe(0);
+    expect(vaultCopyReveal(0.9)).toBeCloseTo(0.5, 5);
     expect(vaultCurtainOpacity(1)).toBe(0);
     expect(vaultCopyReveal(1)).toBe(1);
   });
@@ -102,7 +108,15 @@ describe("vault assets", () => {
     expect(scene).toMatch(/Lightformer/);
     expect(scene).toMatch(/resolution=\{256\}/);
     expect(scene).toMatch(/ACESFilmicToneMapping/);
-    expect(scene).toMatch(/dpr=\{\[1, 2\]\}/);
+    expect(scene).toMatch(/dpr=\{\[1\.5, 2\]\}/);
+    expect(scene).toMatch(/gl\.compile/);
+    expect(scene).toMatch(/frameloop="demand"/);
+    expect(scene).toMatch(/antialias: true/);
+    expect(scene).toMatch(/SRGBColorSpace/);
     expect(scene).toMatch(/MeshPhysicalMaterial/);
+    expect(scene).not.toMatch(/EffectComposer/);
+    expect(scene).toMatch(/shadowMap\.enabled = false/);
+    expect(scene).toMatch(/progress >= 1/);
+    expect(scene).toMatch(/visibility = "hidden"/);
   });
 });

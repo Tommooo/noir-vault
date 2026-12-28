@@ -39,6 +39,7 @@ let cached: { key: string; client: Stripe } | null = null;
 export function stripeClient(key: string) {
   if (cached?.key === key) return cached.client;
   const client = new Stripe(key, {
+    apiVersion: "2025-09-30.clover" as Stripe.LatestApiVersion,
     timeout: 12_000,
     maxNetworkRetries: 2,
     httpClient: Stripe.createFetchHttpClient(),

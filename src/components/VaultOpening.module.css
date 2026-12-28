@@ -1,5 +1,5 @@
 .runway {
-  --opening: 280svh;
+  --opening: 230svh;
   position: relative;
   height: var(--opening);
   margin-top: calc(-1 * (var(--header) + var(--safe-top)));
@@ -17,12 +17,13 @@
   position: fixed;
   inset: 0;
   z-index: 15;
-  width: 100%;
+  width: 100vw;
   height: 100svh;
-  overflow: clip;
+  height: 100dvh;
+  overflow: visible;
   pointer-events: none;
   background: #0b0b0c;
-  transform: translateZ(0);
+  transform: translate3d(0, 0, 0);
 }
 
 .canvasHost,
@@ -33,18 +34,29 @@
 
 .canvasHost {
   z-index: 1;
+  opacity: 0;
+  transition: opacity 450ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.canvasHost[data-painted="true"] {
+  opacity: 1;
+}
+
+.canvasHost[data-paused="true"],
+.canvasHost[data-paused="true"] canvas {
+  visibility: hidden;
 }
 
 .canvasHost canvas {
   display: block;
   width: 100% !important;
   height: 100% !important;
+  pointer-events: none;
 }
 
 .fallback {
   z-index: 0;
-  background:
-    radial-gradient(circle at 50% 48%, rgb(28 28 31) 0 18%, rgb(18 18 20) 19% 34%, rgb(22 22 24) 35% 42%, #0b0b0c 58%);
+  background: #0b0b0c;
 }
 
 .cue {
@@ -80,5 +92,9 @@
   .product {
     margin-top: 0;
     padding-top: 0;
+  }
+
+  .canvasHost {
+    transition: none;
   }
 }

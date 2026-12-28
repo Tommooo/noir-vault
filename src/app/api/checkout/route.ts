@@ -66,34 +66,51 @@ export async function POST(request: Request) {
 
   try {
     const stripe = stripeClient(key);
-    const session = await stripe.checkout.sessions.create(
-      {
-        mode: "payment",
-        locale: "en-GB",
-        client_reference_id: id,
-        phone_number_collection: { enabled: true },
-        metadata: { order_id: id, fulfilment: "uk-workshop", stripe_mode: mode },
-        success_url: `${origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
-        cancel_url: `${origin}/?checkout=cancelled`,
-        shipping_address_collection: { allowed_countries: ["GB"] },
-        shipping_options: [
-          {
-            shipping_rate_data: {
-              type: "fixed_amount",
-              display_name: quote.shippingPence === 0 ? "Free UK tracked courier" : "UK mainland courier",
-              fixed_amount: { amount: quote.shippingPence, currency: "gbp" },
-              delivery_estimate: {
-                minimum: { unit: "business_day", value: DELIVERY_DAYS.min },
-                maximum: { unit: "business_day", value: DELIVERY_DAYS.max },
-              },
+    const baseSession = {
+      mode: "payment" as const,
+      locale: "en-GB" as const,
+      client_reference_id: id,
+      phone_number_collection: { enabled: true },
+      metadata: { order_id: id, fulfilment: "uk-workshop", stripe_mode: mode },
+      success_url: `${origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${origin}/?checkout=cancelled`,
+      shipping_address_collection: { allowed_countries: ["GB"] },
+      shipping_options: [
+        {
+          shipping_rate_data: {
+            type: "fixed_amount" as const,
+            display_name: quote.shippingPence === 0 ? "Free UK tracked courier" : "UK mainland courier",
+            fixed_amount: { amount: quote.shippingPence, currency: "gbp" },
+            delivery_estimate: {
+              minimum: { unit: "business_day" as const, value: DELIVERY_DAYS.min },
+              maximum: { unit: "business_day" as const, value: DELIVERY_DAYS.max },
             },
           },
-        ],
-        line_items: stripeLineItems(quote, productImageUrl(origin)),
-        adaptive_pricing: { enabled: false },
-      },
-      { idempotencyKey: checkoutIdempotencyKey() },
-    );
+        },
+      ],
+      line_items: stripeLineItems(quote, productImageUrl(origin)),
+      adaptive_pricing: { enabled: false },
+      payment_method_types: ["card"],
+    };
+    let session;
+    try {
+      session = await stripe.checkout.sessions.create(
+        {
+          ...baseSession,
+          branding_settings: {
+            display_name: "Noir Vault",
+            background_color: "#0A0A0B",
+            button_color: "#C8A96A",
+            border_style: "rectangular",
+          },
+          payment_intent_data: { statement_descriptor: "NOIR VAULT" },
+        },
+        { idempotencyKey: checkoutIdempotencyKey() },
+      );
+    } catch (brandingError) {
+      console.error("Stripe branded checkout rejected optional fields", stripeErrorDiagnostics(brandingError));
+      session = await stripe.checkout.sessions.create(baseSession, { idempotencyKey: checkoutIdempotencyKey() });
+    }
 
     if (!session.url) {
       console.error("Stripe checkout failed", { mode, reason: "missing_session_url" });

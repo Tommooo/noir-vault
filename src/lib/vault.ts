@@ -1,5 +1,5 @@
-export const VAULT_RUNWAY_SVH = 280;
-export const VAULT_DAMP_LAMBDA = 14;
+export const VAULT_RUNWAY_SVH = 230;
+export const VAULT_DAMP_LAMBDA = 18;
 export const VAULT_WHEEL_END = 0.3;
 export const VAULT_DOOR_END = 0.72;
 export const VAULT_WHEEL_RADIANS = Math.PI * 1.25;
@@ -28,6 +28,7 @@ export function damp(current: number, target: number, lambda: number, dt: number
 export function vaultProgress(scrollY: number, runwayTop: number, distance: number) {
   if (distance <= 0) return 1;
   const y = scrollY - runwayTop;
+  if (y <= 1) return 0;
   if (y >= distance - 1) return 1;
   return clamp01(y / distance);
 }
@@ -49,24 +50,29 @@ export function vaultCameraZ(progress: number, startZ = VAULT_CAMERA_START_Z) {
   return startZ + (VAULT_CAMERA_END_Z - startZ) * glide;
 }
 
-export function vaultPrintReveal(progress: number) {
-  const unveil = smoothstep(progress, 0.72, 0.98);
-  return {
-    opacity: unveil,
-    scale: 0.94 + 0.06 * unveil,
-    lift: (1 - unveil) * 18,
-  };
+export type VaultPrintReveal = {
+  opacity: number;
+  scale: number;
+  lift: number;
+};
+
+const printRevealScratch: VaultPrintReveal = { opacity: 0, scale: 0.985, lift: 16 };
+
+export function vaultPrintReveal(progress: number, out: VaultPrintReveal = printRevealScratch) {
+  const unveil = smoothstep(progress, 0.8, 1);
+  out.opacity = unveil;
+  out.scale = 0.985 + 0.015 * unveil;
+  out.lift = (1 - unveil) * 16;
+  return out;
 }
 
 export function vaultCurtainOpacity(progress: number) {
   if (progress >= 1) return 0;
-  return 1 - smoothstep(progress, 0.78, 1);
+  return 1 - smoothstep(progress, 0.8, 1);
 }
 
 export function vaultCopyReveal(progress: number) {
-  const curtain = vaultCurtainOpacity(progress);
-  if (curtain >= 0.15) return 0;
-  return clamp01((0.15 - curtain) / 0.15);
+  return smoothstep(progress, 0.8, 1);
 }
 
 export function vaultPhase(progress: number): "unlock" | "swing" | "glide" | "done" {
