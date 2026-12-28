@@ -103,7 +103,7 @@
 }
 
 .order :global(.kicker) {
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.28em;
 }
 
@@ -122,6 +122,11 @@
 
 .finish {
   display: none;
+}
+
+.finishNote {
+  margin: 12px 0 0;
+  letter-spacing: 0.02em;
 }
 
 .meta {
@@ -186,36 +191,6 @@
   font-weight: 450;
 }
 
-.finishes {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 12px;
-}
-
-.finishes button {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 12px;
-  border: 1px solid var(--line);
-  color: var(--muted);
-}
-
-.finishes button[aria-pressed="true"] {
-  color: var(--ink);
-  border-color: rgb(244 241 234 / 42%);
-}
-
-.swatch {
-  width: 18px;
-  height: 18px;
-  border: 3px solid #2a2a2d;
-  background: #0b0b0c !important;
-  box-shadow: inset 0 0 0 1px rgb(244 241 234 / 18%);
-}
-
 .actions {
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
@@ -242,7 +217,7 @@
 }
 
 .story {
-  padding: clamp(48px, 9svh, 104px) 0 calc(clamp(120px, 18svh, 200px) + 88px + var(--safe-bottom));
+  padding: clamp(28px, 6svh, 72px) 0 calc(clamp(88px, 14svh, 148px) + 72px + var(--safe-bottom));
 }
 
 .guide,
@@ -268,11 +243,11 @@
 
 .guide {
   display: grid;
-  gap: 24px;
+  gap: 18px;
   justify-items: center;
   text-align: center;
-  margin-top: clamp(56px, 10svh, 112px);
-  padding-bottom: calc(88px + var(--safe-bottom));
+  margin-top: clamp(32px, 7svh, 72px);
+  padding-bottom: calc(64px + var(--safe-bottom));
   scroll-margin-top: 12svh;
   scroll-margin-bottom: calc(96px + var(--safe-bottom));
 }
@@ -309,12 +284,19 @@
 }
 
 .sizeCaption {
-  display: block;
+  display: grid;
+  gap: 2px;
   margin-top: 12px;
   color: var(--muted);
-  font-size: clamp(11px, 2.8vw, 13px);
-  letter-spacing: 0.03em;
+  font-size: 12px;
+  letter-spacing: 0.02em;
   line-height: 1.35;
+  text-align: center;
+}
+
+.sizeCaption strong {
+  color: var(--ink);
+  font-weight: 600;
 }
 
 .scaleFrame[data-selected="true"] .preview {
@@ -382,8 +364,8 @@
 }
 
 .craft {
-  margin-top: clamp(48px, 9svh, 96px);
-  padding-bottom: calc(88px + var(--safe-bottom));
+  margin-top: clamp(28px, 6svh, 64px);
+  padding-bottom: calc(64px + var(--safe-bottom));
   text-align: center;
   scroll-margin-top: 12svh;
   scroll-margin-bottom: calc(96px + var(--safe-bottom));
@@ -409,10 +391,10 @@
   align-content: center;
   gap: 8px;
   height: 100%;
-  min-height: 158px;
+  min-height: 132px;
   padding: 16px clamp(12px, 4vw, 20px);
-  background: var(--surface);
-  border: 1px solid var(--line);
+  background: transparent;
+  border-top: 1px solid var(--line);
 }
 
 .specIcon {
@@ -431,12 +413,12 @@
 
 .specs span {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.45;
 }
 
 .close {
-  margin-top: clamp(72px, 12svh, 144px);
+  margin-top: clamp(40px, 8svh, 88px);
 }
 
 .close h2 {
@@ -533,9 +515,12 @@
     margin-bottom: 8px;
   }
 
-  .meta,
-  .finishes {
+  .meta {
     justify-content: flex-start;
+  }
+
+  .finishNote {
+    text-align: left;
   }
 
   .guide,
@@ -566,9 +551,12 @@
   }
 
   .close .meta,
-  .close .finishes,
   .close .delivery {
     justify-content: center;
+  }
+
+  .close .finishNote {
+    text-align: center;
   }
 }
 

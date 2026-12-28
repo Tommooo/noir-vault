@@ -3,6 +3,7 @@ import { DELIVERY_DAYS } from "@/lib/site";
 import {
   normalizeCheckoutItems,
   normalizeStripeKey,
+  productImageUrl,
   stripeLineItems,
   stripeMode,
   type CheckoutItem,
@@ -88,7 +89,8 @@ export async function POST(request: Request) {
             },
           },
         ],
-        line_items: stripeLineItems(quote),
+        line_items: stripeLineItems(quote, productImageUrl(origin)),
+        adaptive_pricing: { enabled: false },
       },
       { idempotencyKey: checkoutIdempotencyKey() },
     );

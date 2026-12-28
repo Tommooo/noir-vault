@@ -8,9 +8,10 @@ import { useBag } from "@/components/BagProvider";
 import FramedPrint from "@/components/FramedPrint";
 import HeroPreload from "@/components/HeroPreload";
 import Reveal from "@/components/Reveal";
+import VaultOpening from "@/components/VaultOpening";
 import { HERO_IMAGE_SIZES, PRODUCT } from "@/lib/artworks";
 import { checkout } from "@/lib/client-checkout";
-import { DEFAULT_FINISH_ID, FINISHES, getFinish, type FinishId } from "@/lib/finishes";
+import { DEFAULT_FINISH_ID, type FinishId } from "@/lib/finishes";
 import { formatGBP } from "@/lib/pricing";
 import { DELIVERY_TIME } from "@/lib/site";
 import { DEFAULT_SIZE_ID, formatDimensions, getSize, overallMm, SIZES, type SizeId } from "@/lib/sizes";
@@ -53,43 +54,11 @@ function SizeToggle({
   );
 }
 
-function FinishToggle({
-  finishId,
-  onSelect,
-  buying,
-  prefix = "",
-}: {
-  finishId: FinishId;
-  onSelect: (id: FinishId) => void;
-  buying: boolean;
-  prefix?: string;
-}) {
-  return (
-    <div className={styles.finishes} role="group" aria-label="Frame finish">
-      {FINISHES.map((finish) => (
-        <button
-          key={finish.id}
-          type="button"
-          data-testid={`${prefix}finish-${finish.id}`}
-          aria-pressed={finishId === finish.id}
-          disabled={buying}
-          onClick={() => onSelect(finish.id)}
-        >
-          <span className={styles.swatch} style={{ background: finish.swatch }} aria-hidden="true" />
-          <span>{finish.label}</span>
-        </button>
-      ))}
-    </div>
-  );
-}
-
 function PurchaseControls({
   buyRef,
   buyLabel,
   sizeId,
-  finishId,
   onSelect,
-  onFinish,
   buying,
   buyNow,
   addToBag,
@@ -99,9 +68,7 @@ function PurchaseControls({
   buyRef: Ref<HTMLButtonElement>;
   buyLabel: string;
   sizeId: SizeId;
-  finishId: FinishId;
   onSelect: (id: SizeId) => void;
-  onFinish: (id: FinishId) => void;
   buying: boolean;
   buyNow: (source: BuySource) => void;
   addToBag: () => void;
@@ -121,7 +88,9 @@ function PurchaseControls({
         </p>
       )}
       <SizeToggle sizeId={sizeId} onSelect={onSelect} buying={buying} prefix={final ? "final-" : ""} />
-      <FinishToggle finishId={finishId} onSelect={onFinish} buying={buying} prefix={final ? "final-" : ""} />
+      <p className={styles.finishNote} data-testid={final ? "final-finish-note" : "finish-note"}>
+        20 mm Matte Black wood frame
+      </p>
       <div className={styles.actions}>
         <button
           ref={buyRef}
@@ -187,7 +156,10 @@ function SizeComparison({
               <FramedPrint sizes={SIZE_GUIDE_SIZES} sizeId={size.id} alt="" />
             </span>
             <span className={styles.sizeCaption}>
-              {size.id === "a4" ? "Small A4" : "Large"} · {size.widthCm} × {size.heightCm} cm · {formatGBP(size.pricePence)}
+              <strong>{size.id === "a4" ? "Small A4" : "Large"}</strong>
+              <span>
+                {size.widthCm} × {size.heightCm} cm · {formatGBP(size.pricePence)}
+              </span>
             </span>
             <span className={styles.calloutX} aria-hidden="true">
               {size.widthCm} cm
@@ -258,7 +230,7 @@ const SPECS = [
 
 export default function ProductShowcase() {
   const [sizeId, setSizeId] = useState<SizeId>(DEFAULT_SIZE_ID);
-  const [finishId, setFinishId] = useState<FinishId>(DEFAULT_FINISH_ID);
+  const [finishId] = useState<FinishId>(DEFAULT_FINISH_ID);
   const [buying, setBuying] = useState(false);
   const [sticky, setSticky] = useState(false);
   const [error, setError] = useState<{ source: BuySource; message: string } | null>(null);
@@ -266,7 +238,6 @@ export default function ProductShowcase() {
   const finalBuy = useRef<HTMLButtonElement>(null);
   const { add } = useBag();
   const size = getSize(sizeId);
-  const finish = getFinish(finishId);
   const item = { artworkId: PRODUCT.slug, size: sizeId, finish: finishId, quantity: 1 };
 
   async function buyNow(source: BuySource) {
@@ -291,10 +262,6 @@ export default function ProductShowcase() {
       setError(null);
       setSizeId(id);
     },
-    onFinish(id: FinishId) {
-      setError(null);
-      setFinishId(id);
-    },
     addToBag() {
       setError(null);
       add(item);
@@ -308,11 +275,12 @@ export default function ProductShowcase() {
     if (!hero || !close) return;
 
     const update = () => {
+      const vaultScrubbing = document.documentElement.dataset.vault === "scrub";
       const heroGone = hero.getBoundingClientRect().bottom <= 0;
       const closeBox = close.getBoundingClientRect();
       const closeNear = closeBox.top < window.innerHeight - 8 && closeBox.bottom > 0;
       const footerNear = footer ? footer.getBoundingClientRect().top < window.innerHeight : false;
-      setSticky(heroGone && !closeNear && !footerNear);
+      setSticky(!vaultScrubbing && heroGone && !closeNear && !footerNear);
     };
 
     update();
@@ -330,7 +298,7 @@ export default function ProductShowcase() {
   }, []);
 
   return (
-    <>
+    <VaultOpening>
       <HeroPreload sizes={HERO_SIZES} />
       <section id="product" className={styles.hero} aria-labelledby="print-title" data-testid="product-hero">
         <div className={styles.scene}>
@@ -338,14 +306,13 @@ export default function ProductShowcase() {
             <div className={`hero-print ${styles.print}`} data-testid="hero-print" data-size={sizeId} data-finish={finishId}>
               <span className={styles.specular} aria-hidden="true" />
               <FramedPrint sizes={HERO_SIZES} priority sizeId={sizeId} finishId={finishId} />
+              <ArtworkViewer />
             </div>
-            <ArtworkViewer />
           </div>
         </div>
         <div className={`buy-dock ${styles.order}`} data-testid="buy-dock">
           <p className="kicker">Framed archival print</p>
           <h1 id="print-title">Millionaire <em>Loading</em></h1>
-          <p className={styles.finish}>{finish.note}</p>
           <PurchaseControls {...controls} buyRef={heroBuy} error={error?.source === "hero" ? error.message : undefined} />
         </div>
       </section>
@@ -355,8 +322,8 @@ export default function ProductShowcase() {
           <Reveal>
             <p className="kicker">True scale</p>
             <h2 id="size-title">Two sizes</h2>
-            <p className={styles.measure}>
-              {size.widthCm} × {size.heightCm} cm print, 20 mm frame
+            <p className={styles.measure} data-testid="size-guide-copy">
+              21 × 30 cm & 50 × 70 cm · 20 mm matte-black frame
             </p>
           </Reveal>
           <Reveal delay={0.08}>
@@ -412,6 +379,6 @@ export default function ProductShowcase() {
         </button>
         {error?.source === "sticky" && <p role="alert" className="alert">{error.message}</p>}
       </div>
-    </>
+    </VaultOpening>
   );
 }

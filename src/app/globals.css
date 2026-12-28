@@ -112,7 +112,7 @@ button {
 }
 
 .kicker {
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.26em;
   text-transform: uppercase;
   font-weight: 600;
@@ -200,9 +200,7 @@ button:active {
   font-size: 14px;
   font-weight: 500;
   border-bottom: 1px solid var(--line);
-  background: rgb(11 11 12 / 94%);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: #0b0b0c;
 }
 
 .brand,
@@ -254,15 +252,15 @@ button:active {
   position: absolute;
   top: 6px;
   right: -2px;
-  min-width: 16px;
-  height: 16px;
+  min-width: 18px;
+  height: 18px;
   padding: 0 4px;
   border-radius: 999px;
   background: var(--ink);
   color: #141210;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
-  line-height: 16px;
+  line-height: 18px;
   text-align: center;
 }
 

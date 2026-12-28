@@ -72,7 +72,24 @@ it("quotes free tracked UK delivery in 3–5 working days in Stripe Checkout", a
     }],
     success_url: "https://example.org/checkout/success?session_id={CHECKOUT_SESSION_ID}",
     cancel_url: "https://example.org/?checkout=cancelled",
+    adaptive_pricing: { enabled: false },
+    line_items: [{
+      price_data: {
+        currency: "gbp",
+        product_data: { images: ["https://example.org/images/v5/og.jpg"] },
+      },
+    }],
   });
+});
+
+it("disables Stripe Adaptive Pricing so Checkout stays in GBP", async () => {
+  vi.stubEnv("STRIPE_SECRET_KEY", "sk_live_mock");
+  create.mockResolvedValue({ url: "https://checkout.stripe.com/c/pay/cs_live_mock" });
+  await POST(new Request("https://example.org/api/checkout", {
+    method: "POST",
+    body: JSON.stringify({ items: [{ artworkId: "millionaire-loading", quantity: 1 }] }),
+  }));
+  expect(create.mock.calls[0][0].adaptive_pricing).toEqual({ enabled: false });
 });
 
 it("builds success and cancel URLs from Origin when the header is present", async () => {
