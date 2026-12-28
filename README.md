@@ -22,9 +22,9 @@ node scripts/build-images.mjs
 
 ## Obsidian Gallery
 
-The storefront opens on the closed Noir Vault door. Scrolling unlocks the wheel, swings the door, and pushes through a gold-lit `#0B0B0C` chamber into the framed Millionaire Loading print, then continues through craft macros and the two-size acquisition. The page sits on a continuous `#0B0B0C` ground. There is no pinned split-door ScrollTrigger. WebGL is off. Reduce Motion skips the vault and lands on the framed print.
+The storefront opens on a real-time WebGL Noir Vault door. Scrolling unlocks the 3D wheel, swings the hinged door, and glides the camera through a gold-lit `#0B0B0C` chamber into the framed Millionaire Loading print, then continues through craft macros and the two-size acquisition. The page sits on a continuous `#0B0B0C` ground. There is no sprite-sheet flipbook, no pinned split-door ScrollTrigger, and no sticky vault curtain. Reduce Motion skips the vault and lands on the framed print.
 
-The opening sequence lives in `public/images/v14/`. Rebuild the bill-free sheets with `node scripts/build-vault-sheets.mjs`.
+Craft macros live in `public/images/craft/`.
 
 ## Tests
 

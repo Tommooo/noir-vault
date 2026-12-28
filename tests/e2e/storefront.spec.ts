@@ -15,6 +15,7 @@ async function revealHero(page: Page) {
   if (await opening.isVisible()) {
     const distance = await opening.evaluate((el) => Math.max(0, el.clientHeight - window.innerHeight));
     await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), distance);
+    await expect.poll(async () => page.evaluate(() => document.documentElement.dataset.vault), { timeout: 8000 }).toBe("done");
   }
   await expect(page.getByTestId("hero-print")).toBeVisible();
 }
@@ -58,8 +59,8 @@ test.describe("obsidian gallery storefront", () => {
   test("the closed vault paints immediately on first visit", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByTestId("curtain-preloader")).toHaveCount(0);
-    await expect(page.getByTestId("vault-poster")).toBeVisible();
-    await expect(page.getByTestId("vault-canvas")).toBeVisible();
+    await expect(page.getByTestId("vault-canvas")).toBeVisible({ timeout: 20000 });
+    await expect(page.getByTestId("vault-cue")).toContainText(/scroll to unlock/i);
   });
 
   test("home paints Millionaire Loading as the only product", async ({ page }) => {

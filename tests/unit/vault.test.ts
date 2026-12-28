@@ -1,22 +1,31 @@
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
 import { getSize, overallMm } from "../../src/lib/sizes";
 import {
-  VAULT_FRAME_COUNT,
-  VAULT_POSTER_SRC,
-  VAULT_SHEET_COUNT,
-  vaultApertureScale,
+  VAULT_CAMERA_END_Z,
+  VAULT_DOOR_RADIANS,
+  VAULT_WHEEL_RADIANS,
+  damp,
+  vaultCameraGlide,
+  vaultCameraZ,
   vaultCopyReveal,
   vaultCurtainOpacity,
-  vaultFrameIndex,
+  vaultDoorAngle,
+  vaultPhase,
   vaultPrintReveal,
   vaultProgress,
-  vaultSheetSrc,
+  vaultWheelAngle,
 } from "../../src/lib/vault";
 
 const root = path.resolve(__dirname, "../..");
+
+function walk(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const next = path.join(dir, entry.name);
+    return entry.isDirectory() ? walk(next) : [next];
+  });
+}
 
 describe("vault scroll mapper", () => {
   it("maps scroll position onto a reversible 0–1 progress value", () => {
@@ -24,25 +33,42 @@ describe("vault scroll mapper", () => {
     expect(vaultProgress(500, 0, 1000)).toBe(0.5);
     expect(vaultProgress(1000, 0, 1000)).toBe(1);
     expect(vaultProgress(200, 0, 1000)).toBe(vaultProgress(200, 0, 1000));
-    expect(vaultFrameIndex(0)).toBe(0);
-    expect(vaultFrameIndex(1)).toBe(VAULT_FRAME_COUNT - 1);
-    expect(vaultFrameIndex(0.45)).toBe(Math.round(0.45 * (VAULT_FRAME_COUNT - 1)));
   });
 
-  it("pushes through the open aperture and raises the framed print without a hard cut", () => {
-    expect(vaultApertureScale(0)).toBe(1);
-    expect(vaultApertureScale(1)).toBeCloseTo(1.35, 5);
+  it("spins the wheel, swings the door, then glides the camera through the aperture", () => {
+    expect(vaultWheelAngle(0)).toBe(0);
+    expect(vaultWheelAngle(0.3)).toBeCloseTo(VAULT_WHEEL_RADIANS, 5);
+    expect(vaultWheelAngle(1)).toBeCloseTo(VAULT_WHEEL_RADIANS, 5);
+    expect(vaultDoorAngle(0.3)).toBe(0);
+    expect(vaultDoorAngle(0.72)).toBeCloseTo(VAULT_DOOR_RADIANS, 5);
+    expect(vaultCameraGlide(0.72)).toBe(0);
+    expect(vaultCameraGlide(1)).toBe(1);
+    expect(vaultCameraZ(1)).toBeCloseTo(VAULT_CAMERA_END_Z, 5);
+    expect(vaultPhase(0.1)).toBe("unlock");
+    expect(vaultPhase(0.5)).toBe("swing");
+    expect(vaultPhase(0.8)).toBe("glide");
+    expect(vaultPhase(1)).toBe("done");
+  });
+
+  it("raises the framed print without a hard cut", () => {
     expect(vaultPrintReveal(0.2).opacity).toBe(0);
     expect(vaultPrintReveal(1).opacity).toBe(1);
     expect(vaultPrintReveal(1).scale).toBeCloseTo(1, 5);
-    expect(vaultPrintReveal(0.74).lift).toBe(28);
+    expect(vaultPrintReveal(0.72).scale).toBeCloseTo(0.94, 5);
   });
 
   it("holds Act 2 copy until the vault curtain falls below 0.15 opacity", () => {
-    expect(vaultCurtainOpacity(0.94)).toBeGreaterThan(0.15);
-    expect(vaultCopyReveal(0.94)).toBe(0);
+    expect(vaultCurtainOpacity(0.9)).toBeGreaterThan(0.15);
+    expect(vaultCopyReveal(0.9)).toBe(0);
     expect(vaultCurtainOpacity(1)).toBe(0);
     expect(vaultCopyReveal(1)).toBe(1);
+  });
+
+  it("damps toward the target without overshooting a settled value", () => {
+    const next = damp(0, 1, 11, 1 / 60);
+    expect(next).toBeGreaterThan(0);
+    expect(next).toBeLessThan(1);
+    expect(damp(0.5, 0.5, 11, 1 / 60)).toBe(0.5);
   });
 });
 
@@ -61,17 +87,22 @@ describe("true-scale comparison", () => {
 });
 
 describe("vault assets", () => {
-  it("ships the instant closed-door poster and six bill-free sprite sheets", () => {
-    expect(VAULT_FRAME_COUNT).toBe(54);
-    expect(VAULT_SHEET_COUNT).toBe(6);
-    expect(VAULT_POSTER_SRC).toBe("/images/v14/frame-000.webp");
-    expect(existsSync(path.join(root, "public/images/v14/frame-000.webp"))).toBe(true);
-    for (let sheet = 0; sheet < VAULT_SHEET_COUNT; sheet += 1) {
-      expect(existsSync(path.join(root, `public${vaultSheetSrc(sheet)}`)), vaultSheetSrc(sheet)).toBe(true);
-    }
-    expect(existsSync(path.join(root, "public/images/v14/sheet-6.webp"))).toBe(false);
-    expect(existsSync(path.join(root, "public/images/v14/macro-mitre.webp"))).toBe(true);
-    expect(existsSync(path.join(root, "public/images/v14/macro-paper.webp"))).toBe(true);
-    expect(existsSync(path.join(root, "public/images/v14/macro-ink.webp"))).toBe(true);
+  it("ships a procedural WebGL vault and no sprite-sheet or video flipbooks", () => {
+    const publicFiles = walk(path.join(root, "public")).map((file) => path.relative(path.join(root, "public"), file));
+    expect(publicFiles.some((file) => /(^|\/)(v13|v14|v15)\//.test(file))).toBe(false);
+    expect(publicFiles.some((file) => /sheet-.*\.webp$/.test(file))).toBe(false);
+    expect(publicFiles.some((file) => /frame-.*\.webp$/.test(file))).toBe(false);
+    expect(publicFiles.some((file) => /vault-open\.mp4$/.test(file))).toBe(false);
+    expect(existsSync(path.join(root, "public/images/craft/macro-mitre.webp"))).toBe(true);
+    expect(existsSync(path.join(root, "public/images/craft/macro-paper.webp"))).toBe(true);
+    expect(existsSync(path.join(root, "public/images/craft/macro-ink.webp"))).toBe(true);
+    expect(existsSync(path.join(root, "scripts/build-vault-sheets.mjs"))).toBe(false);
+    const scene = readFileSync(path.join(root, "src/components/VaultScene.tsx"), "utf8");
+    expect(scene).toMatch(/@react-three\/fiber/);
+    expect(scene).toMatch(/Lightformer/);
+    expect(scene).toMatch(/resolution=\{256\}/);
+    expect(scene).toMatch(/ACESFilmicToneMapping/);
+    expect(scene).toMatch(/dpr=\{\[1, 2\]\}/);
+    expect(scene).toMatch(/MeshPhysicalMaterial/);
   });
 });

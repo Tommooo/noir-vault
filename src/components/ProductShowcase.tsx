@@ -25,17 +25,17 @@ type BuySource = "hero" | "sticky" | "final";
 const MACROS = [
   {
     id: "mitre",
-    src: "/images/v14/macro-mitre.webp",
+    src: "/images/craft/macro-mitre.webp",
     callout: "Mitred 20 mm corner",
   },
   {
     id: "paper",
-    src: "/images/v14/macro-paper.webp",
+    src: "/images/craft/macro-paper.webp",
     callout: "Cotton rag, obsidian blacks",
   },
   {
     id: "ink",
-    src: "/images/v14/macro-ink.webp",
+    src: "/images/craft/macro-ink.webp",
     callout: "Crisp metallic ink",
   },
 ] as const;
