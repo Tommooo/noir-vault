@@ -241,6 +241,12 @@
   max-width: 38rem;
 }
 
+.measure {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+}
+
 .guide {
   display: grid;
   gap: 18px;
@@ -248,7 +254,7 @@
   text-align: center;
   margin-top: clamp(32px, 7svh, 72px);
   padding-bottom: calc(64px + var(--safe-bottom));
-  scroll-margin-top: 12svh;
+  scroll-margin-top: calc(var(--header) + var(--safe-top) + 18px);
   scroll-margin-bottom: calc(96px + var(--safe-bottom));
 }
 

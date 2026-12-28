@@ -85,7 +85,7 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
       };
     }
 
-    const context = canvasEl.getContext("2d", { alpha: false });
+    const context = canvasEl.getContext("2d", { alpha: true });
     if (!context) return;
     const ctx = context;
 
@@ -174,7 +174,10 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
       const ch = canvasEl.height;
       if (cw <= 0 || ch <= 0) return;
 
-      const scale = Math.min(cw / VAULT_FRAME_W, ch / VAULT_FRAME_H);
+      const cover = cw / ch > VAULT_FRAME_W / VAULT_FRAME_H;
+      const scale = cover
+        ? Math.max(cw / VAULT_FRAME_W, ch / VAULT_FRAME_H)
+        : Math.min(cw / VAULT_FRAME_W, ch / VAULT_FRAME_H);
       const dw = VAULT_FRAME_W * scale;
       const dh = VAULT_FRAME_H * scale;
       const dx = (cw - dw) / 2;
@@ -186,24 +189,26 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
         if (key === drawnKey) return;
         const col = hit.cell % VAULT_SHEET_COLS;
         const row = Math.floor(hit.cell / VAULT_SHEET_COLS);
-        ctx.fillStyle = "#0b0b0c";
+        ctx.fillStyle = "#000000";
         ctx.fillRect(0, 0, cw, ch);
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = "high";
         ctx.drawImage(hit.sheet, col * VAULT_FRAME_W, row * VAULT_FRAME_H, VAULT_FRAME_W, VAULT_FRAME_H, dx, dy, dw, dh);
         drawnKey = key;
         canvasEl.dataset.frame = String(hit.frameIndex);
+        canvasEl.dataset.ready = "true";
         return;
       }
 
       if (poster && drawnKey !== `poster:${cw}x${ch}`) {
-        ctx.fillStyle = "#0b0b0c";
+        ctx.fillStyle = "#000000";
         ctx.fillRect(0, 0, cw, ch);
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = "high";
         ctx.drawImage(poster, 0, 0, VAULT_FRAME_W, VAULT_FRAME_H, dx, dy, dw, dh);
         drawnKey = `poster:${cw}x${ch}`;
         canvasEl.dataset.frame = "0";
+        canvasEl.dataset.ready = "true";
       }
     }
 

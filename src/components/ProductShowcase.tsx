@@ -323,7 +323,8 @@ export default function ProductShowcase() {
             <p className="kicker">True scale</p>
             <h2 id="size-title">Two sizes</h2>
             <p className={styles.measure} data-testid="size-guide-copy">
-              21 × 30 cm & 50 × 70 cm · 20 mm matte-black frame
+              <span>21 × 30 cm & 50 × 70 cm</span>
+              <span>20 mm matte-black frame</span>
             </p>
           </Reveal>
           <Reveal delay={0.08}>

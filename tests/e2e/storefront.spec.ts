@@ -67,7 +67,8 @@ test.describe("obsidian gallery storefront", () => {
     await expect(page.getByTestId("hero-print").locator("img").first()).toBeVisible();
     await expect(page.getByRole("heading", { name: "Millionaire Loading" }).first()).toBeVisible();
     await expect(page.getByTestId("live-price")).toHaveText("£169");
-    await expect(page.getByTestId("size-guide-copy")).toHaveText("21 × 30 cm & 50 × 70 cm · 20 mm matte-black frame");
+    await expect(page.getByTestId("size-guide-copy")).toContainText("21 × 30 cm & 50 × 70 cm");
+    await expect(page.getByTestId("size-guide-copy")).toContainText("20 mm matte-black frame");
     await expect(page.getByTestId("hero-print")).toHaveAttribute("data-size", "50x70");
     await expect(page.getByTestId("hero-print")).toHaveAttribute("data-finish", "matte-black");
     await expect(page.getByTestId("dimension-indicator")).toContainText("50 × 70 cm");
