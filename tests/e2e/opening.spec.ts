@@ -79,7 +79,7 @@ test("a second tap during playback skips cleanly to the framed hero", async ({ p
   await page.waitForFunction(() => document.documentElement.dataset.vault === "locked");
   await page.getByTestId("vault-cue").click();
   await expect(page.getByTestId("vault-opening")).toHaveAttribute("data-phase", "playing");
-  await page.waitForTimeout(220);
+  await page.waitForTimeout(650);
   await page.getByTestId("vault-opening").evaluate((node) => {
     const el = node as HTMLElement;
     el.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true, clientX: 80, clientY: 240, pointerId: 2, pointerType: "touch" }));
@@ -89,6 +89,22 @@ test("a second tap during playback skips cleanly to the framed hero", async ({ p
   await expect(page.getByTestId("hero-print")).toBeVisible();
   await expect(page.getByTestId("buy-now")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.dataset.vault)).toBe("done");
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});
+
+test("a single wheel flick starts playback and does not auto-skip", async ({ page, browserName }) => {
+  test.skip(browserName === "webkit", "desktop wheel only");
+  await page.goto("/");
+  await page.waitForFunction(() => document.documentElement.dataset.vault === "locked");
+  await page.mouse.wheel(0, 120);
+  await expect(page.getByTestId("vault-opening")).toHaveAttribute("data-phase", "playing");
+  for (let i = 0; i < 8; i += 1) {
+    await page.mouse.wheel(0, 80);
+    await page.waitForTimeout(40);
+  }
+  await expect(page.getByTestId("vault-opening")).toHaveAttribute("data-phase", /playing|revealing/);
+  await expect(page.getByTestId("vault-opening")).toBeVisible();
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
 });
 
 test("a downward swipe starts the opening", async ({ page, browserName }) => {

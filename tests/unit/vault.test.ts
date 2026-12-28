@@ -1,9 +1,11 @@
-import { existsSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   VAULT_DISSOLVE_MS,
   VAULT_DURATION_MS,
+  VAULT_REVEAL_AT_MS,
+  VAULT_SKIP_ARM_MS,
   VAULT_POSTER_AVIF,
   VAULT_POSTER_SRC,
   VAULT_VIDEO_SRC,
@@ -29,7 +31,11 @@ describe("vault trigger helpers", () => {
     expect(shouldSkipPlayback("revealing", true)).toBe(true);
     expect(VAULT_DURATION_MS).toBeGreaterThanOrEqual(1800);
     expect(VAULT_DURATION_MS).toBeLessThanOrEqual(2400);
-    expect(VAULT_DISSOLVE_MS).toBeGreaterThan(0);
+    expect(VAULT_REVEAL_AT_MS).toBeGreaterThanOrEqual(1450);
+    expect(VAULT_REVEAL_AT_MS).toBeLessThanOrEqual(1600);
+    expect(VAULT_DISSOLVE_MS).toBeGreaterThanOrEqual(350);
+    expect(VAULT_DISSOLVE_MS).toBeLessThanOrEqual(450);
+    expect(VAULT_SKIP_ARM_MS).toBeGreaterThanOrEqual(600);
   });
 });
 
@@ -41,5 +47,6 @@ describe("vault assets", () => {
     expect(existsSync(path.join(root, "public/images/v15/frame-000.webp"))).toBe(true);
     expect(existsSync(path.join(root, "public/images/v15/frame-000.avif"))).toBe(true);
     expect(existsSync(path.join(root, "public/videos/vault-open.mp4"))).toBe(true);
+    expect(statSync(path.join(root, "public/videos/vault-open.mp4")).size).toBeLessThan(1.8 * 1024 * 1024);
   });
 });

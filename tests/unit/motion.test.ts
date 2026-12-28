@@ -12,6 +12,8 @@ describe("gallery motion", () => {
     expect(scroll).toMatch(/syncTouch: false/);
     expect(scroll).toMatch(/smoothWheel: true/);
     expect(scroll).toMatch(/ignoreMobileResize: true/);
+    expect(scroll).toMatch(/data-vault/);
+    expect(scroll).toMatch(/lenis\.stop\(\)/);
     expect(motion).toMatch(/pointer: coarse/);
     expect(motion).toMatch(/prefers-reduced-motion/);
   });
@@ -33,8 +35,11 @@ describe("gallery motion", () => {
     expect(vaultLib).not.toMatch(/bill-flat\.png/);
     expect(vault).not.toMatch(/bill-flat/);
     expect(vault).not.toMatch(/ScrollTrigger/);
+    expect(vault).toMatch(/window\.scrollTo\(0,\s*0\)/);
     expect(vault).not.toMatch(/window\.scrollY/);
     expect(css).toMatch(/100svh/);
+    expect(css).toMatch(/object-fit:\s*contain/);
+    expect(css).not.toMatch(/object-fit:\s*cover/);
     expect(css).toMatch(/prefers-reduced-motion:\s*reduce/);
     expect(css).not.toMatch(/220svh/);
     expect(reveal).toMatch(/IntersectionObserver/);

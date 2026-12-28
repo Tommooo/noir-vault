@@ -9,6 +9,7 @@ import {
   VAULT_PLAYBACK_WATCHDOG_MS,
   VAULT_POSTER_AVIF,
   VAULT_POSTER_SRC,
+  VAULT_REVEAL_AT_MS,
   VAULT_SKIP_ARM_MS,
   VAULT_VIDEO_SRC,
   isDownwardSwipe,
@@ -91,6 +92,7 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
       productEl.inert = false;
       productEl.style.opacity = "";
       productEl.style.transform = "";
+      window.scrollTo(0, 0);
       try {
         sessionStorage.setItem("nv.vault", "1");
       } catch {
@@ -149,7 +151,7 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
         } catch {
           /* ignore seek errors */
         }
-        if (elapsed >= VAULT_DURATION_MS - 40) {
+        if (elapsed >= VAULT_REVEAL_AT_MS) {
           beginReveal();
           return;
         }
@@ -238,14 +240,9 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
 
     function onWheel(event: WheelEvent) {
       if (phase === "done") return;
+      event.preventDefault();
       if (phase === "idle" && event.deltaY > 2) {
-        event.preventDefault();
         startPlayback();
-        return;
-      }
-      if (shouldSkipPlayback(phase, skipArmed) && Math.abs(event.deltaY) > 2) {
-        event.preventDefault();
-        completeReveal();
       }
     }
 
@@ -257,7 +254,7 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
     }
 
     const onTimeUpdate = () => {
-      if (phase === "playing" && videoEl.currentTime >= VAULT_DURATION_MS / 1000 - VAULT_DISSOLVE_MS / 1000) {
+      if (phase === "playing" && videoEl.currentTime >= VAULT_REVEAL_AT_MS / 1000) {
         beginReveal();
       }
     };

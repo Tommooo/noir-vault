@@ -19,7 +19,7 @@ async function revealHero(page: Page) {
   if ((await page.evaluate(() => document.documentElement.dataset.vault)) !== "done") {
     const cue = page.getByTestId("vault-cue");
     if (await cue.isVisible()) await cue.click();
-    await page.waitForTimeout(220);
+    await page.waitForTimeout(650);
     if (await opening.isVisible()) {
       await opening.evaluate((node) => {
         const el = node as HTMLElement;

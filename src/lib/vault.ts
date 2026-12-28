@@ -4,9 +4,10 @@ export const VAULT_POSTER_SRC = "/images/v15/frame-000.webp";
 export const VAULT_POSTER_AVIF = "/images/v15/frame-000.avif";
 export const VAULT_VIDEO_SRC = "/videos/vault-open.mp4";
 export const VAULT_DURATION_MS = 2000;
-export const VAULT_DISSOLVE_MS = 280;
+export const VAULT_REVEAL_AT_MS = 1520;
+export const VAULT_DISSOLVE_MS = 400;
 export const VAULT_SWIPE_PX = 18;
-export const VAULT_SKIP_ARM_MS = 160;
+export const VAULT_SKIP_ARM_MS = 600;
 export const VAULT_PLAYBACK_WATCHDOG_MS = 520;
 
 export function isDownwardSwipe(startY: number, currentY: number, threshold = VAULT_SWIPE_PX) {
