@@ -13,6 +13,10 @@ function dialogOpen() {
   return Boolean(document.querySelector("dialog[open]"));
 }
 
+function vaultLocked() {
+  return document.documentElement.dataset.vault === "locked";
+}
+
 export default function SmoothScroll() {
   useEffect(() => {
     ScrollTrigger.config({ ignoreMobileResize: true });
@@ -48,15 +52,16 @@ export default function SmoothScroll() {
     gsap.ticker.lagSmoothing(0);
 
     const syncLock = () => {
-      if (dialogOpen()) lenis.stop();
+      if (dialogOpen() || vaultLocked()) lenis.stop();
       else lenis.start();
     };
     const observer = new MutationObserver(syncLock);
     observer.observe(document.documentElement, {
       subtree: true,
       attributes: true,
-      attributeFilter: ["open"],
+      attributeFilter: ["open", "data-vault"],
     });
+    syncLock();
 
     const onResize = () => {
       lenis.resize();

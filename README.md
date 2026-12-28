@@ -22,9 +22,9 @@ node scripts/build-images.mjs
 
 ## Obsidian Gallery
 
-The storefront opens on the closed Noir Vault door. Native iPhone scroll (Lenis on desktop wheel only) spins the wheel, swings the door, and pours photographic $100 bills before a seamless reveal of the framed Millionaire Loading print. The page sits on a continuous `#0B0B0C` ground. There is no pinned split-door ScrollTrigger. WebGL is off. Reduce Motion skips the vault and lands on the framed print.
+The storefront opens on the closed Noir Vault door. One swipe or tap plays a 2-second 1080p 60fps opening: the wheel spins, the door swings, and photographic $100 bills burst out before a seamless reveal of the framed Millionaire Loading print. Native scrolling then continues into the storefront. The page sits on a continuous `#0B0B0C` ground. There is no pinned split-door ScrollTrigger. WebGL is off. Reduce Motion skips the vault and lands on the framed print.
 
-Vault frames live in `public/images/v14/`. Rebuild them from the v12 1080p sequence with `node scripts/build-vault-sheets.mjs`.
+The opening video lives at `public/videos/vault-open.mp4`. Rebuild it from the v12 1080p sequence with `node scripts/build-vault-video.mjs`.
 
 ## Tests
 

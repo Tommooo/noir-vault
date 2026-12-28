@@ -1,21 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
 
-async function scroll(page: Page, top: number) {
-  await page.evaluate(async (y) => {
-    window.scrollTo({ top: y, behavior: "instant" });
-    await new Promise(requestAnimationFrame);
-    await new Promise(requestAnimationFrame);
-  }, top);
-}
-
-async function frame(page: Page) {
-  return page.getByTestId("vault-canvas").evaluate((c) => Number((c as HTMLCanvasElement).dataset.frame));
-}
-
-async function openingDistance(page: Page) {
-  return page.locator("#vault-opening").evaluate((el) => el.clientHeight - window.innerHeight);
-}
-
 async function artworkCount(page: Page) {
   return page.locator("[data-testid='hero-print'] img[src*='millionaire-loading'], [data-testid='hero-print'] img[srcset*='millionaire-loading']").evaluateAll((images) =>
     images.filter((image) => {
@@ -27,43 +11,54 @@ async function artworkCount(page: Page) {
   );
 }
 
+async function swipeDown(page: Page) {
+  await page.getByTestId("vault-opening").evaluate((node) => {
+    const el = node as HTMLElement;
+    const fire = (type: string, y: number) => {
+      el.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          cancelable: true,
+          clientX: 120,
+          clientY: y,
+          pointerId: 1,
+          pointerType: "touch",
+        }),
+      );
+    };
+    fire("pointerdown", 520);
+    fire("pointermove", 470);
+    fire("pointerup", 470);
+  });
+}
+
 test("frame 0 of the closed vault paints immediately", async ({ page }) => {
   await page.goto("/");
+  await page.waitForFunction(() => document.documentElement.dataset.vault === "locked");
   await expect(page.getByTestId("curtain-preloader")).toHaveCount(0);
   await expect(page.getByTestId("vault-poster")).toBeVisible();
-  await expect(page.getByTestId("vault-canvas")).toBeVisible();
-  await expect.poll(() => frame(page)).toBe(0);
+  await expect(page.getByTestId("vault-video")).toBeVisible();
+  await expect(page.getByTestId("vault-cue")).toContainText(/scroll or tap to open/i);
+  await expect(page.getByTestId("vault-bills")).toHaveCount(0);
+  await expect(page.locator("img[src*='bill-flat'], img[src*='bill-curled']")).toHaveCount(0);
   await expect(page.getByTestId("vault-door-left")).toHaveCount(0);
   await expect(page.locator(".pin-spacer")).toHaveCount(0);
+  const opening = await page.getByTestId("vault-opening").boundingBox();
+  expect(opening).toBeTruthy();
+  expect(opening!.height).toBeLessThanOrEqual(page.viewportSize()!.height + 2);
 });
 
-test("the vault sequence scrubs forward, pours bills, rewinds, and reveals an intact framed print", async ({ page }) => {
+test("one tap plays the vault opening and reveals an intact framed print", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
+  await page.waitForFunction(() => document.documentElement.dataset.vault === "locked");
   await page.evaluate(() => document.fonts.ready);
 
-  const distance = await openingDistance(page);
-  expect(distance).toBeGreaterThan(page.viewportSize()!.height);
-  await expect.poll(() => frame(page)).toBe(0);
-
-  await scroll(page, distance * 0.42);
-  await expect.poll(() => frame(page)).toBe(Math.round(0.42 * 80));
-  await expect(page.getByTestId("vault-curtain")).toBeVisible();
-
-  await scroll(page, distance * 0.7);
-  await expect.poll(() => frame(page)).toBe(Math.round(0.7 * 80));
-  await expect
-    .poll(async () =>
-      page.getByTestId("vault-bills").locator("img").evaluateAll((nodes) =>
-        nodes.some((node) => Number(getComputedStyle(node).opacity) > 0.2),
-      ),
-    )
-    .toBe(true);
-
-  await scroll(page, distance);
-  await expect(page.getByTestId("vault-curtain")).toBeHidden();
-  await expect(page.getByTestId("hero-print")).toBeVisible();
+  await page.getByTestId("vault-cue").click();
+  await expect(page.getByTestId("vault-opening")).toHaveAttribute("data-phase", /playing|revealing/);
+  await expect(page.getByTestId("hero-print")).toBeVisible({ timeout: 4000 });
+  await expect(page.getByTestId("vault-opening")).toBeHidden();
   await expect(page.getByRole("heading", { name: "Millionaire Loading" }).first()).toBeVisible();
   await expect(page.getByTestId("buy-now")).toBeVisible();
   expect(await artworkCount(page)).toBe(1);
@@ -73,27 +68,62 @@ test("the vault sequence scrubs forward, pours bills, rewinds, and reveals an in
   expect(printBox!.height).toBeGreaterThan(180);
   expect(printBox!.width).toBeGreaterThan(120);
 
-  await scroll(page, distance * 0.7);
-  await expect(page.getByTestId("vault-curtain")).toBeVisible();
-  await expect.poll(() => frame(page)).toBe(Math.round(0.7 * 80));
-
-  await scroll(page, distance * 0.42);
-  await expect.poll(() => frame(page)).toBe(Math.round(0.42 * 80));
-
-  await scroll(page, 0);
-  await expect.poll(() => frame(page)).toBe(0);
-  await expect(page.getByTestId("vault-cue")).toHaveCSS("opacity", "1");
-
-  await scroll(page, distance);
-  await expect(page.getByTestId("hero-print")).toBeVisible();
-  expect(await artworkCount(page)).toBe(1);
+  await page.evaluate(() => window.scrollTo({ top: 720, behavior: "instant" }));
+  await expect(page.getByTestId("size-guide-copy")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
   expect(errors).toEqual([]);
+});
+
+test("a second tap during playback skips cleanly to the framed hero", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForFunction(() => document.documentElement.dataset.vault === "locked");
+  await page.getByTestId("vault-cue").click();
+  await expect(page.getByTestId("vault-opening")).toHaveAttribute("data-phase", "playing");
+  await page.waitForTimeout(650);
+  await page.getByTestId("vault-opening").evaluate((node) => {
+    const el = node as HTMLElement;
+    el.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true, clientX: 80, clientY: 240, pointerId: 2, pointerType: "touch" }));
+    el.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, clientX: 80, clientY: 240 }));
+  });
+  await expect(page.getByTestId("vault-opening")).toBeHidden({ timeout: 1500 });
+  await expect(page.getByTestId("hero-print")).toBeVisible();
+  await expect(page.getByTestId("buy-now")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.dataset.vault)).toBe("done");
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});
+
+test("a single wheel flick starts playback and does not auto-skip", async ({ page, browserName }) => {
+  test.skip(browserName === "webkit", "desktop wheel only");
+  await page.goto("/");
+  await page.waitForFunction(() => document.documentElement.dataset.vault === "locked");
+  await page.mouse.wheel(0, 120);
+  await expect(page.getByTestId("vault-opening")).toHaveAttribute("data-phase", "playing");
+  for (let i = 0; i < 8; i += 1) {
+    await page.mouse.wheel(0, 80);
+    await page.waitForTimeout(40);
+  }
+  await expect(page.getByTestId("vault-opening")).toHaveAttribute("data-phase", /playing|revealing/);
+  await expect(page.getByTestId("vault-opening")).toBeVisible();
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});
+
+test("a downward swipe starts the opening", async ({ page, browserName }) => {
+  await page.goto("/");
+  await page.waitForFunction(() => document.documentElement.dataset.vault === "locked");
+  if (browserName === "webkit") {
+    await swipeDown(page);
+  } else {
+    await page.mouse.wheel(0, 80);
+  }
+  await expect(page.getByTestId("vault-opening")).toHaveAttribute("data-phase", /playing|revealing/);
+  await expect(page.getByTestId("vault-opening")).toBeHidden({ timeout: 4000 });
+  await expect(page.getByTestId("hero-print")).toBeVisible();
 });
 
 test("reduced motion jumps cleanly to the revealed framed poster", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
+  await page.waitForFunction(() => document.documentElement.dataset.vault === "done");
   await expect(page.getByTestId("vault-opening")).toBeHidden();
   await expect(page.getByTestId("hero-print")).toBeVisible();
   await expect(page.getByTestId("buy-now")).toBeVisible();
