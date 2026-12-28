@@ -304,7 +304,9 @@ test.describe("trust, legal, and technical pages", () => {
     await expect(footer.locator("nav")).toHaveText(/Privacy\s*·\s*Terms\s*·\s*Returns\s*·\s*Shipping/);
     await expect(footer).toHaveCSS("border-top-width", "1px");
     for (const path of ["/privacy", "/terms", "/returns", "/shipping"]) {
-      await page.locator(".site-footer").getByRole("link", { name: new RegExp(path.slice(1), "i") }).click();
+      const link = page.locator(".site-footer").getByRole("link", { name: new RegExp(path.slice(1), "i") });
+      await link.scrollIntoViewIfNeeded();
+      await link.click();
       await expect(page).toHaveURL(new RegExp(`${path}$`));
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expectNoSupplierLeak(page);
