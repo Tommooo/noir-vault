@@ -30,10 +30,12 @@ describe("gallery motion", () => {
     expect(reveal).toMatch(/prefersReducedMotion/);
   });
 
-  it("keeps the curtain preloader short and reduced-motion safe", () => {
-    const curtain = readFileSync(path.join(root, "src/components/CurtainPreloader.tsx"), "utf8");
-    expect(curtain).toMatch(/prefersReducedMotion/);
-    expect(curtain).toMatch(/MAX_MS = 820/);
-    expect(curtain).toMatch(/curtain-preloader/);
+  it("paints the framed hero immediately without a blocking curtain", () => {
+    const layout = readFileSync(path.join(root, "src/app/layout.tsx"), "utf8");
+    const showcase = readFileSync(path.join(root, "src/components/ProductShowcase.module.css"), "utf8");
+    expect(layout).not.toMatch(/CurtainPreloader/);
+    expect(existsSync(path.join(root, "src/components/CurtainPreloader.tsx"))).toBe(false);
+    expect(showcase).toMatch(/hero-phase 180ms/);
+    expect(showcase).not.toMatch(/canvas/);
   });
 });

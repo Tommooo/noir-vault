@@ -8,11 +8,13 @@ export default function FramedPrint({
   priority = false,
   sizeId = "50x70",
   finishId = DEFAULT_FINISH_ID,
+  alt,
 }: {
   sizes: string;
   priority?: boolean;
   sizeId?: SizeId;
   finishId?: FinishId;
+  alt?: string;
 }) {
   const { widthMm, heightMm } = overallMm(getSize(sizeId));
   const finish = getFinish(finishId);
@@ -30,7 +32,7 @@ export default function FramedPrint({
       }}
     >
       <div className={styles.glass}>
-        <Picture sizes={sizes} priority={priority} />
+        <Picture sizes={sizes} priority={priority} alt={alt} />
       </div>
     </div>
   );

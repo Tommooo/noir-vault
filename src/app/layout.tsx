@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { BagProvider } from "@/components/BagProvider";
 import BagChrome from "@/components/BagChrome";
-import CurtainPreloader from "@/components/CurtainPreloader";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import SmoothScroll from "@/components/SmoothScroll";
@@ -75,7 +74,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <BagProvider>
           <SmoothScroll />
           <ViewportSync />
-          <CurtainPreloader />
           <div className="app-shell">
             <SiteHeader />
             {children}

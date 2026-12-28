@@ -4,10 +4,12 @@ export default function Picture({
   sizes,
   priority = false,
   className,
+  alt = PRODUCT.alt,
 }: {
   sizes: string;
   priority?: boolean;
   className?: string;
+  alt?: string;
 }) {
   return (
     <picture className={className}>
@@ -16,7 +18,7 @@ export default function Picture({
       <img
         src="/images/v5/millionaire-loading-v5-1280.webp"
         srcSet={heroPosterSrcSet()}
-        alt={PRODUCT.alt}
+        alt={alt}
         width={PRODUCT.width}
         height={PRODUCT.height}
         sizes={sizes}

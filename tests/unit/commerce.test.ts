@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { restoreBag, addBagLine, lineKey } from "../../src/lib/bag";
-import { normalizeCheckoutItems, stripeLineItems, skuFor } from "../../src/lib/checkout";
+import { normalizeCheckoutItems, stripeLineItems, skuFor, stripeMode } from "../../src/lib/checkout";
 import { toFulfilmentCsv } from "../../src/lib/fulfilment-csv";
 import { isPurchasableFinish } from "../../src/lib/finishes";
 import { isSizeAvailable, PRODUCT } from "../../src/lib/artworks";
@@ -12,6 +12,14 @@ describe("pricing", () => {
       ["a4", 5900],
       ["50x70", 16900],
     ]);
+  });
+});
+
+describe("stripe mode", () => {
+  it("treats live secret and restricted keys as live after trimming", () => {
+    expect(stripeMode("sk_live_abc")).toBe("live");
+    expect(stripeMode(" rk_live_abc ")).toBe("live");
+    expect(stripeMode("sk_test_abc")).toBe("test");
   });
 });
 
