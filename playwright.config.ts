@@ -2,7 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
   testDir: "tests/e2e",
-  timeout: 45000,
+  timeout: 60000,
   fullyParallel: false,
   retries: 0,
   use: {

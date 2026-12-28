@@ -92,7 +92,11 @@ export function normalizeCheckoutItems(items: CheckoutItem[]): CheckoutBuild {
   return { ok: true, quote: quoteCart(input), lines: [...merged.values()] };
 }
 
-export function stripeLineItems(quote: CartQuote) {
+export function productImageUrl(origin: string) {
+  return `${origin.replace(/\/$/, "")}/images/v5/og.jpg`;
+}
+
+export function stripeLineItems(quote: CartQuote, imageUrl?: string) {
   return quote.lines.map((line) => {
     const finish = isFinishId(line.finishId) ? getFinish(line.finishId) : getFinish(DEFAULT_FINISH_ID);
     return {
@@ -103,6 +107,7 @@ export function stripeLineItems(quote: CartQuote) {
         product_data: {
           name: `${line.name} — ${line.sizeLabel} · ${line.finishLabel}`,
           description: `Archival pigment print, ${finish.moulding}, no mount, Clarity+ acrylic. Print ${line.widthMm}×${line.heightMm}mm.`,
+          ...(imageUrl ? { images: [imageUrl] } : {}),
           metadata: {
             sku: skuFor(line.slug, line.sizeId, line.finishId),
             artwork_id: line.slug,

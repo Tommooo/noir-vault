@@ -22,7 +22,9 @@ node scripts/build-images.mjs
 
 ## Obsidian Gallery
 
-The storefront opens immediately on a single framed Millionaire Loading print on a continuous `#0B0B0C` ground. Scrolling is native on iPhone, with Lenis reserved for desktop wheel smoothing. Sections phase in with IntersectionObserver opacity and transform. There is no pinned split-door ScrollTrigger. WebGL is off. Reduce Motion skips the phase-ins.
+The storefront opens on the closed Noir Vault door. Native iPhone scroll (Lenis on desktop wheel only) spins the wheel, swings the door, and pours photographic $100 bills before a seamless reveal of the framed Millionaire Loading print. The page sits on a continuous `#0B0B0C` ground. There is no pinned split-door ScrollTrigger. WebGL is off. Reduce Motion skips the vault and lands on the framed print.
+
+Vault frames live in `public/images/v14/`. Rebuild them from the v12 1080p sequence with `node scripts/build-vault-sheets.mjs`.
 
 ## Tests
 
@@ -40,6 +42,6 @@ Copy `.env.example` to `.env.local` and set `STRIPE_SECRET_KEY`.
 
 `POST /api/checkout` accepts `{ "items": [{ "artworkId", "size", "finish", "quantity" }] }`, looks up the print, size, and finish on the server, prices in GBP pence, and returns `{ "url" }` for Stripe Checkout. Sizes are `a4` and `50x70`. If `size` is omitted, checkout defaults to 50×70 cm. SKUs are `NV-millionaire-loading-a4-matte-black` and `NV-millionaire-loading-50x70-matte-black`.
 
-Without the key, checkout returns 503 and the bag explains that Stripe is not configured. `sk_test_` and `rk_test_` keys are reported as Stripe test mode. `sk_live_` and `rk_live_` keys are reported as live mode.
+Without the key, checkout returns 503 and the bag explains that Stripe is not configured. `sk_test_` and `rk_test_` keys are reported as Stripe test mode. `sk_live_` and `rk_live_` keys are reported as live mode. Checkout Sessions disable Adaptive Pricing so totals stay in GBP, and line items include the Millionaire Loading artwork image. `GET /api/health` returns `{ "ok": true }` for Render health checks.
 
 Customer order confirmation does not expose a fulfilment CSV. Internal workshop export helpers, if used, stay off the public storefront.
