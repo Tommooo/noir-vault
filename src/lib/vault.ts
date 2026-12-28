@@ -1,23 +1,49 @@
-export const VAULT_FRAME_W = 1080;
-export const VAULT_FRAME_H = 1920;
-export const VAULT_POSTER_SRC = "/images/v15/frame-000.webp";
-export const VAULT_POSTER_AVIF = "/images/v15/frame-000.avif";
-export const VAULT_VIDEO_SRC = "/videos/vault-open.mp4";
-export const VAULT_DURATION_MS = 2000;
-export const VAULT_REVEAL_AT_MS = 1520;
-export const VAULT_DISSOLVE_MS = 400;
-export const VAULT_SWIPE_PX = 18;
-export const VAULT_SKIP_ARM_MS = 600;
-export const VAULT_PLAYBACK_WATCHDOG_MS = 520;
+export const VAULT_FRAME_COUNT = 54;
+export const VAULT_FRAME_W = 810;
+export const VAULT_FRAME_H = 1440;
+export const VAULT_SHEET_COLS = 3;
+export const VAULT_SHEET_ROWS = 3;
+export const VAULT_FRAMES_PER_SHEET = VAULT_SHEET_COLS * VAULT_SHEET_ROWS;
+export const VAULT_SHEET_COUNT = 6;
+export const VAULT_POSTER_SRC = "/images/v14/frame-000.webp";
 
-export function isDownwardSwipe(startY: number, currentY: number, threshold = VAULT_SWIPE_PX) {
-  return startY - currentY >= threshold;
+export function clamp01(value: number) {
+  return Math.max(0, Math.min(1, value));
 }
 
-export function isTap(startX: number, startY: number, endX: number, endY: number, slop = 12) {
-  return Math.hypot(endX - startX, endY - startY) <= slop;
+export function smoothstep(progress: number, start: number, end: number) {
+  const t = clamp01((progress - start) / (end - start || 1));
+  return t * t * (3 - 2 * t);
 }
 
-export function shouldSkipPlayback(phase: "idle" | "playing" | "revealing" | "done", skipArmed: boolean) {
-  return skipArmed && (phase === "playing" || phase === "revealing");
+export function vaultSheetSrc(sheet: number) {
+  return `/images/v14/sheet-${sheet}.webp`;
+}
+
+export function vaultProgress(scrollY: number, runwayTop: number, distance: number) {
+  if (distance <= 0) return 1;
+  const y = scrollY - runwayTop;
+  if (y >= distance - 1) return 1;
+  return clamp01(y / distance);
+}
+
+export function vaultFrameIndex(progress: number, frameCount = VAULT_FRAME_COUNT) {
+  return Math.round(clamp01(progress) * (frameCount - 1));
+}
+
+export function vaultSheetIndex(frame: number) {
+  return Math.min(VAULT_SHEET_COUNT - 1, Math.floor(frame / VAULT_FRAMES_PER_SHEET));
+}
+
+export function vaultApertureScale(progress: number) {
+  return 1 + 0.35 * smoothstep(progress, 0.68, 1);
+}
+
+export function vaultPrintReveal(progress: number) {
+  const unveil = smoothstep(progress, 0.74, 0.98);
+  return {
+    opacity: unveil,
+    scale: 0.86 + 0.14 * unveil,
+    lift: (1 - unveil) * 28,
+  };
 }

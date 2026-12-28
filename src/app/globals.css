@@ -2,7 +2,7 @@
   --bg: #0b0b0c;
   --surface: #121214;
   --ink: #f4f1ea;
-  --muted: #9c9890;
+  --muted: #9c9488;
   --line: rgb(244 241 234 / 14%);
   --display: var(--serif), "Times New Roman", serif;
   --edge: clamp(18px, 5.6vw, 88px);
@@ -32,6 +32,17 @@ html {
   overflow-x: clip;
   scroll-padding-top: calc(var(--header) + var(--safe-top) + 12px);
   scroll-padding-bottom: calc(96px + var(--safe-bottom));
+  animation: ios-scroll-unthrottle 1s linear;
+  animation-timeline: scroll(root block);
+}
+
+@keyframes ios-scroll-unthrottle {
+  from {
+    --scroll-hint: 0;
+  }
+  to {
+    --scroll-hint: 1;
+  }
 }
 
 html:has(dialog[open]) {
@@ -112,11 +123,11 @@ button {
 }
 
 .kicker {
-  font-size: 12px;
-  letter-spacing: 0.26em;
+  font-size: 11px;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
   font-weight: 600;
-  color: var(--muted);
+  color: #9c9488;
 }
 
 h1,
@@ -124,8 +135,28 @@ h2,
 h3 {
   font-family: var(--display);
   font-weight: 400;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.02em;
   line-height: 1.04;
+}
+
+.scroll-thread {
+  position: fixed;
+  z-index: 40;
+  top: 0;
+  right: 0;
+  width: 1px;
+  height: 100svh;
+  pointer-events: none;
+  background: rgb(196 168 112 / 16%);
+}
+
+.scroll-thread span {
+  display: block;
+  width: 1px;
+  height: 100%;
+  transform: scaleY(0);
+  transform-origin: top center;
+  background: #c4a870;
 }
 
 .muted {

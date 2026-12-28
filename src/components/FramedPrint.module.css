@@ -8,7 +8,9 @@
     inset 0 1px 0 rgb(255 255 255 / 18%),
     inset 1px 0 0 rgb(255 255 255 / 8%),
     inset -1px 0 0 rgb(0 0 0 / 72%),
-    inset 0 -1px 0 rgb(0 0 0 / 82%);
+    inset 0 -1px 0 rgb(0 0 0 / 82%),
+    0 18px 28px rgb(0 0 0 / 42%),
+    0 42px 80px rgb(0 0 0 / 38%);
   transition: box-shadow 420ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -37,6 +39,12 @@
   background: #09090a;
   outline: 1px solid rgb(0 0 0 / 78%);
   overflow: hidden;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 6%),
+    inset 0 10px 18px rgb(0 0 0 / 42%),
+    inset 0 -8px 16px rgb(0 0 0 / 28%),
+    inset 10px 0 16px rgb(0 0 0 / 22%),
+    inset -8px 0 14px rgb(0 0 0 / 18%);
 }
 
 .glass::before {
@@ -46,7 +54,8 @@
   pointer-events: none;
   background:
     linear-gradient(180deg, #000000d4, transparent 9px, transparent calc(100% - 4px), #00000073),
-    linear-gradient(90deg, #000000c2, transparent 6px, transparent calc(100% - 4px), #00000073);
+    linear-gradient(90deg, #000000c2, transparent 6px, transparent calc(100% - 4px), #00000073),
+    linear-gradient(135deg, rgb(255 255 255 / 10%), transparent 28%, transparent 72%, rgb(255 255 255 / 4%));
 }
 
 .glass img {

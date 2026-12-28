@@ -22,9 +22,9 @@ node scripts/build-images.mjs
 
 ## Obsidian Gallery
 
-The storefront opens on the closed Noir Vault door. One swipe or tap plays a 2-second 1080p 60fps opening: the wheel spins, the door swings, and photographic $100 bills burst out before a seamless reveal of the framed Millionaire Loading print. Native scrolling then continues into the storefront. The page sits on a continuous `#0B0B0C` ground. There is no pinned split-door ScrollTrigger. WebGL is off. Reduce Motion skips the vault and lands on the framed print.
+The storefront opens on the closed Noir Vault door. Scrolling unlocks the wheel, swings the door, and pushes through a gold-lit `#0B0B0C` chamber into the framed Millionaire Loading print, then continues through craft macros and the two-size acquisition. The page sits on a continuous `#0B0B0C` ground. There is no pinned split-door ScrollTrigger. WebGL is off. Reduce Motion skips the vault and lands on the framed print.
 
-The opening video lives at `public/videos/vault-open.mp4`. Rebuild it from the v12 1080p sequence with `node scripts/build-vault-video.mjs`.
+The opening sequence lives in `public/images/v14/`. Rebuild the bill-free sheets with `node scripts/build-vault-sheets.mjs`.
 
 ## Tests
 

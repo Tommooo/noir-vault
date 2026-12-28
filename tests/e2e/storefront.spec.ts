@@ -11,23 +11,10 @@ async function skipCurtain(page: Page) {
 }
 
 async function revealHero(page: Page) {
-  await page.waitForFunction(() => {
-    const vault = document.documentElement.dataset.vault;
-    return vault === "locked" || vault === "done";
-  });
   const opening = page.getByTestId("vault-opening");
-  if ((await page.evaluate(() => document.documentElement.dataset.vault)) !== "done") {
-    const cue = page.getByTestId("vault-cue");
-    if (await cue.isVisible()) await cue.click();
-    await page.waitForTimeout(650);
-    if (await opening.isVisible()) {
-      await opening.evaluate((node) => {
-        const el = node as HTMLElement;
-        el.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true, clientX: 80, clientY: 240, pointerId: 2, pointerType: "touch" }));
-        el.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, clientX: 80, clientY: 240 }));
-      });
-    }
-    await expect(opening).toBeHidden({ timeout: 4000 });
+  if (await opening.isVisible()) {
+    const distance = await opening.evaluate((el) => Math.max(0, el.clientHeight - window.innerHeight));
+    await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), distance);
   }
   await expect(page.getByTestId("hero-print")).toBeVisible();
 }
@@ -70,10 +57,9 @@ async function expectStripeRedirect(page: Page, button: string, size: "a4" | "50
 test.describe("obsidian gallery storefront", () => {
   test("the closed vault paints immediately on first visit", async ({ page }) => {
     await page.goto("/");
-    await page.waitForFunction(() => document.documentElement.dataset.vault === "locked");
     await expect(page.getByTestId("curtain-preloader")).toHaveCount(0);
     await expect(page.getByTestId("vault-poster")).toBeVisible();
-    await expect(page.getByTestId("vault-video")).toBeVisible();
+    await expect(page.getByTestId("vault-canvas")).toBeVisible();
   });
 
   test("home paints Millionaire Loading as the only product", async ({ page }) => {

@@ -1,58 +1,70 @@
-.overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 30;
-  height: 100svh;
-  overflow: clip;
+.runway {
+  --opening: 260svh;
+  position: relative;
+  height: var(--opening);
+  margin-top: calc(-1 * (var(--header) + var(--safe-top)));
   background: #0b0b0c;
-  transform: translateZ(0);
-  touch-action: none;
-  transition: opacity 400ms ease-out;
-}
-
-.overlay[data-phase="revealing"] {
-  opacity: 0;
-  pointer-events: none;
 }
 
 .product {
   position: relative;
   z-index: 1;
-  transition: opacity 400ms ease-out;
+  margin-top: -100svh;
+  padding-top: calc(var(--header) + var(--safe-top));
+}
+
+.curtain {
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  height: 100svh;
+  overflow: clip;
+  pointer-events: none;
+  background: #0b0b0c;
+  transform: translateZ(0);
 }
 
 .poster,
-.video {
+.canvas {
   position: absolute;
   inset: 0;
   display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
-  object-position: center center;
   background: #0b0b0c;
 }
 
-.video {
+.canvas {
   z-index: 1;
   opacity: 0;
-  pointer-events: none;
+  background: transparent;
+  transform-origin: 50% 48%;
+  will-change: transform;
 }
 
-.video[data-ready="true"] {
+.canvas[data-ready="true"] {
   opacity: 1;
 }
 
-.overlay::after {
-  content: "";
+.vignette {
   position: absolute;
   inset: 0;
   z-index: 2;
   pointer-events: none;
-  background: radial-gradient(ellipse at center, rgb(11 11 12 / 0%) 54%, #0b0b0c 100%);
+  opacity: 0;
+  background: radial-gradient(circle at 50% 48%, transparent 18%, rgb(11 11 12 / 55%) 62%, #0b0b0c 100%);
+}
+
+@media (min-aspect-ratio: 1/1) {
+  .poster,
+  .canvas {
+    object-fit: cover;
+  }
 }
 
 .cue {
+  pointer-events: auto;
   position: absolute;
   z-index: 3;
   inset: auto 0 calc(var(--safe-bottom) + clamp(18px, 4.4svh, 48px));
@@ -64,22 +76,20 @@
   align-content: center;
   gap: 10px;
   color: #e8d7b0;
-  font-size: 12px;
+  font-size: 10px;
   text-transform: uppercase;
-  letter-spacing: 0.28em;
+  letter-spacing: 0.22em;
   font-weight: 600;
   text-shadow: 0 1px 8px #000;
-  transition: opacity 180ms ease;
-}
-
-:global(html[data-vault="locked"]),
-:global(html[data-vault="locked"] body) {
-  overflow: hidden;
-  overscroll-behavior: none;
 }
 
 @media (scripting: none), (prefers-reduced-motion: reduce) {
-  .overlay {
+  .runway {
     display: none;
+  }
+
+  .product {
+    margin-top: 0;
+    padding-top: 0;
   }
 }

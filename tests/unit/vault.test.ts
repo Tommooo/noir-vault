@@ -1,52 +1,52 @@
-import { existsSync, statSync } from "node:fs";
+import { existsSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
-  VAULT_DISSOLVE_MS,
-  VAULT_DURATION_MS,
-  VAULT_REVEAL_AT_MS,
-  VAULT_SKIP_ARM_MS,
-  VAULT_POSTER_AVIF,
+  VAULT_FRAME_COUNT,
   VAULT_POSTER_SRC,
-  VAULT_VIDEO_SRC,
-  isDownwardSwipe,
-  isTap,
-  shouldSkipPlayback,
+  VAULT_SHEET_COUNT,
+  vaultApertureScale,
+  vaultFrameIndex,
+  vaultPrintReveal,
+  vaultProgress,
+  vaultSheetSrc,
 } from "../../src/lib/vault";
 
 const root = path.resolve(__dirname, "../..");
 
-describe("vault trigger helpers", () => {
-  it("treats a short downward swipe as the opening trigger", () => {
-    expect(isDownwardSwipe(400, 390)).toBe(false);
-    expect(isDownwardSwipe(400, 382)).toBe(true);
-    expect(isTap(20, 40, 24, 46)).toBe(true);
-    expect(isTap(20, 40, 20, 80)).toBe(false);
+describe("vault scroll mapper", () => {
+  it("maps scroll position onto a reversible 0–1 progress value", () => {
+    expect(vaultProgress(0, 0, 1000)).toBe(0);
+    expect(vaultProgress(500, 0, 1000)).toBe(0.5);
+    expect(vaultProgress(1000, 0, 1000)).toBe(1);
+    expect(vaultProgress(200, 0, 1000)).toBe(vaultProgress(200, 0, 1000));
+    expect(vaultFrameIndex(0)).toBe(0);
+    expect(vaultFrameIndex(1)).toBe(VAULT_FRAME_COUNT - 1);
+    expect(vaultFrameIndex(0.45)).toBe(Math.round(0.45 * (VAULT_FRAME_COUNT - 1)));
   });
 
-  it("skips only after playback is armed", () => {
-    expect(shouldSkipPlayback("idle", true)).toBe(false);
-    expect(shouldSkipPlayback("playing", false)).toBe(false);
-    expect(shouldSkipPlayback("playing", true)).toBe(true);
-    expect(shouldSkipPlayback("revealing", true)).toBe(true);
-    expect(VAULT_DURATION_MS).toBeGreaterThanOrEqual(1800);
-    expect(VAULT_DURATION_MS).toBeLessThanOrEqual(2400);
-    expect(VAULT_REVEAL_AT_MS).toBeGreaterThanOrEqual(1450);
-    expect(VAULT_REVEAL_AT_MS).toBeLessThanOrEqual(1600);
-    expect(VAULT_DISSOLVE_MS).toBeGreaterThanOrEqual(350);
-    expect(VAULT_DISSOLVE_MS).toBeLessThanOrEqual(450);
-    expect(VAULT_SKIP_ARM_MS).toBeGreaterThanOrEqual(600);
+  it("pushes through the open aperture and raises the framed print without a hard cut", () => {
+    expect(vaultApertureScale(0)).toBe(1);
+    expect(vaultApertureScale(1)).toBeCloseTo(1.35, 5);
+    expect(vaultPrintReveal(0.2).opacity).toBe(0);
+    expect(vaultPrintReveal(1).opacity).toBe(1);
+    expect(vaultPrintReveal(1).scale).toBeCloseTo(1, 5);
+    expect(vaultPrintReveal(0.74).lift).toBe(28);
   });
 });
 
 describe("vault assets", () => {
-  it("ships the instant closed-door poster and the 1080p opening video", () => {
-    expect(VAULT_POSTER_SRC).toBe("/images/v15/frame-000.webp");
-    expect(VAULT_POSTER_AVIF).toBe("/images/v15/frame-000.avif");
-    expect(VAULT_VIDEO_SRC).toBe("/videos/vault-open.mp4");
-    expect(existsSync(path.join(root, "public/images/v15/frame-000.webp"))).toBe(true);
-    expect(existsSync(path.join(root, "public/images/v15/frame-000.avif"))).toBe(true);
-    expect(existsSync(path.join(root, "public/videos/vault-open.mp4"))).toBe(true);
-    expect(statSync(path.join(root, "public/videos/vault-open.mp4")).size).toBeLessThan(1.8 * 1024 * 1024);
+  it("ships the instant closed-door poster and six bill-free sprite sheets", () => {
+    expect(VAULT_FRAME_COUNT).toBe(54);
+    expect(VAULT_SHEET_COUNT).toBe(6);
+    expect(VAULT_POSTER_SRC).toBe("/images/v14/frame-000.webp");
+    expect(existsSync(path.join(root, "public/images/v14/frame-000.webp"))).toBe(true);
+    for (let sheet = 0; sheet < VAULT_SHEET_COUNT; sheet += 1) {
+      expect(existsSync(path.join(root, `public${vaultSheetSrc(sheet)}`)), vaultSheetSrc(sheet)).toBe(true);
+    }
+    expect(existsSync(path.join(root, "public/images/v14/sheet-6.webp"))).toBe(false);
+    expect(existsSync(path.join(root, "public/images/v14/macro-mitre.webp"))).toBe(true);
+    expect(existsSync(path.join(root, "public/images/v14/macro-paper.webp"))).toBe(true);
+    expect(existsSync(path.join(root, "public/images/v14/macro-ink.webp"))).toBe(true);
   });
 });

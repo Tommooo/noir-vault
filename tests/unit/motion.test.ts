@@ -12,13 +12,11 @@ describe("gallery motion", () => {
     expect(scroll).toMatch(/syncTouch: false/);
     expect(scroll).toMatch(/smoothWheel: true/);
     expect(scroll).toMatch(/ignoreMobileResize: true/);
-    expect(scroll).toMatch(/data-vault/);
-    expect(scroll).toMatch(/lenis\.stop\(\)/);
     expect(motion).toMatch(/pointer: coarse/);
     expect(motion).toMatch(/prefers-reduced-motion/);
   });
 
-  it("plays a trigger-and-play vault video without a manual scrub track or bill stickers", () => {
+  it("scrubs a sticky canvas vault from native scroll without a pinned split-door", () => {
     expect(existsSync(path.join(root, "src/components/VaultOpening.tsx"))).toBe(true);
     const vault = readFileSync(path.join(root, "src/components/VaultOpening.tsx"), "utf8");
     const vaultLib = readFileSync(path.join(root, "src/lib/vault.ts"), "utf8");
@@ -27,21 +25,17 @@ describe("gallery motion", () => {
     const reveal = readFileSync(path.join(root, "src/components/Reveal.tsx"), "utf8");
     expect(showcase).toMatch(/VaultOpening/);
     expect(showcase).toMatch(/hero-print/);
-    expect(showcase).not.toMatch(/ScrollTrigger/);
-    expect(vault).toMatch(/video\.play\(|videoEl\.play\(/);
-    expect(vault).toMatch(/playsInline/);
-    expect(vault).toMatch(/<video/);
-    expect(vaultLib).toMatch(/vault-open\.mp4/);
+    expect(showcase).toMatch(/--act2/);
+    expect(showcase).toMatch(/requestAnimationFrame/);
+    expect(vault).toMatch(/window\.scrollY/);
+    expect(vault).toMatch(/<canvas/);
     expect(vaultLib).not.toMatch(/bill-flat\.png/);
-    expect(vault).not.toMatch(/bill-flat/);
+    expect(vault).not.toMatch(/vault-bills/);
     expect(vault).not.toMatch(/ScrollTrigger/);
-    expect(vault).toMatch(/window\.scrollTo\(0,\s*0\)/);
-    expect(vault).not.toMatch(/window\.scrollY/);
+    expect(vault).not.toMatch(/pin:/);
+    expect(css).toMatch(/position:\s*sticky/);
     expect(css).toMatch(/100svh/);
-    expect(css).toMatch(/object-fit:\s*contain/);
-    expect(css).not.toMatch(/object-fit:\s*cover/);
     expect(css).toMatch(/prefers-reduced-motion:\s*reduce/);
-    expect(css).not.toMatch(/220svh/);
     expect(reveal).toMatch(/IntersectionObserver/);
     expect(reveal).not.toMatch(/ScrollTrigger/);
     expect(reveal).toMatch(/prefersReducedMotion/);
