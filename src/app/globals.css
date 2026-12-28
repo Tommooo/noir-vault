@@ -31,6 +31,7 @@ html {
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
   scroll-padding-top: calc(var(--header) + var(--safe-top) + 12px);
+  scroll-padding-bottom: calc(96px + var(--safe-bottom));
 }
 
 html:has(dialog[open]) {
@@ -274,6 +275,7 @@ button:active {
   font-size: 12px;
   letter-spacing: 0.055em;
   margin-top: auto;
+  scroll-margin-bottom: calc(96px + var(--safe-bottom));
 }
 
 .site-footer nav {

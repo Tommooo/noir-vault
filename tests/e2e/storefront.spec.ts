@@ -46,12 +46,12 @@ async function expectStripeRedirect(page: Page, button: string, size: "a4" | "50
 }
 
 test.describe("obsidian gallery storefront", () => {
-  test("the curtain preloader lifts on first visit", async ({ page }) => {
+  test("the framed print paints immediately on first visit", async ({ page }) => {
     await page.goto("/");
-    const curtain = page.getByTestId("curtain-preloader");
-    await expect(curtain).toBeVisible();
-    await expect(curtain).toHaveCount(0, { timeout: 2500 });
+    await expect(page.getByTestId("curtain-preloader")).toHaveCount(0);
     await expect(page.getByTestId("hero-print")).toBeVisible();
+    await expect(page.getByTestId("hero-print").locator("img")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Millionaire Loading" }).first()).toBeVisible();
   });
 
   test("home paints Millionaire Loading as the only product", async ({ page }) => {
@@ -217,6 +217,11 @@ test.describe("obsidian gallery storefront", () => {
     await expect(sticky).toBeInViewport({ ratio: 1 });
     await expect(floatingBuy).toBeEnabled();
     await expect(floatingBuy).toHaveText("Buy Now — £169");
+    const sizeBox = await page.getByTestId("size-a4").boundingBox();
+    const stickyBox = await sticky.boundingBox();
+    if (sizeBox && stickyBox) {
+      expect(sizeBox.y + sizeBox.height).toBeLessThanOrEqual(stickyBox.y + 1);
+    }
 
     await page.evaluate(() => scrollBy({ top: -16, behavior: "instant" }));
     await expect(heroBuy).toBeInViewport();
@@ -226,9 +231,17 @@ test.describe("obsidian gallery storefront", () => {
     await expect(finalBuy).toBeInViewport();
     await expect(sticky).not.toBeInViewport();
 
-    await page.locator("#size-guide").evaluate((guide) => guide.scrollIntoView({ behavior: "instant" }));
+    await page.locator("#size-guide").evaluate((guide) => guide.scrollIntoView({ block: "center", behavior: "instant" }));
+    await expect(page.getByTestId("size-drawing").locator("img")).toHaveCount(2);
     await page.getByTestId("size-drawing").getByRole("button", { name: /Small A4/ }).click();
-    await expect(floatingBuy).toHaveText("Buy Now — £59");
+    await expect(page.getByTestId("buy-now-sticky")).toHaveText("Buy Now — £59");
+    await page.locator("#craft").evaluate((craft) => craft.scrollIntoView({ block: "start", behavior: "instant" }));
+    await expect(sticky).toHaveAttribute("data-visible", "true");
+    const bar = await sticky.boundingBox();
+    const specs = await page.getByTestId("details-specs").boundingBox();
+    if (bar && specs) {
+      expect(specs.y + specs.height).toBeLessThanOrEqual(bar.y + 4);
+    }
     await expectStripeRedirect(page, "buy-now-sticky", "a4");
   });
 

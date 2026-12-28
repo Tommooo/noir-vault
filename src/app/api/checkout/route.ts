@@ -1,22 +1,25 @@
-import { createHash } from "node:crypto";
-import Stripe from "stripe";
+import { randomBytes } from "node:crypto";
 import { DELIVERY_DAYS } from "@/lib/site";
-import { normalizeCheckoutItems, stripeLineItems, stripeMode, type CheckoutItem } from "@/lib/checkout";
-
-function originFrom(request: Request) {
-  const url = new URL(request.url);
-  const host = request.headers.get("x-forwarded-host") ?? url.host;
-  const proto = request.headers.get("x-forwarded-proto") ?? url.protocol.replace(":", "");
-  return `${proto}://${host}`;
-}
+import {
+  normalizeCheckoutItems,
+  normalizeStripeKey,
+  stripeLineItems,
+  stripeMode,
+  type CheckoutItem,
+} from "@/lib/checkout";
+import { checkoutOrigin, stripeClient, stripeErrorDiagnostics } from "@/lib/stripe-server";
 
 function orderId() {
   const n = Math.floor(100000 + Math.random() * 900000);
   return `NV-${n}`;
 }
 
+function checkoutIdempotencyKey() {
+  return `nv_checkout_${randomBytes(16).toString("hex")}`;
+}
+
 export async function GET() {
-  const key = process.env.STRIPE_SECRET_KEY?.trim();
+  const key = normalizeStripeKey(process.env.STRIPE_SECRET_KEY);
   const mode = stripeMode(key);
   return Response.json({
     configured: mode !== "unset",
@@ -44,7 +47,7 @@ export async function POST(request: Request) {
   }
 
   const quote = built.quote;
-  const key = process.env.STRIPE_SECRET_KEY?.trim();
+  const key = normalizeStripeKey(process.env.STRIPE_SECRET_KEY);
   const mode = stripeMode(key);
   if (!key) {
     return Response.json(
@@ -58,19 +61,10 @@ export async function POST(request: Request) {
   }
 
   const id = orderId();
-  const idempotencyKey = createHash("sha256")
-    .update(
-      JSON.stringify({
-        items: quote.lines.map((line) => [line.slug, line.sizeId, line.finishId, line.quantity]),
-        shipping: quote.shippingPence,
-        minute: Math.floor(Date.now() / 60000),
-      }),
-    )
-    .digest("hex");
+  const origin = checkoutOrigin(request);
 
   try {
-    const stripe = new Stripe(key);
-    const origin = originFrom(request);
+    const stripe = stripeClient(key);
     const session = await stripe.checkout.sessions.create(
       {
         mode: "payment",
@@ -96,17 +90,17 @@ export async function POST(request: Request) {
         ],
         line_items: stripeLineItems(quote),
       },
-      { idempotencyKey },
+      { idempotencyKey: checkoutIdempotencyKey() },
     );
 
     if (!session.url) {
-      return Response.json({ error: "Stripe didn’t return a checkout link." }, { status: 502 });
+      console.error("Stripe checkout failed", { mode, reason: "missing_session_url" });
+      return Response.json({ error: "Stripe didn’t return a checkout link.", mode }, { status: 502 });
     }
 
     return Response.json({ url: session.url, mode });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "unknown";
-    console.error("Stripe checkout failed", message);
+    console.error("Stripe checkout failed", { mode, origin, ...stripeErrorDiagnostics(error) });
     const fallback =
       mode === "test"
         ? "Stripe test checkout couldn’t start. Check the test key, then retry. Your bag is saved."

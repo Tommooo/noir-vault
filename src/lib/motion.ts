@@ -1,5 +1,3 @@
-export const PRELOADER_SESSION_KEY = "nv.curtain";
-
 export function prefersReducedMotion() {
   return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }

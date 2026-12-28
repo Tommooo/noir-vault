@@ -1,7 +1,8 @@
-import Stripe from "stripe";
 import { DEFAULT_FINISH_ID, getFinish, resolveFinishId } from "@/lib/finishes";
+import { normalizeStripeKey } from "@/lib/checkout";
 import type { OrderCustomer } from "@/lib/order";
 import { getSize, isSizeId } from "@/lib/sizes";
+import { stripeClient, stripeErrorDiagnostics } from "@/lib/stripe-server";
 
 export async function GET(request: Request) {
   const sessionId = new URL(request.url).searchParams.get("session_id")?.trim() ?? "";
@@ -9,7 +10,7 @@ export async function GET(request: Request) {
     return Response.json({ error: "Missing a Stripe session." }, { status: 400 });
   }
 
-  const key = process.env.STRIPE_SECRET_KEY?.trim();
+  const key = normalizeStripeKey(process.env.STRIPE_SECRET_KEY);
   if (!key) {
     return Response.json(
       { error: "Stripe isn’t configured yet, so this session cannot be read." },
@@ -18,7 +19,7 @@ export async function GET(request: Request) {
   }
 
   try {
-    const stripe = new Stripe(key);
+    const stripe = stripeClient(key);
     const session = await stripe.checkout.sessions.retrieve(sessionId, {
       expand: ["line_items.data.price.product"],
     });
@@ -57,8 +58,7 @@ export async function GET(request: Request) {
       totalPence: session.amount_total ?? 0,
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "unknown";
-    console.error("Stripe session lookup failed", message);
+    console.error("Stripe session lookup failed", stripeErrorDiagnostics(error));
     return Response.json({ error: "That Stripe session could not be read." }, { status: 502 });
   }
 }

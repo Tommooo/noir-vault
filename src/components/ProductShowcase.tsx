@@ -14,6 +14,8 @@ import { DEFAULT_FINISH_ID, FINISHES, getFinish, type FinishId } from "@/lib/fin
 import { formatGBP } from "@/lib/pricing";
 import { DELIVERY_TIME } from "@/lib/site";
 import { DEFAULT_SIZE_ID, formatDimensions, getSize, overallMm, SIZES, type SizeId } from "@/lib/sizes";
+
+const SIZE_GUIDE_SIZES = "(max-width: 899px) 42vw, 280px";
 import styles from "./ProductShowcase.module.css";
 
 const HERO_SIZES = HERO_IMAGE_SIZES;
@@ -178,11 +180,14 @@ function SizeComparison({
             data-size={size.id}
             style={{
               ["--scale" as string]: `${widthMm / large.widthMm}`,
-              aspectRatio: `${widthMm} / ${heightMm}`,
+              ["--frame-ratio" as string]: `${widthMm} / ${heightMm}`,
             }}
           >
             <span className={styles.preview} aria-hidden="true">
-              <span className={styles.silhouette} />
+              <FramedPrint sizes={SIZE_GUIDE_SIZES} sizeId={size.id} alt="" />
+            </span>
+            <span className={styles.sizeCaption}>
+              {size.id === "a4" ? "Small A4" : "Large"} · {size.widthCm} × {size.heightCm} cm · {formatGBP(size.pricePence)}
             </span>
             <span className={styles.calloutX} aria-hidden="true">
               {size.widthCm} cm
@@ -299,19 +304,29 @@ export default function ProductShowcase() {
   useEffect(() => {
     const hero = heroBuy.current;
     const close = finalBuy.current;
-    if (!hero || !close || typeof IntersectionObserver === "undefined") return;
+    const footer = document.querySelector<HTMLElement>(".site-footer");
+    if (!hero || !close) return;
 
-    const visible = new Set<Element>();
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) visible.add(entry.target);
-        else visible.delete(entry.target);
-      }
-      setSticky(visible.size === 0);
-    });
+    const update = () => {
+      const heroGone = hero.getBoundingClientRect().bottom <= 0;
+      const closeBox = close.getBoundingClientRect();
+      const closeNear = closeBox.top < window.innerHeight - 8 && closeBox.bottom > 0;
+      const footerNear = footer ? footer.getBoundingClientRect().top < window.innerHeight : false;
+      setSticky(heroGone && !closeNear && !footerNear);
+    };
+
+    update();
+    const observer = new IntersectionObserver(update, { threshold: [0, 0.01, 1] });
     observer.observe(hero);
     observer.observe(close);
-    return () => observer.disconnect();
+    if (footer) observer.observe(footer);
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
   }, []);
 
   return (
@@ -321,6 +336,7 @@ export default function ProductShowcase() {
         <div className={styles.scene}>
           <div className={styles.stage}>
             <div className={`hero-print ${styles.print}`} data-testid="hero-print" data-size={sizeId} data-finish={finishId}>
+              <span className={styles.specular} aria-hidden="true" />
               <FramedPrint sizes={HERO_SIZES} priority sizeId={sizeId} finishId={finishId} />
             </div>
             <ArtworkViewer />

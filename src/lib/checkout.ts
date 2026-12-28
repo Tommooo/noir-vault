@@ -120,9 +120,21 @@ export function stripeLineItems(quote: CartQuote) {
   });
 }
 
+export function normalizeStripeKey(key: string | undefined) {
+  let value = key?.trim() ?? "";
+  if (
+    (value.startsWith('"') && value.endsWith('"')) ||
+    (value.startsWith("'") && value.endsWith("'"))
+  ) {
+    value = value.slice(1, -1).trim();
+  }
+  return value;
+}
+
 export function stripeMode(key: string | undefined) {
-  const value = key?.trim() ?? "";
+  const value = normalizeStripeKey(key);
   if (!value) return "unset" as const;
-  if (value.startsWith("sk_live")) return "live" as const;
+  if (value.startsWith("sk_live_") || value.startsWith("rk_live_")) return "live" as const;
+  if (value.startsWith("sk_test_") || value.startsWith("rk_test_")) return "test" as const;
   return "test" as const;
 }

@@ -11,7 +11,7 @@ async function skipCurtain(page: import("@playwright/test").Page) {
 }
 
 async function artworkCount(page: import("@playwright/test").Page) {
-  return page.locator("img[src*='millionaire-loading'], img[srcset*='millionaire-loading']").evaluateAll((images) =>
+  return page.locator("[data-testid='hero-print'] img[src*='millionaire-loading'], [data-testid='hero-print'] img[srcset*='millionaire-loading']").evaluateAll((images) =>
     images.filter((image) => {
       const node = image as HTMLImageElement;
       if (node.closest("dialog")) return false;
