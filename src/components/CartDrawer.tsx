@@ -160,7 +160,7 @@ export default function CartDrawer() {
             <div className={styles.row} aria-live="polite" aria-atomic="true">
               Subtotal <strong>{formatGBP(goods)}</strong>
             </div>
-            <p>Free tracked UK delivery</p>
+            <p>Framed to order in the UK · Free tracked delivery</p>
             {error ? <p role="alert" className="alert">{error}</p> : modeNote && <p>{modeNote}</p>}
             <button type="button" className="cta" data-testid="checkout-btn" disabled={busy} onClick={startCheckout}>
               {busy ? "Connecting…" : "Checkout with Stripe"}

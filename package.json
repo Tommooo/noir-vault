@@ -12,7 +12,6 @@
     "test:unit": "vitest run",
     "test:e2e": "playwright test",
     "images": "node scripts/build-images.mjs",
-    "vault-video": "node scripts/build-vault-video.mjs",
     "test": "vitest run && playwright test"
   },
   "dependencies": {

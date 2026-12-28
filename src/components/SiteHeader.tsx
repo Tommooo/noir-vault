@@ -9,8 +9,8 @@ export default function SiteHeader() {
       </Link>
       <nav aria-label="Product">
         <Link href="/#product">Print</Link>
-        <Link href="/#size-guide">Sizes</Link>
         <Link href="/#craft">Details</Link>
+        <Link href="/#size-guide">Sizes</Link>
       </nav>
       <BagButton />
     </header>

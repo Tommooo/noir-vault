@@ -1,26 +1,44 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type ReactNode, type Ref } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type Ref } from "react";
 import ArtworkViewer from "@/components/ArtworkViewer";
 import { BagIcon } from "@/components/BagButton";
 import { useBag } from "@/components/BagProvider";
 import FramedPrint from "@/components/FramedPrint";
 import HeroPreload from "@/components/HeroPreload";
-import Reveal from "@/components/Reveal";
 import VaultOpening from "@/components/VaultOpening";
 import { HERO_IMAGE_SIZES, PRODUCT } from "@/lib/artworks";
 import { checkout } from "@/lib/client-checkout";
 import { DEFAULT_FINISH_ID, type FinishId } from "@/lib/finishes";
+import { prefersReducedMotion } from "@/lib/motion";
 import { formatGBP } from "@/lib/pricing";
-import { DELIVERY_TIME } from "@/lib/site";
+import { clamp01 } from "@/lib/vault";
 import { DEFAULT_SIZE_ID, formatDimensions, getSize, overallMm, SIZES, type SizeId } from "@/lib/sizes";
-
-const SIZE_GUIDE_SIZES = "(max-width: 899px) 42vw, 280px";
 import styles from "./ProductShowcase.module.css";
 
 const HERO_SIZES = HERO_IMAGE_SIZES;
+const SIZE_GUIDE_SIZES = "(max-width: 899px) 42vw, 280px";
+const PROVENANCE = "Framed to order in the UK · Free tracked delivery";
 type BuySource = "hero" | "sticky" | "final";
+
+const MACROS = [
+  {
+    id: "mitre",
+    src: "/images/v14/macro-mitre.webp",
+    callout: "Mitred 20 mm corner",
+  },
+  {
+    id: "paper",
+    src: "/images/v14/macro-paper.webp",
+    callout: "Cotton rag, obsidian blacks",
+  },
+  {
+    id: "ink",
+    src: "/images/v14/macro-ink.webp",
+    callout: "Crisp metallic ink",
+  },
+] as const;
 
 function SizeToggle({
   sizeId,
@@ -115,7 +133,7 @@ function PurchaseControls({
       </div>
       {error && <p role="alert" className="alert">{error}</p>}
       <Link className={styles.delivery} href="/shipping">
-        Free tracked UK delivery · {DELIVERY_TIME}
+        {PROVENANCE}
       </Link>
     </>
   );
@@ -149,6 +167,7 @@ function SizeComparison({
             data-size={size.id}
             style={{
               ["--scale" as string]: `${widthMm / large.widthMm}`,
+              ["--emphasis" as string]: `${selected ? 1.04 : 0.96}`,
               ["--frame-ratio" as string]: `${widthMm} / ${heightMm}`,
             }}
           >
@@ -174,68 +193,18 @@ function SizeComparison({
   );
 }
 
-function SpecIcon({ children }: { children: ReactNode }) {
-  return (
-    <svg className={styles.specIcon} width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-      {children}
-    </svg>
-  );
-}
-
-const SPECS = [
-  {
-    title: "20mm Matte Black Wood",
-    copy: "Mitred corners",
-    icon: (
-      <SpecIcon>
-        <path d="M6 22V8.5L14 4l8 4.5V22" stroke="currentColor" strokeWidth="1.4" />
-        <path d="M6 8.5 14 13l8-4.5M14 13v9" stroke="currentColor" strokeWidth="1.4" />
-      </SpecIcon>
-    ),
-  },
-  {
-    title: "310gsm Cotton Rag",
-    copy: "Archival pigment ink",
-    icon: (
-      <SpecIcon>
-        <rect x="6" y="5" width="16" height="18" rx="1.2" stroke="currentColor" strokeWidth="1.4" />
-        <path d="M9.5 10h9M9.5 14h9M9.5 18h6" stroke="currentColor" strokeWidth="1.4" />
-      </SpecIcon>
-    ),
-  },
-  {
-    title: "UV Gallery Glazing",
-    copy: "Shatterproof acrylic",
-    icon: (
-      <SpecIcon>
-        <rect x="5.5" y="5.5" width="17" height="17" rx="1.4" stroke="currentColor" strokeWidth="1.4" />
-        <path d="M8 18.5 18.5 8" stroke="currentColor" strokeWidth="1.4" />
-        <path d="M11 20.5 20.5 11" stroke="currentColor" strokeWidth="1.4" opacity="0.55" />
-      </SpecIcon>
-    ),
-  },
-  {
-    title: "Free Tracked UK Delivery",
-    copy: DELIVERY_TIME,
-    icon: (
-      <SpecIcon>
-        <path d="M4.5 18.5h2.2M18.8 18.5H23V11l-3.2-4H14v11.5" stroke="currentColor" strokeWidth="1.4" />
-        <path d="M4.5 8.5H14v10" stroke="currentColor" strokeWidth="1.4" />
-        <circle cx="9.2" cy="19.2" r="1.8" stroke="currentColor" strokeWidth="1.4" />
-        <circle cx="19.4" cy="19.2" r="1.8" stroke="currentColor" strokeWidth="1.4" />
-      </SpecIcon>
-    ),
-  },
-] as const;
-
 export default function ProductShowcase() {
   const [sizeId, setSizeId] = useState<SizeId>(DEFAULT_SIZE_ID);
   const [finishId] = useState<FinishId>(DEFAULT_FINISH_ID);
   const [buying, setBuying] = useState(false);
   const [sticky, setSticky] = useState(false);
+  const [macro, setMacro] = useState(0);
   const [error, setError] = useState<{ source: BuySource; message: string } | null>(null);
   const heroBuy = useRef<HTMLButtonElement>(null);
   const finalBuy = useRef<HTMLButtonElement>(null);
+  const hero = useRef<HTMLElement>(null);
+  const craft = useRef<HTMLElement>(null);
+  const acquire = useRef<HTMLElement>(null);
   const { add } = useBag();
   const size = getSize(sizeId);
   const item = { artworkId: PRODUCT.slug, size: sizeId, finish: finishId, quantity: 1 };
@@ -268,24 +237,77 @@ export default function ProductShowcase() {
     },
   };
 
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    if (prefersReducedMotion()) {
+      root.style.setProperty("--act2", "1");
+      root.style.setProperty("--act3", "1");
+      root.style.setProperty("--act4", "1");
+      root.style.setProperty("--tilt", "0");
+      root.style.setProperty("--sheen", "0.2");
+      return;
+    }
+
+    let frame = 0;
+    const paint = () => {
+      frame = 0;
+      const vh = window.innerHeight;
+      if (hero.current) {
+        const box = hero.current.getBoundingClientRect();
+        const progress = clamp01((vh * 0.92 - box.top) / (vh * 0.55));
+        root.style.setProperty("--act2", progress.toFixed(4));
+        root.style.setProperty("--tilt", ((progress - 0.5) * 8).toFixed(3));
+        root.style.setProperty("--sheen", (0.12 + progress * 0.28).toFixed(3));
+      }
+      if (craft.current) {
+        const box = craft.current.getBoundingClientRect();
+        const travel = Math.max(1, craft.current.offsetHeight - vh);
+        const progress = clamp01(-box.top / travel);
+        root.style.setProperty("--act3", progress.toFixed(4));
+        setMacro(Math.min(2, Math.floor(progress * 2.999)));
+        if (box.top < vh && box.bottom > 0) {
+          root.style.setProperty("--tilt", ((progress - 0.5) * 6).toFixed(3));
+          root.style.setProperty("--sheen", (0.18 + Math.sin(progress * Math.PI) * 0.32).toFixed(3));
+        }
+      }
+      if (acquire.current) {
+        const box = acquire.current.getBoundingClientRect();
+        const progress = clamp01((vh * 0.86 - box.top) / (vh * 0.5));
+        root.style.setProperty("--act4", progress.toFixed(4));
+      }
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(paint);
+    };
+
+    paint();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, []);
+
   useEffect(() => {
-    const hero = heroBuy.current;
+    const heroButton = heroBuy.current;
     const close = finalBuy.current;
     const footer = document.querySelector<HTMLElement>(".site-footer");
-    if (!hero || !close) return;
+    if (!heroButton || !close) return;
 
     const update = () => {
-      const vaultLocked = document.documentElement.dataset.vault === "locked";
-      const heroGone = hero.getBoundingClientRect().bottom <= 0;
+      const vaultScrubbing = document.documentElement.dataset.vault === "scrub";
+      const heroGone = heroButton.getBoundingClientRect().bottom <= 0;
       const closeBox = close.getBoundingClientRect();
       const closeNear = closeBox.top < window.innerHeight - 8 && closeBox.bottom > 0;
       const footerNear = footer ? footer.getBoundingClientRect().top < window.innerHeight : false;
-      setSticky(!vaultLocked && heroGone && !closeNear && !footerNear);
+      setSticky(!vaultScrubbing && heroGone && !closeNear && !footerNear);
     };
 
     update();
     const observer = new IntersectionObserver(update, { threshold: [0, 0.01, 1] });
-    observer.observe(hero);
+    observer.observe(heroButton);
     observer.observe(close);
     if (footer) observer.observe(footer);
     window.addEventListener("scroll", update, { passive: true });
@@ -300,7 +322,15 @@ export default function ProductShowcase() {
   return (
     <VaultOpening>
       <HeroPreload sizes={HERO_SIZES} />
-      <section id="product" className={styles.hero} aria-labelledby="print-title" data-testid="product-hero">
+      <div className={styles.spotlight} aria-hidden="true" />
+      <section
+        id="product"
+        ref={hero}
+        className={styles.hero}
+        aria-labelledby="print-title"
+        data-testid="product-hero"
+        data-act="2"
+      >
         <div className={styles.scene}>
           <div className={styles.stage}>
             <div className={`hero-print ${styles.print}`} data-testid="hero-print" data-size={sizeId} data-finish={finishId}>
@@ -312,52 +342,62 @@ export default function ProductShowcase() {
         </div>
         <div className={`buy-dock ${styles.order}`} data-testid="buy-dock">
           <p className="kicker">Framed archival print</p>
-          <h1 id="print-title">Millionaire <em>Loading</em></h1>
+          <h1 id="print-title">
+            <span className={styles.mask}>
+              <span>Millionaire</span>
+            </span>{" "}
+            <span className={styles.mask}>
+              <em>Loading</em>
+            </span>
+          </h1>
           <PurchaseControls {...controls} buyRef={heroBuy} error={error?.source === "hero" ? error.message : undefined} />
         </div>
       </section>
 
-      <div className={styles.story}>
-        <section id="size-guide" className={styles.guide} data-testid="checkout-beat" aria-labelledby="size-title">
-          <Reveal>
-            <p className="kicker">True scale</p>
-            <h2 id="size-title">Two sizes</h2>
-            <p className={styles.measure} data-testid="size-guide-copy">
-              <span>21 × 30 cm & 50 × 70 cm</span>
-              <span>20 mm matte-black frame</span>
-            </p>
-          </Reveal>
-          <Reveal delay={0.08}>
-            <SizeComparison sizeId={sizeId} onSelect={controls.onSelect} buying={buying} />
-          </Reveal>
-        </section>
+      <section id="craft" ref={craft} className={styles.craft} aria-labelledby="craft-title" data-act="3">
+        <div className={styles.craftPin}>
+          <p className="kicker">The object</p>
+          <h2 id="craft-title">Made to hang</h2>
+          <div className={styles.macroStage} data-macro={macro}>
+            <div className={styles.macroPrint}>
+              <FramedPrint sizes={HERO_SIZES} sizeId={sizeId} finishId={finishId} alt="" />
+            </div>
+            <div className={styles.macroPlates} data-testid="details-specs">
+              {MACROS.map((item, index) => (
+                <figure key={item.id} className={styles.macroPlate} data-active={macro === index ? "true" : "false"}>
+                  <img src={item.src} alt="" width={1400} height={1400} />
+                  <figcaption>{item.callout}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
 
-        <section id="craft" className={styles.craft} aria-labelledby="craft-title">
-          <Reveal>
-            <p className="kicker">The object</p>
-            <h2 id="craft-title">Made to hang</h2>
-          </Reveal>
-          <ul className={styles.specs} data-testid="details-specs">
-            {SPECS.map((spec, index) => (
-              <li key={spec.title}>
-                <Reveal delay={index * 0.06}>
-                  {spec.icon}
-                  <strong>{spec.title}</strong>
-                  <span>{spec.copy}</span>
-                </Reveal>
-              </li>
-            ))}
-          </ul>
-        </section>
+      <section
+        id="size-guide"
+        ref={acquire}
+        className={styles.guide}
+        data-testid="checkout-beat"
+        aria-labelledby="size-title"
+        data-act="4"
+      >
+        <p className="kicker">True scale</p>
+        <h2 id="size-title">Two sizes</h2>
+        <p className={styles.measure} data-testid="size-guide-copy">
+          <span>21 × 30 cm & 50 × 70 cm</span>
+          <span>20 mm matte-black frame</span>
+        </p>
+        <SizeComparison sizeId={sizeId} onSelect={controls.onSelect} buying={buying} />
+      </section>
 
-        <section className={styles.close} data-testid="closing-cta" aria-labelledby="close-title">
-          <Reveal className={styles.order}>
-            <p className="kicker">{PRODUCT.name}</p>
-            <h2 id="close-title">Collect the print</h2>
-            <PurchaseControls {...controls} buyRef={finalBuy} final error={error?.source === "final" ? error.message : undefined} />
-          </Reveal>
-        </section>
-      </div>
+      <section className={styles.close} data-testid="closing-cta" aria-labelledby="close-title">
+        <div className={styles.order}>
+          <p className="kicker">{PRODUCT.name}</p>
+          <h2 id="close-title">Collect the print</h2>
+          <PurchaseControls {...controls} buyRef={finalBuy} final error={error?.source === "final" ? error.message : undefined} />
+        </div>
+      </section>
 
       <div
         className={styles.sticky}
