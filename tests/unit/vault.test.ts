@@ -2,48 +2,44 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
-  VAULT_BILLS,
-  VAULT_FRAME_COUNT,
+  VAULT_DISSOLVE_MS,
+  VAULT_DURATION_MS,
+  VAULT_POSTER_AVIF,
   VAULT_POSTER_SRC,
-  VAULT_SHEET_COUNT,
-  billPose,
-  vaultFrameIndex,
-  vaultProgress,
-  vaultSheetSrc,
+  VAULT_VIDEO_SRC,
+  isDownwardSwipe,
+  isTap,
+  shouldSkipPlayback,
 } from "../../src/lib/vault";
 
 const root = path.resolve(__dirname, "../..");
 
-describe("vault scroll mapper", () => {
-  it("maps scroll position onto a reversible 0–1 progress value", () => {
-    expect(vaultProgress(0, 0, 1000)).toBe(0);
-    expect(vaultProgress(500, 0, 1000)).toBe(0.5);
-    expect(vaultProgress(1000, 0, 1000)).toBe(1);
-    expect(vaultProgress(200, 0, 1000)).toBe(vaultProgress(200, 0, 1000));
-    expect(vaultFrameIndex(0)).toBe(0);
-    expect(vaultFrameIndex(1)).toBe(VAULT_FRAME_COUNT - 1);
-    expect(vaultFrameIndex(0.45)).toBe(Math.round(0.45 * (VAULT_FRAME_COUNT - 1)));
+describe("vault trigger helpers", () => {
+  it("treats a short downward swipe as the opening trigger", () => {
+    expect(isDownwardSwipe(400, 390)).toBe(false);
+    expect(isDownwardSwipe(400, 382)).toBe(true);
+    expect(isTap(20, 40, 24, 46)).toBe(true);
+    expect(isTap(20, 40, 20, 80)).toBe(false);
   });
 
-  it("keeps photographic bill overlays hidden until the vault opens, then reversible", () => {
-    const closed = billPose(VAULT_BILLS[0], 0);
-    const pouring = billPose(VAULT_BILLS[0], 0.7);
-    const gone = billPose(VAULT_BILLS[0], 1);
-    expect(closed.o).toBe(0);
-    expect(pouring.o).toBeGreaterThan(0.4);
-    expect(gone.o).toBe(0);
-    expect(billPose(VAULT_BILLS[0], 0.7)).toEqual(pouring);
+  it("skips only after playback is armed", () => {
+    expect(shouldSkipPlayback("idle", true)).toBe(false);
+    expect(shouldSkipPlayback("playing", false)).toBe(false);
+    expect(shouldSkipPlayback("playing", true)).toBe(true);
+    expect(shouldSkipPlayback("revealing", true)).toBe(true);
+    expect(VAULT_DURATION_MS).toBeGreaterThanOrEqual(1800);
+    expect(VAULT_DURATION_MS).toBeLessThanOrEqual(2400);
+    expect(VAULT_DISSOLVE_MS).toBeGreaterThan(0);
   });
 });
 
 describe("vault assets", () => {
-  it("ships the instant closed-door poster, nine sprite sheets, and photographic bills", () => {
-    expect(VAULT_POSTER_SRC).toBe("/images/v14/frame-000.webp");
-    expect(existsSync(path.join(root, "public/images/v14/frame-000.webp"))).toBe(true);
-    for (let sheet = 0; sheet < VAULT_SHEET_COUNT; sheet += 1) {
-      expect(existsSync(path.join(root, `public${vaultSheetSrc(sheet)}`)), vaultSheetSrc(sheet)).toBe(true);
-    }
-    expect(existsSync(path.join(root, "public/images/v5/bill-flat.png"))).toBe(true);
-    expect(existsSync(path.join(root, "public/images/v5/bill-curled.png"))).toBe(true);
+  it("ships the instant closed-door poster and the 1080p opening video", () => {
+    expect(VAULT_POSTER_SRC).toBe("/images/v15/frame-000.webp");
+    expect(VAULT_POSTER_AVIF).toBe("/images/v15/frame-000.avif");
+    expect(VAULT_VIDEO_SRC).toBe("/videos/vault-open.mp4");
+    expect(existsSync(path.join(root, "public/images/v15/frame-000.webp"))).toBe(true);
+    expect(existsSync(path.join(root, "public/images/v15/frame-000.avif"))).toBe(true);
+    expect(existsSync(path.join(root, "public/videos/vault-open.mp4"))).toBe(true);
   });
 });

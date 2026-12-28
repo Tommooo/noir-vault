@@ -275,12 +275,12 @@ export default function ProductShowcase() {
     if (!hero || !close) return;
 
     const update = () => {
-      const vaultScrubbing = document.documentElement.dataset.vault === "scrub";
+      const vaultLocked = document.documentElement.dataset.vault === "locked";
       const heroGone = hero.getBoundingClientRect().bottom <= 0;
       const closeBox = close.getBoundingClientRect();
       const closeNear = closeBox.top < window.innerHeight - 8 && closeBox.bottom > 0;
       const footerNear = footer ? footer.getBoundingClientRect().top < window.innerHeight : false;
-      setSticky(!vaultScrubbing && heroGone && !closeNear && !footerNear);
+      setSticky(!vaultLocked && heroGone && !closeNear && !footerNear);
     };
 
     update();
