@@ -1,7 +1,10 @@
 export const VAULT_RUNWAY_SVH = 230;
 export const VAULT_DAMP_LAMBDA = 18;
 export const VAULT_WHEEL_END = 0.3;
+export const VAULT_DOOR_START = 0.34;
 export const VAULT_DOOR_END = 0.72;
+export const VAULT_FOCAL_START = 38;
+export const VAULT_FOCAL_END = 46;
 export const VAULT_WHEEL_RADIANS = Math.PI * 1.25;
 export const VAULT_DOOR_RADIANS = (108 * Math.PI) / 180;
 export const VAULT_CAMERA_START_Z = 5.35;
@@ -21,15 +24,21 @@ export function easeInOutCubic(t: number) {
   return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 }
 
+export function easeOutCubic(t: number) {
+  const x = clamp01(t);
+  return 1 - Math.pow(1 - x, 3);
+}
+
 export function damp(current: number, target: number, lambda: number, dt: number) {
   return current + (target - current) * (1 - Math.exp(-lambda * Math.max(0, dt)));
 }
 
-export function vaultProgress(scrollY: number, runwayTop: number, distance: number) {
+export function vaultProgress(scrollY: number, runwayTop: number, distance: number, maxScroll = Number.POSITIVE_INFINITY) {
   if (distance <= 0) return 1;
   const y = scrollY - runwayTop;
   if (y <= 1) return 0;
-  if (y >= distance - 1) return 1;
+  const end = Math.min(distance, Math.max(0, maxScroll - runwayTop));
+  if (y >= end - 1) return 1;
   return clamp01(y / distance);
 }
 
@@ -38,11 +47,16 @@ export function vaultWheelAngle(progress: number) {
 }
 
 export function vaultDoorAngle(progress: number) {
-  return easeInOutCubic(clamp01((progress - VAULT_WHEEL_END) / (VAULT_DOOR_END - VAULT_WHEEL_END))) * VAULT_DOOR_RADIANS;
+  return easeOutCubic(clamp01((progress - VAULT_DOOR_START) / (VAULT_DOOR_END - VAULT_DOOR_START))) * VAULT_DOOR_RADIANS;
 }
 
 export function vaultCameraGlide(progress: number) {
-  return easeInOutCubic(clamp01((progress - VAULT_DOOR_END) / (1 - VAULT_DOOR_END)));
+  const doorMid = VAULT_DOOR_START + (VAULT_DOOR_END - VAULT_DOOR_START) * 0.5;
+  return easeInOutCubic(clamp01((progress - doorMid) / (1 - doorMid)));
+}
+
+export function vaultCameraFocalLength(progress: number) {
+  return VAULT_FOCAL_START + (VAULT_FOCAL_END - VAULT_FOCAL_START) * vaultCameraGlide(progress);
 }
 
 export function vaultCameraZ(progress: number, startZ = VAULT_CAMERA_START_Z) {
@@ -59,7 +73,7 @@ export type VaultPrintReveal = {
 const printRevealScratch: VaultPrintReveal = { opacity: 0, scale: 0.985, lift: 16 };
 
 export function vaultPrintReveal(progress: number, out: VaultPrintReveal = printRevealScratch) {
-  const unveil = smoothstep(progress, 0.8, 1);
+  const unveil = smoothstep(progress, 0.78, 0.99);
   out.opacity = unveil;
   out.scale = 0.985 + 0.015 * unveil;
   out.lift = (1 - unveil) * 16;
@@ -67,17 +81,20 @@ export function vaultPrintReveal(progress: number, out: VaultPrintReveal = print
 }
 
 export function vaultCurtainOpacity(progress: number) {
-  if (progress >= 1) return 0;
-  return 1 - smoothstep(progress, 0.8, 1);
+  return 1 - smoothstep(progress, 0.76, 0.98);
 }
 
 export function vaultCopyReveal(progress: number) {
-  return smoothstep(progress, 0.8, 1);
+  return smoothstep(progress, 0.78, 0.99);
+}
+
+export function vaultStageHidden(smoothedProgress: number, vaultOpacity: number, targetProgress: number) {
+  return targetProgress >= 0.995 && smoothedProgress >= 0.995 && vaultOpacity <= 0.005;
 }
 
 export function vaultPhase(progress: number): "unlock" | "swing" | "glide" | "done" {
   if (progress >= 1) return "done";
-  if (progress >= VAULT_DOOR_END) return "glide";
+  if (progress >= VAULT_DOOR_START + (VAULT_DOOR_END - VAULT_DOOR_START) * 0.5) return "glide";
   if (progress >= VAULT_WHEEL_END) return "swing";
   return "unlock";
 }

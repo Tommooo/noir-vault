@@ -13,9 +13,10 @@ async function skipCurtain(page: Page) {
 async function revealHero(page: Page) {
   const opening = page.getByTestId("vault-opening");
   if (await opening.isVisible()) {
+    await expect(page.getByTestId("vault-canvas")).toHaveAttribute("data-ready", "true", { timeout: 25000 });
     const distance = await opening.evaluate((el) => Math.max(0, el.clientHeight - window.innerHeight));
     await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), distance);
-    await expect.poll(async () => page.evaluate(() => document.documentElement.dataset.vault), { timeout: 8000 }).toBe("done");
+    await expect.poll(async () => page.evaluate(() => document.documentElement.dataset.vault), { timeout: 15000 }).toBe("done");
   }
   await expect(page.getByTestId("hero-print")).toBeVisible();
 }

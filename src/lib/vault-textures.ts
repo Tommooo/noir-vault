@@ -12,12 +12,12 @@ function canvas2d(size: number) {
   const canvas = document.createElement("canvas");
   canvas.width = size;
   canvas.height = size;
-  const ctx = canvas.getContext("2d");
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
   if (!ctx) throw new Error("2D canvas unavailable");
   return { canvas, ctx };
 }
 
-function finishTexture(texture: Texture, color = false) {
+function finishTexture<T extends Texture>(texture: T, color = false) {
   texture.wrapS = RepeatWrapping;
   texture.wrapT = RepeatWrapping;
   texture.minFilter = LinearMipmapLinearFilter;
@@ -29,60 +29,163 @@ function finishTexture(texture: Texture, color = false) {
   return texture;
 }
 
-export function createBrushedMetalMaps(size = 1024) {
-  const color = canvas2d(size);
-  const rough = canvas2d(size);
-  const bump = canvas2d(size);
+function hash(x: number, y: number) {
+  const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
+  return n - Math.floor(n);
+}
 
-  color.ctx.fillStyle = "#1a1b1e";
-  color.ctx.fillRect(0, 0, size, size);
-  rough.ctx.fillStyle = "#6a6a6a";
-  rough.ctx.fillRect(0, 0, size, size);
-  bump.ctx.fillStyle = "#808080";
-  bump.ctx.fillRect(0, 0, size, size);
-
-  for (let i = 0; i < size * 3; i += 1) {
-    const y = Math.random() * size;
-    const shade = 18 + Math.random() * 28;
-    color.ctx.strokeStyle = `rgba(${shade + 8}, ${shade + 8}, ${shade + 10}, ${0.08 + Math.random() * 0.16})`;
-    color.ctx.lineWidth = 0.6 + Math.random() * 1.4;
-    color.ctx.beginPath();
-    color.ctx.moveTo(0, y);
-    color.ctx.lineTo(size, y + (Math.random() - 0.5) * 2);
-    color.ctx.stroke();
-
-    const roughShade = 70 + Math.random() * 90;
-    rough.ctx.strokeStyle = `rgba(${roughShade}, ${roughShade}, ${roughShade}, 0.35)`;
-    rough.ctx.lineWidth = 0.8 + Math.random();
-    rough.ctx.beginPath();
-    rough.ctx.moveTo(0, y);
-    rough.ctx.lineTo(size, y);
-    rough.ctx.stroke();
-
-    const bumpShade = 110 + Math.random() * 50;
-    bump.ctx.strokeStyle = `rgba(${bumpShade}, ${bumpShade}, ${bumpShade}, 0.4)`;
-    bump.ctx.lineWidth = 0.7;
-    bump.ctx.beginPath();
-    bump.ctx.moveTo(0, y);
-    bump.ctx.lineTo(size, y);
-    bump.ctx.stroke();
+function heightToNormal(height: Float32Array, size: number, strength: number) {
+  const { canvas, ctx } = canvas2d(size);
+  const image = ctx.createImageData(size, size);
+  const data = image.data;
+  const at = (x: number, y: number) => height[((y + size) % size) * size + ((x + size) % size)] ?? 0.5;
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      const dx = (at(x + 1, y) - at(x - 1, y)) * strength;
+      const dy = (at(x, y + 1) - at(x, y - 1)) * strength;
+      const inv = 1 / Math.hypot(dx, dy, 1);
+      const i = (y * size + x) * 4;
+      data[i] = Math.round((-dx * inv * 0.5 + 0.5) * 255);
+      data[i + 1] = Math.round((-dy * inv * 0.5 + 0.5) * 255);
+      data[i + 2] = Math.round((inv * 0.5 + 0.5) * 255);
+      data[i + 3] = 255;
+    }
   }
+  ctx.putImageData(image, 0, 0);
+  return canvas;
+}
 
-  const cx = size / 2;
-  const cy = size / 2;
-  for (let r = 40; r < size * 0.48; r += 7) {
-    color.ctx.strokeStyle = "rgba(255,255,255,0.035)";
-    color.ctx.lineWidth = 1;
-    color.ctx.beginPath();
-    color.ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    color.ctx.stroke();
+function writeGray(size: number, values: Float32Array) {
+  const { canvas, ctx } = canvas2d(size);
+  const image = ctx.createImageData(size, size);
+  for (let i = 0; i < values.length; i += 1) {
+    const v = Math.max(0, Math.min(255, Math.round((values[i] ?? 0) * 255)));
+    const o = i * 4;
+    image.data[o] = v;
+    image.data[o + 1] = v;
+    image.data[o + 2] = v;
+    image.data[o + 3] = 255;
   }
+  ctx.putImageData(image, 0, 0);
+  return canvas;
+}
 
+function writeAlbedo(size: number, values: Float32Array, tint: [number, number, number]) {
+  const { canvas, ctx } = canvas2d(size);
+  const image = ctx.createImageData(size, size);
+  for (let i = 0; i < values.length; i += 1) {
+    const shade = values[i] ?? 0.5;
+    const o = i * 4;
+    image.data[o] = Math.round(tint[0] * shade);
+    image.data[o + 1] = Math.round(tint[1] * shade);
+    image.data[o + 2] = Math.round(tint[2] * shade);
+    image.data[o + 3] = 255;
+  }
+  ctx.putImageData(image, 0, 0);
+  return canvas;
+}
+
+export type MetalMaps = {
+  map: CanvasTexture;
+  roughnessMap: CanvasTexture;
+  normalMap: CanvasTexture;
+  aoMap: CanvasTexture;
+};
+
+function packMaps(
+  size: number,
+  albedo: Float32Array,
+  roughness: Float32Array,
+  height: Float32Array,
+  ao: Float32Array,
+  tint: [number, number, number],
+  normalStrength: number,
+): MetalMaps {
   return {
-    map: finishTexture(new CanvasTexture(color.canvas), true),
-    roughnessMap: finishTexture(new CanvasTexture(rough.canvas)),
-    bumpMap: finishTexture(new CanvasTexture(bump.canvas)),
+    map: finishTexture(new CanvasTexture(writeAlbedo(size, albedo, tint)), true),
+    roughnessMap: finishTexture(new CanvasTexture(writeGray(size, roughness))),
+    normalMap: finishTexture(new CanvasTexture(heightToNormal(height, size, normalStrength))),
+    aoMap: finishTexture(new CanvasTexture(writeGray(size, ao))),
   };
+}
+
+export function createBrushedMetalMaps(size = 1024): MetalMaps {
+  const albedo = new Float32Array(size * size);
+  const roughness = new Float32Array(size * size);
+  const height = new Float32Array(size * size);
+  const ao = new Float32Array(size * size);
+  const cx = (size - 1) * 0.5;
+  const cy = (size - 1) * 0.5;
+  const maxR = size * 0.5;
+
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      const dx = x - cx;
+      const dy = y - cy;
+      const radius = Math.hypot(dx, dy);
+      const angle = Math.atan2(dy, dx);
+      const radial = radius / maxR;
+      const brush = Math.sin(angle * 240);
+      const grain = Math.sin(angle * 480 + radius * 0.04) * 0.22;
+      const fine = (hash(Math.floor(angle * 160), Math.floor(radius * 0.55)) - 0.5) * 0.008;
+      const lathe = Math.sin(radius * 0.48) * 0.028;
+      const i = y * size + x;
+      const streak = brush * 0.045 + grain * 0.016 + fine + lathe;
+      albedo[i] = 0.94 + streak;
+      roughness[i] = 0.34 + brush * 0.028 + fine * 0.4;
+      height[i] = 0.5 + brush * 0.032 + grain * 0.01 + lathe;
+      const dish = radial < 0.26 ? 0.7 + radial * 0.95 : 1;
+      const rim = radial > 0.9 ? 0.78 + (1 - radial) * 1.8 : 1;
+      const ringAo = 0.94 + Math.sin(radius * 0.55) * 0.04;
+      ao[i] = Math.min(1, dish * rim * ringAo);
+    }
+  }
+
+  return packMaps(size, albedo, roughness, height, ao, [214, 218, 226], 2.6);
+}
+
+export function createLatheMaps(size = 1024): MetalMaps {
+  const albedo = new Float32Array(size * size);
+  const roughness = new Float32Array(size * size);
+  const height = new Float32Array(size * size);
+  const ao = new Float32Array(size * size);
+  const cx = (size - 1) * 0.5;
+  const cy = (size - 1) * 0.5;
+
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      const radius = Math.hypot(x - cx, y - cy);
+      const ring = Math.sin(radius * 1.55);
+      const micro = Math.sin(radius * 5.4) * 0.4;
+      const i = y * size + x;
+      albedo[i] = 0.93 + ring * 0.035 + micro * 0.016;
+      roughness[i] = 0.31 + ring * 0.03;
+      height[i] = 0.5 + ring * 0.055 + micro * 0.018;
+      ao[i] = 0.84 + ring * 0.12;
+    }
+  }
+
+  return packMaps(size, albedo, roughness, height, ao, [210, 214, 222], 3.4);
+}
+
+export function createGoldMaps(size = 1024): MetalMaps {
+  const albedo = new Float32Array(size * size);
+  const roughness = new Float32Array(size * size);
+  const height = new Float32Array(size * size);
+  const ao = new Float32Array(size * size);
+
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      const brush = Math.sin(y * 0.92 + hash(x * 0.2, y * 0.05) * 2.4);
+      const i = y * size + x;
+      albedo[i] = 0.92 + brush * 0.05;
+      roughness[i] = 0.25 + brush * 0.035;
+      height[i] = 0.5 + brush * 0.028;
+      ao[i] = 0.95;
+    }
+  }
+
+  return packMaps(size, albedo, roughness, height, ao, [210, 180, 117], 2.4);
 }
 
 export function createMonogramMaps(size = 1024) {
@@ -92,7 +195,7 @@ export function createMonogramMaps(size = 1024) {
   const cx = size / 2;
   const cy = size / 2;
 
-  color.ctx.fillStyle = "#141210";
+  color.ctx.fillStyle = "#1c1914";
   color.ctx.fillRect(0, 0, size, size);
   rough.ctx.fillStyle = "#3a3a3a";
   rough.ctx.fillRect(0, 0, size, size);
@@ -107,13 +210,14 @@ export function createMonogramMaps(size = 1024) {
     ctx.stroke();
   };
 
-  ring(color.ctx, size * 0.46, size * 0.035, "#c4a46a");
-  ring(color.ctx, size * 0.4, size * 0.012, "#e8d7b0");
-  ring(bump.ctx, size * 0.46, size * 0.035, "#d0d0d0");
-  ring(rough.ctx, size * 0.46, size * 0.035, "#2a2a2a");
+  ring(color.ctx, size * 0.46, size * 0.04, "#d2b475");
+  ring(color.ctx, size * 0.4, size * 0.014, "#e6d3a4");
+  ring(color.ctx, size * 0.34, size * 0.008, "#8d7344");
+  ring(bump.ctx, size * 0.46, size * 0.04, "#d8d8d8");
+  ring(rough.ctx, size * 0.46, size * 0.04, "#2a2a2a");
 
   color.ctx.fillStyle = "#f0ddb0";
-  color.ctx.font = `600 ${Math.round(size * 0.38)}px "Times New Roman", serif`;
+  color.ctx.font = `600 ${Math.round(size * 0.36)}px "Times New Roman", serif`;
   color.ctx.textAlign = "center";
   color.ctx.textBaseline = "middle";
   color.ctx.fillText("NV", cx, cy + size * 0.02);
@@ -137,19 +241,11 @@ export function createMonogramMaps(size = 1024) {
   };
 }
 
-export function createGoldGlowTexture(size = 512) {
-  const { canvas, ctx } = canvas2d(size);
-  const gradient = ctx.createRadialGradient(size / 2, size / 2, size * 0.04, size / 2, size / 2, size * 0.5);
-  gradient.addColorStop(0, "rgba(232, 196, 122, 0.95)");
-  gradient.addColorStop(0.28, "rgba(196, 164, 106, 0.42)");
-  gradient.addColorStop(0.62, "rgba(120, 86, 42, 0.12)");
-  gradient.addColorStop(1, "rgba(11, 11, 12, 0)");
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, size, size);
-  const texture = new CanvasTexture(canvas);
-  texture.colorSpace = SRGBColorSpace;
-  texture.needsUpdate = true;
-  return texture;
+export function disposeMetalMaps(maps: MetalMaps) {
+  maps.map.dispose();
+  maps.roughnessMap.dispose();
+  maps.normalMap.dispose();
+  maps.aoMap.dispose();
 }
 
 export function disposeTextures(textures: Array<Texture | undefined>) {

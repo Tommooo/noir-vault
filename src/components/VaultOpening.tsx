@@ -12,6 +12,7 @@ import {
   vaultDoorAngle,
   vaultPrintReveal,
   vaultProgress,
+  vaultStageHidden,
   vaultWheelAngle,
 } from "@/lib/vault";
 import styles from "./VaultOpening.module.css";
@@ -42,6 +43,7 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
   const product = useRef<HTMLDivElement>(null);
   const cue = useRef<HTMLButtonElement>(null);
   const progressRef = useRef(0);
+  const vaultLiveRef = useRef(true);
   const mounted = useSyncExternalStore(subscribeMotion, clientSnapshot, serverSnapshot);
   const reducedMotion = useSyncExternalStore(subscribeMotion, reducedMotionSnapshot, serverSnapshot);
   const live = mounted && !reducedMotion && supportsWebGL();
@@ -83,6 +85,7 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
     let lastHeight = 0;
     let distance = 1;
     let runwayTop = 0;
+    let maxScroll = 0;
     let target = 0;
     let smoothed = 0;
     let lastTime = performance.now();
@@ -95,6 +98,9 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
     let lastCue = "";
     let lastProductOpacity = "";
     let lastProductTransform = "";
+    let lastHidden: boolean | null = null;
+    let stageHidden = false;
+    let hideTimer = 0;
     const reveal = { opacity: 0, scale: 0.985, lift: 16 };
 
     const events = new AbortController();
@@ -110,24 +116,65 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
       }
     }
 
+    function setStageHidden(next: boolean) {
+      if (stageHidden === next) return;
+      stageHidden = next;
+      vaultLiveRef.current = !next;
+      root.dataset.vault = next ? "done" : "scrub";
+      if (!canvas) canvas = curtainEl.querySelector("canvas");
+      if (!canvasHost) canvasHost = curtainEl.querySelector("[data-painted]");
+      if (next) {
+        curtainEl.style.visibility = "hidden";
+        if (canvasHost) canvasHost.dataset.paused = "true";
+        return;
+      }
+      if (canvas) canvas.style.visibility = "visible";
+      if (canvasHost) canvasHost.dataset.paused = "false";
+      curtainEl.style.visibility = "visible";
+    }
+
     function apply(progress: number) {
       progressRef.current = progress;
-      if (progress === lastApplied) return;
-      lastApplied = progress;
-      const done = progress >= 0.999;
       const curtainOpacity = vaultCurtainOpacity(progress);
-      const hidden = curtainOpacity <= 0;
-      root.dataset.vault = done ? "done" : "scrub";
+      const hidden = vaultStageHidden(progress, curtainOpacity, target);
+      if (progress === lastApplied && lastHidden === hidden) return;
+      lastApplied = progress;
+      lastHidden = hidden;
       vaultPrintReveal(progress, reveal);
       const curtainText = curtainOpacity.toFixed(4);
       if (curtainText !== lastCurtain) {
         lastCurtain = curtainText;
         curtainEl.style.opacity = curtainText;
       }
-      curtainEl.style.visibility = hidden ? "hidden" : "visible";
       curtainEl.style.pointerEvents = "none";
-      if (!canvasHost) canvasHost = curtainEl.querySelector("[data-painted]");
-      if (canvasHost) canvasHost.dataset.paused = hidden ? "true" : "false";
+      if (hidden) {
+        if (!stageHidden && !hideTimer) {
+          hideTimer = 1;
+          const finishHide = () => {
+            hideTimer = 0;
+            if (disposed) return;
+            if (!vaultStageHidden(progressRef.current, vaultCurtainOpacity(progressRef.current), target)) return;
+            if (Number(getComputedStyle(curtainEl).opacity) > 0.005) {
+              hideTimer = window.setTimeout(finishHide, 40);
+              return;
+            }
+            setStageHidden(true);
+          };
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              if (disposed || !hideTimer) return;
+              hideTimer = window.setTimeout(finishHide, 0);
+            });
+          });
+        }
+      } else {
+        if (hideTimer) {
+          window.clearTimeout(hideTimer);
+          hideTimer = 0;
+        }
+        setStageHidden(false);
+        root.dataset.vault = "scrub";
+      }
       if (progress >= 0.45) decodeHero();
       curtainEl.dataset.phase = vaultPhase(progress);
       const copyText = vaultCopyReveal(progress).toFixed(4);
@@ -137,8 +184,8 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
       }
       const covered = progress < 0.92;
       if (productEl.inert !== covered) productEl.inert = covered;
-      const productTransform = `translate3d(0, ${reveal.lift.toFixed(2)}px, 0)`;
-      const productOpacity = reveal.opacity.toFixed(4);
+      const productTransform = reveal.opacity >= 0.999 ? "none" : `translate3d(0, ${reveal.lift.toFixed(2)}px, 0)`;
+      const productOpacity = reveal.opacity >= 0.999 ? "1" : reveal.opacity.toFixed(4);
       if (productTransform !== lastProductTransform) {
         lastProductTransform = productTransform;
         productEl.style.transform = productTransform;
@@ -146,12 +193,6 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
       if (productOpacity !== lastProductOpacity) {
         lastProductOpacity = productOpacity;
         productEl.style.opacity = productOpacity;
-      }
-      if (done) {
-        productEl.style.transform = "";
-        productEl.style.opacity = "";
-        lastProductTransform = "";
-        lastProductOpacity = "";
       }
       const cueText = progress <= 0.001 ? "1" : (1 - Math.min(1, progress / 0.08)).toFixed(4);
       if (cueText !== lastCue) {
@@ -169,7 +210,7 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
     }
 
     function measureProgress() {
-      return vaultProgress(window.scrollY, runwayTop, distance);
+      return vaultProgress(window.scrollY, runwayTop, distance, maxScroll);
     }
 
     function tick(now: number) {
@@ -178,7 +219,8 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
       const dt = Math.min(0.25, Math.max(0, (now - lastTime) / 1000));
       lastTime = now;
       target = measureProgress();
-      smoothed = target >= 0.999 ? 1 : damp(smoothed, target, VAULT_DAMP_LAMBDA, dt);
+      if (target < 1) vaultLiveRef.current = true;
+      smoothed = damp(smoothed, target, VAULT_DAMP_LAMBDA, dt);
       if (Math.abs(target - smoothed) < 0.0004) smoothed = target;
       apply(smoothed);
       if (Math.abs(target - smoothed) >= 0.0004) {
@@ -201,6 +243,7 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
       lastHeight = h;
       runwayTop = stageEl.getBoundingClientRect().top + window.scrollY;
       distance = Math.max(1, stageEl.offsetHeight - h);
+      maxScroll = Math.max(0, document.documentElement.scrollHeight - h);
       schedule();
     }
 
@@ -218,22 +261,25 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
     const canvasObserver = new MutationObserver(stampCanvas);
     canvasObserver.observe(curtainEl, { childList: true, subtree: true });
 
-    measure(true);
-    decodeHero();
-    apply(0);
-    schedule();
-
     const options = { passive: true, signal };
     cueEl.addEventListener("click", skipToHero, options);
     window.addEventListener("scroll", schedule, options);
     window.addEventListener("pageshow", schedule, options);
     window.addEventListener("resize", () => measure(true), options);
     window.addEventListener("orientationchange", () => measure(true), options);
+
+    root.dataset.vault = "scrub";
+    measure(true);
+    decodeHero();
+    apply(0);
+    schedule();
     const runwayObserver = new ResizeObserver(() => measure(true));
     runwayObserver.observe(stageEl);
 
     return () => {
       disposed = true;
+      if (hideTimer) window.clearTimeout(hideTimer);
+      hideTimer = 0;
       cancelAnimationFrame(frame);
       runwayObserver.disconnect();
       canvasObserver.disconnect();
@@ -259,6 +305,7 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
             <div className={styles.canvasHost} data-painted="false">
               <VaultScene
                 progressRef={progressRef}
+                vaultLiveRef={vaultLiveRef}
                 onReady={() => {
                   const host = stage.current?.querySelector<HTMLElement>("[data-painted]");
                   const canvas = stage.current?.querySelector("canvas");

@@ -7,6 +7,7 @@ import {
   VAULT_DOOR_RADIANS,
   VAULT_WHEEL_RADIANS,
   damp,
+  vaultCameraFocalLength,
   vaultCameraGlide,
   vaultCameraZ,
   vaultCopyReveal,
@@ -15,6 +16,7 @@ import {
   vaultPhase,
   vaultPrintReveal,
   vaultProgress,
+  vaultStageHidden,
   vaultWheelAngle,
 } from "../../src/lib/vault";
 
@@ -34,6 +36,7 @@ describe("vault scroll mapper", () => {
     expect(vaultProgress(500, 0, 1000)).toBe(0.5);
     expect(vaultProgress(999, 0, 1000)).toBe(1);
     expect(vaultProgress(1000, 0, 1000)).toBe(1);
+    expect(vaultProgress(1097, 0, 1110, 1097)).toBe(1);
     expect(vaultProgress(200, 0, 1000)).toBe(vaultProgress(200, 0, 1000));
   });
 
@@ -42,10 +45,13 @@ describe("vault scroll mapper", () => {
     expect(vaultWheelAngle(0.3)).toBeCloseTo(VAULT_WHEEL_RADIANS, 5);
     expect(vaultWheelAngle(1)).toBeCloseTo(VAULT_WHEEL_RADIANS, 5);
     expect(vaultDoorAngle(0.3)).toBe(0);
+    expect(vaultDoorAngle(0.34)).toBe(0);
     expect(vaultDoorAngle(0.72)).toBeCloseTo(VAULT_DOOR_RADIANS, 5);
-    expect(vaultCameraGlide(0.72)).toBe(0);
+    expect(vaultCameraGlide(0.53)).toBe(0);
     expect(vaultCameraGlide(1)).toBe(1);
     expect(vaultCameraZ(1)).toBeCloseTo(VAULT_CAMERA_END_Z, 5);
+    expect(vaultCameraFocalLength(0)).toBe(38);
+    expect(vaultCameraFocalLength(1)).toBe(46);
     expect(vaultPhase(0.1)).toBe("unlock");
     expect(vaultPhase(0.5)).toBe("swing");
     expect(vaultPhase(0.8)).toBe("glide");
@@ -54,20 +60,25 @@ describe("vault scroll mapper", () => {
 
   it("raises the framed print without a hard cut", () => {
     expect(vaultPrintReveal(0.2).opacity).toBe(0);
-    expect(vaultPrintReveal(0.8).opacity).toBe(0);
-    expect(vaultPrintReveal(0.8).lift).toBe(16);
+    expect(vaultPrintReveal(0.78).opacity).toBe(0);
+    expect(vaultPrintReveal(0.78).lift).toBe(16);
+    expect(vaultPrintReveal(0.99).opacity).toBe(1);
     expect(vaultPrintReveal(1).opacity).toBe(1);
     expect(vaultPrintReveal(1).scale).toBeCloseTo(1, 5);
-    expect(vaultPrintReveal(0.8).scale).toBeCloseTo(0.985, 5);
+    expect(vaultPrintReveal(0.78).scale).toBeCloseTo(0.985, 5);
   });
 
-  it("crossfades the vault curtain across the final fifth of the runway", () => {
-    expect(vaultCurtainOpacity(0.8)).toBe(1);
-    expect(vaultCurtainOpacity(0.9)).toBeCloseTo(0.5, 5);
-    expect(vaultCopyReveal(0.8)).toBe(0);
-    expect(vaultCopyReveal(0.9)).toBeCloseTo(0.5, 5);
+  it("crossfades the vault curtain from damped progress without an early hard cut", () => {
+    expect(vaultCurtainOpacity(0.76)).toBe(1);
+    expect(vaultCurtainOpacity(0.87)).toBeCloseTo(0.5, 5);
+    expect(vaultCurtainOpacity(0.98)).toBe(0);
+    expect(vaultCopyReveal(0.78)).toBe(0);
+    expect(vaultCopyReveal(0.885)).toBeCloseTo(0.5, 5);
     expect(vaultCurtainOpacity(1)).toBe(0);
-    expect(vaultCopyReveal(1)).toBe(1);
+    expect(vaultCopyReveal(0.99)).toBe(1);
+    expect(vaultStageHidden(0.98, 0, 1)).toBe(false);
+    expect(vaultStageHidden(0.995, 0, 1)).toBe(true);
+    expect(vaultStageHidden(1, 0, 0.5)).toBe(false);
   });
 
   it("damps toward the target without overshooting a settled value", () => {
@@ -106,7 +117,10 @@ describe("vault assets", () => {
     const scene = readFileSync(path.join(root, "src/components/VaultScene.tsx"), "utf8");
     expect(scene).toMatch(/@react-three\/fiber/);
     expect(scene).toMatch(/Lightformer/);
+    expect(scene).toMatch(/PMREMGenerator/);
     expect(scene).toMatch(/resolution=\{256\}/);
+    expect(scene).toMatch(/instancedMesh/);
+    expect(scene).not.toMatch(/createGoldGlowTexture/);
     expect(scene).toMatch(/ACESFilmicToneMapping/);
     expect(scene).toMatch(/dpr=\{\[1\.5, 2\]\}/);
     expect(scene).toMatch(/gl\.compile/);
@@ -116,7 +130,7 @@ describe("vault assets", () => {
     expect(scene).toMatch(/MeshPhysicalMaterial/);
     expect(scene).not.toMatch(/EffectComposer/);
     expect(scene).toMatch(/shadowMap\.enabled = false/);
-    expect(scene).toMatch(/progress >= 1/);
-    expect(scene).toMatch(/visibility = "hidden"/);
+    expect(scene).toMatch(/vaultLiveRef/);
+    expect(scene).toMatch(/canvas\.style\.visibility = "visible"/);
   });
 });

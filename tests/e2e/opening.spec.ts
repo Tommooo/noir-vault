@@ -97,8 +97,16 @@ test("scroll choreographs wheel, door, and camera, then reveals an intact framed
   await expect(page.getByTestId("vault-curtain")).toHaveAttribute("data-phase", "swing");
   await expect(page.getByTestId("vault-bills")).toHaveCount(0);
 
+  await scroll(page, distance * 0.87);
+  await expect.poll(async () => progress(page), { timeout: 8000 }).toBeGreaterThan(0.85);
+  await expect.poll(async () => progress(page), { timeout: 8000 }).toBeLessThan(0.89);
+  const crossfade = await page.getByTestId("vault-curtain").evaluate((node) => Number(getComputedStyle(node).opacity));
+  expect(crossfade).toBeGreaterThan(0.2);
+  expect(crossfade).toBeLessThan(0.8);
+  await expect(page.getByTestId("vault-curtain")).toBeVisible();
+
   await scroll(page, distance);
-  await expect.poll(async () => progress(page), { timeout: 8000 }).toBeGreaterThan(0.98);
+  await expect.poll(async () => progress(page), { timeout: 8000 }).toBeGreaterThan(0.995);
   await expect(page.getByTestId("vault-curtain")).toHaveCSS("opacity", "0");
   await expect(page.getByTestId("vault-curtain")).toBeHidden();
   await expect(page.getByTestId("hero-print")).toBeVisible();
