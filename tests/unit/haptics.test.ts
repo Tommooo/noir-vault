@@ -23,6 +23,7 @@ describe("haptics helper", () => {
     vi.stubGlobal("window", {
       matchMedia: () => ({ matches: false }),
     });
+    vi.spyOn(performance, "now").mockReturnValueOnce(100).mockReturnValueOnce(200).mockReturnValueOnce(300);
     haptic("tick");
     haptic("unlock", true);
     haptic("select", true);

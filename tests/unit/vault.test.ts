@@ -5,12 +5,15 @@ import { getSize, overallMm } from "../../src/lib/sizes";
 import {
   VAULT_CAMERA_END_Z,
   VAULT_DOOR_RADIANS,
+  VAULT_DOOR_RADIANS_MOBILE,
   VAULT_WHEEL_RADIANS,
   damp,
   vaultCameraFocalLength,
   vaultCameraGlide,
+  vaultBoltRetractAt,
   vaultCameraZ,
   vaultCopyReveal,
+  vaultPosterReveal,
   vaultCurtainOpacity,
   vaultDoorAngle,
   vaultPhase,
@@ -42,15 +45,22 @@ describe("vault scroll mapper", () => {
 
   it("spins the wheel, swings the door, then glides the camera through the aperture", () => {
     expect(vaultWheelAngle(0)).toBe(0);
+    expect(vaultWheelAngle(0.008)).toBe(0);
     expect(vaultWheelAngle(0.3)).toBeCloseTo(VAULT_WHEEL_RADIANS, 5);
     expect(vaultWheelAngle(1)).toBeCloseTo(VAULT_WHEEL_RADIANS, 5);
     expect(Math.abs(vaultWheelAngle(0.12) - vaultWheelAngle(0.1))).toBeGreaterThan(0);
+    expect(vaultBoltRetractAt(0.2, 0)).toBe(0);
+    expect(vaultBoltRetractAt(0.32, 0)).toBeGreaterThan(vaultBoltRetractAt(0.32, 3));
+    expect(vaultPosterReveal(0.5)).toBe(0);
+    expect(vaultPosterReveal(0.74)).toBeGreaterThan(0.9);
     expect(vaultDoorAngle(0.3)).toBe(0);
     expect(vaultDoorAngle(0.34)).toBe(0);
     expect(vaultDoorAngle(0.72)).toBeCloseTo(VAULT_DOOR_RADIANS, 5);
-    expect(VAULT_DOOR_RADIANS).toBeLessThanOrEqual((110 * Math.PI) / 180);
-    expect(VAULT_DOOR_RADIANS).toBeGreaterThanOrEqual((95 * Math.PI) / 180);
-    expect(VAULT_DOOR_RADIANS).toBeCloseTo((108 * Math.PI) / 180, 5);
+    expect(VAULT_DOOR_RADIANS).toBeLessThanOrEqual((105 * Math.PI) / 180);
+    expect(VAULT_DOOR_RADIANS).toBeGreaterThanOrEqual((85 * Math.PI) / 180);
+    expect(VAULT_DOOR_RADIANS).toBeCloseTo((102 * Math.PI) / 180, 5);
+    expect(VAULT_DOOR_RADIANS_MOBILE).toBeGreaterThanOrEqual((75 * Math.PI) / 180);
+    expect(VAULT_DOOR_RADIANS_MOBILE).toBeLessThanOrEqual((85 * Math.PI) / 180);
     expect(vaultCameraGlide(0.53)).toBe(0);
     expect(vaultCameraGlide(1)).toBe(1);
     expect(vaultCameraZ(1)).toBeCloseTo(VAULT_CAMERA_END_Z, 5);
@@ -126,14 +136,16 @@ describe("vault assets", () => {
     expect(scene).toMatch(/#22262e/);
     expect(scene).toMatch(/#1f2126/);
     expect(scene).toMatch(/#d2b475/);
-    expect(scene).toMatch(/mapSize = 1024/);
+    expect(scene).toMatch(/mapSize = pickVaultQuality\(\)\.textureSize/);
     expect(scene).toMatch(/instancedMesh/);
     expect(scene).not.toMatch(/createGoldGlowTexture/);
     expect(scene).toMatch(/ACESFilmicToneMapping/);
-    expect(scene).toMatch(/dpr=\{\[1, 2\]\}/);
+    expect(scene).toMatch(/dpr=\{vaultQuality\?\.dpr \?\? 1\}/);
+    expect(scene).toMatch(/compileAsync/);
+    expect(scene).toMatch(/initTexture/);
     expect(scene).toMatch(/gl\.compile/);
     expect(scene).toMatch(/frameloop="demand"/);
-    expect(scene).toMatch(/antialias: true/);
+    expect(scene).toMatch(/antialias: vaultQuality\?\.antialias \?\? true/);
     expect(scene).toMatch(/SRGBColorSpace/);
     expect(scene).toMatch(/MeshPhysicalMaterial/);
     expect(scene).not.toMatch(/EffectComposer/);
@@ -153,16 +165,22 @@ describe("vault assets", () => {
     expect(scene).toMatch(/vault-door-side-titanium/);
     expect(scene).toMatch(/vault-door-back-steel/);
     expect(scene).toMatch(/polygonOffset: true/);
-    expect(scene).toMatch(/outgoingLight \*= 0\.38/);
     expect(scene).toMatch(/outgoingLight \*= 0\.34/);
-    expect(scene).toMatch(/outgoingLight \*= 0\.32/);
+    expect(scene).toMatch(/metalness: 1/);
+    expect(scene).toMatch(/envMapIntensity: 2.85/);
+    expect(scene).toMatch(/outgoingLight = max\(outgoingLight/);
+    expect(scene).toMatch(/VAULT_DOOR_RADIANS_MOBILE|startZ = portrait \? 5.62/);
     expect(scene).toMatch(/#1f2126/);
     expect(scene).toMatch(/MeshPhysicalMaterial/);
     expect(scene).toMatch(/rimMaps/);
-    expect(scene).toMatch(/sideMaps/);
+    expect(scene).toMatch(/vault-door-side-titanium/);
     expect(scene).toMatch(/hingeArmGold/);
     expect(scene).toMatch(/hingeKnuckle/);
     expect(scene).toMatch(/anisotropy: 0.62/);
+    expect(scene).toMatch(/anisotropy: 0.88/);
+    expect(scene).toMatch(/vaultBoltRetractAt/);
+    expect(scene).toMatch(/millionaire-loading-v5-640/);
+    expect(scene).not.toMatch(/EffectComposer/);
     expect(scene).toMatch(/near: 0.18/);
     expect(scene).toMatch(/dithering: true/);
     expect(scene).toMatch(/shadowMap\.enabled = false/);

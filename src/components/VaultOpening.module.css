@@ -67,6 +67,49 @@
   background: #0b0b0c;
 }
 
+.loader {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  background: #0b0b0c;
+  color: #eae6df;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  font-size: 12px;
+  opacity: 1;
+  transition: opacity 450ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.loader[data-done="true"] {
+  opacity: 0;
+}
+
+.fallbackStill {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(circle at 50% 46%, #2a2e36 0 18%, #1f2126 19% 34%, #16181d 35% 46%, #0b0b0c 62%);
+}
+
+.fallbackStill[data-visible="true"] {
+  opacity: 1;
+}
+
+.stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(ellipse 78% 70% at 50% 46%, transparent 54%, #0b0b0c 100%);
+}
+
 .wheelHit {
   pointer-events: auto;
   position: absolute;
@@ -80,7 +123,30 @@
   background: transparent;
 }
 
+.skip {
+  pointer-events: auto;
+  position: absolute;
+  z-index: 4;
+  top: calc(var(--header) + var(--safe-top) + 10px);
+  right: var(--right);
+  color: #eae6df;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+@keyframes vault-cue-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
 .cue {
+  animation: vault-cue-pulse 1.8s ease-in-out infinite;
   pointer-events: auto;
   position: absolute;
   z-index: 3;
@@ -117,7 +183,12 @@
     opacity: 1;
   }
 
-  .canvasHost {
+  .canvasHost,
+  .loader {
     transition: none;
+  }
+
+  .cue {
+    animation: none;
   }
 }

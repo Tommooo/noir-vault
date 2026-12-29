@@ -7,6 +7,7 @@ const PATTERNS: Record<HapticKind, number | number[]> = {
 };
 
 let iosSwitch: HTMLInputElement | null = null;
+let lastHapticAt = 0;
 
 function reducedMotion() {
   try {
@@ -55,11 +56,15 @@ function ensureIosSwitch() {
 export function haptic(kind: HapticKind, gesture = false) {
   try {
     if (reducedMotion()) return;
+    const now = typeof performance !== "undefined" ? performance.now() : 0;
+    if (now - lastHapticAt < 60) return;
     if (canVibrate()) {
+      lastHapticAt = now;
       navigator.vibrate(PATTERNS[kind]);
       return;
     }
     if (!gesture || kind === "tick" || !isIosSafari()) return;
+    lastHapticAt = now;
     const input = ensureIosSwitch();
     if (!input) return;
     input.checked = !input.checked;

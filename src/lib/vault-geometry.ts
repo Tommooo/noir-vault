@@ -211,16 +211,24 @@ export function createVaultGeometries() {
   const wrapX = -DOOR_RADIUS + 0.02;
   for (const y of [-0.42, -0.14, 0.42]) {
     hingeArmParts.push(
-      place(new CylinderGeometry(barrelR - 0.01, barrelR - 0.01, 0.1, 48), [HINGE_X, y, hingeZ]),
-      place(new CylinderGeometry(0.03, 0.03, 0.15, 20), [HINGE_X, y, hingeZ]),
-      place(new BoxGeometry(0.18, 0.17, 0.14), [HINGE_X + 0.11, y, -0.03]),
-      place(new BoxGeometry(armLen + 0.06, 0.19, 0.16), [armMid, y, -0.05]),
-      place(new BoxGeometry(0.12, 0.18, 0.22), [wrapX, y, -0.08]),
-      place(new BoxGeometry(0.46, 0.17, 0.058), [-DOOR_RADIUS + 0.3, y, -0.208]),
+      place(new CylinderGeometry(barrelR - 0.004, barrelR - 0.004, 0.118, 48), [HINGE_X, y, hingeZ]),
+      place(new CylinderGeometry(0.034, 0.034, 0.168, 24), [HINGE_X, y, hingeZ]),
+      place(new BoxGeometry(0.2, 0.2, 0.168), [HINGE_X + 0.12, y, -0.02]),
+      place(new CylinderGeometry(0.028, 0.028, 0.2, 16), [HINGE_X + 0.12, y, 0.07], [Math.PI / 2, 0, 0]),
+      place(new BoxGeometry(armLen + 0.08, 0.22, 0.188), [armMid, y, -0.04]),
+      place(new CylinderGeometry(0.026, 0.026, armLen + 0.04, 16), [armMid, y + 0.1, 0.05], [0, 0, Math.PI / 2]),
+      place(new CylinderGeometry(0.026, 0.026, armLen + 0.04, 16), [armMid, y - 0.1, 0.05], [0, 0, Math.PI / 2]),
+      place(new BoxGeometry(0.14, 0.21, 0.24), [wrapX, y, -0.07]),
+      place(new BoxGeometry(0.5, 0.2, 0.072), [-DOOR_RADIUS + 0.32, y, -0.214]),
+      place(new CylinderGeometry(0.022, 0.022, 0.5, 14), [-DOOR_RADIUS + 0.32, y, -0.176], [0, 0, Math.PI / 2]),
+      place(new CylinderGeometry(0.038, 0.042, 0.028, 6), [-DOOR_RADIUS + 0.18, y, -0.168], [Math.PI / 2, 0, 0]),
+      place(new CylinderGeometry(0.038, 0.042, 0.028, 6), [-DOOR_RADIUS + 0.46, y, -0.168], [Math.PI / 2, 0, 0]),
     );
     hingeArmGoldParts.push(
-      place(new CylinderGeometry(barrelR - 0.02, barrelR - 0.02, 0.014, 36), [HINGE_X, y + 0.058, hingeZ]),
-      place(new CylinderGeometry(barrelR - 0.02, barrelR - 0.02, 0.014, 36), [HINGE_X, y - 0.058, hingeZ]),
+      place(new CylinderGeometry(barrelR + 0.006, barrelR + 0.006, 0.028, 40), [HINGE_X, y + 0.072, hingeZ]),
+      place(new CylinderGeometry(barrelR + 0.006, barrelR + 0.006, 0.028, 40), [HINGE_X, y - 0.072, hingeZ]),
+      place(new TorusGeometry(barrelR - 0.01, 0.012, 10, 36), [HINGE_X, y + 0.072, hingeZ], [Math.PI / 2, 0, 0]),
+      place(new TorusGeometry(barrelR - 0.01, 0.012, 10, 36), [HINGE_X, y - 0.072, hingeZ], [Math.PI / 2, 0, 0]),
     );
   }
 
@@ -250,10 +258,24 @@ export function createVaultGeometries() {
   const doorBack = merge([
     place(new CylinderGeometry(1.08, 1.08, 0.028, 96), [0, 0, -0.198], [Math.PI / 2, 0, 0]),
     chamferRing(0.98, 0.02, -0.214),
+    chamferRing(0.86, 0.014, -0.22),
     chamferRing(0.74, 0.016, -0.216),
+    chamferRing(0.58, 0.012, -0.222),
     chamferRing(0.46, 0.014, -0.216),
     place(new CylinderGeometry(0.22, 0.24, 0.03, 48), [0, 0, -0.208], [Math.PI / 2, 0, 0]),
+    place(new CylinderGeometry(0.2, 0.22, 0.046, 48), [0, 0, -0.236], [Math.PI / 2, 0, 0]),
+    place(new CylinderGeometry(0.09, 0.1, 0.03, 32), [0, 0, -0.268], [Math.PI / 2, 0, 0]),
+    place(new BoxGeometry(0.72, 0.42, 0.028), [0.08, 0, -0.228]),
+    place(new BoxGeometry(0.18, 0.34, 0.022), [-0.28, 0, -0.246]),
+    place(new BoxGeometry(0.18, 0.34, 0.022), [0.34, 0, -0.246]),
+    place(new CylinderGeometry(0.034, 0.034, 0.02, 16), [-0.28, 0.12, -0.26], [Math.PI / 2, 0, 0]),
+    place(new CylinderGeometry(0.034, 0.034, 0.02, 16), [-0.28, -0.12, -0.26], [Math.PI / 2, 0, 0]),
+    place(new CylinderGeometry(0.034, 0.034, 0.02, 16), [0.34, 0.12, -0.26], [Math.PI / 2, 0, 0]),
+    place(new CylinderGeometry(0.034, 0.034, 0.02, 16), [0.34, -0.12, -0.26], [Math.PI / 2, 0, 0]),
+    place(new TorusGeometry(0.3, 0.012, 12, 64), [0, 0, -0.248]),
   ]);
+
+  const doorBolt = withAoUv(new BoxGeometry(0.58, 0.048, 0.026));
 
   const doorGold = merge([
     chamferRing(1.06, 0.013, 0.188),
@@ -261,7 +283,9 @@ export function createVaultGeometries() {
     chamferRing(0.58, 0.008, 0.19),
   ]);
 
-  const wheelSteelParts: BufferGeometry[] = [];
+  const wheelSteelParts: BufferGeometry[] = [
+    place(new CylinderGeometry(0.24, 0.24, 0.058, 64), [0, 0, 0.22], [Math.PI / 2, 0, 0]),
+  ];
   const wheelGoldParts: BufferGeometry[] = [];
   for (let index = 0; index < 6; index += 1) {
     const angle = (index * Math.PI) / 3;
@@ -329,6 +353,7 @@ export function createVaultGeometries() {
     doorRim,
     doorSteel,
     doorBack,
+    doorBolt,
     doorGold,
     wheelSteel: merge(wheelSteelParts),
     wheelGold: merge(wheelGoldParts),

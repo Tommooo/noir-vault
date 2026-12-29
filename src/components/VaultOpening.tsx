@@ -3,12 +3,13 @@
 import dynamic from "next/dynamic";
 import { useLayoutEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { haptic } from "@/lib/haptics";
+import { subscribeScrollDrive, wakeScrollDrive } from "@/lib/scroll-drive";
 import {
-  VAULT_DAMP_LAMBDA,
   damp,
   supportsWebGL,
   vaultCopyReveal,
   vaultCurtainOpacity,
+  vaultDampLambda,
   vaultPhase,
   vaultDoorAngle,
   vaultPrintReveal,
@@ -83,15 +84,16 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
     const cueEl = button;
 
     let disposed = false;
-    let frame = 0;
     let lastWidth = 0;
     let lastHeight = 0;
+    let resizeTimer = 0;
+    const coarse = window.matchMedia("(pointer: coarse)").matches;
+    const dampLambda = vaultDampLambda(coarse);
     let distance = 1;
     let runwayTop = 0;
     let maxScroll = 0;
     let target = 0;
     let smoothed = 0;
-    let lastTime = performance.now();
     let lastApplied = Number.NaN;
     let canvas: HTMLCanvasElement | null = null;
     let canvasHost: HTMLElement | null = null;
@@ -112,11 +114,12 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
     function decodeHero() {
       if (heroDecoded) return;
       heroDecoded = true;
-      const images = document.querySelectorAll<HTMLImageElement>("[data-testid='hero-print'] img, #craft img, #size-guide img");
+      const images = document.querySelectorAll<HTMLImageElement>("img");
       for (let i = 0; i < images.length; i += 1) {
         const image = images[i];
         if (image && typeof image.decode === "function") void image.decode().catch(() => {});
       }
+      if (document.fonts?.ready) void document.fonts.ready;
     }
 
     function setStageHidden(next: boolean) {
@@ -219,30 +222,20 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
       }
     }
 
-    function measureProgress() {
-      return vaultProgress(window.scrollY, runwayTop, distance, maxScroll);
-    }
-
-    function tick(now: number) {
-      frame = 0;
-      if (disposed) return;
-      const dt = Math.min(0.25, Math.max(0, (now - lastTime) / 1000));
-      lastTime = now;
-      target = measureProgress();
+    function tick(_now: number, dt: number, scrollY: number) {
+      if (disposed) return false;
+      target = vaultProgress(scrollY, runwayTop, distance, maxScroll);
       if (target < 1) vaultLiveRef.current = true;
-      smoothed = damp(smoothed, target, VAULT_DAMP_LAMBDA, dt);
+      const error = Math.abs(target - smoothed);
+      const lambda = error > 0.14 ? dampLambda + 3 : dampLambda;
+      smoothed = damp(smoothed, target, lambda, dt);
       if (Math.abs(target - smoothed) < 0.0004) smoothed = target;
       apply(smoothed);
-      if (Math.abs(target - smoothed) >= 0.0004 || (target >= 0.995 && root.dataset.vault !== "done")) {
-        frame = requestAnimationFrame(tick);
-      }
+      return Math.abs(target - smoothed) >= 0.0004 || (target >= 0.995 && root.dataset.vault !== "done");
     }
 
     function schedule() {
-      if (!frame && !disposed) {
-        lastTime = performance.now();
-        frame = requestAnimationFrame(tick);
-      }
+      if (!disposed) wakeScrollDrive();
     }
 
     function measure(force = false) {
@@ -277,13 +270,28 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
       "click",
       () => {
         haptic(progressRef.current >= 0.28 ? "unlock" : "tick", true);
+        const next = Math.min(runwayTop + distance, window.scrollY + Math.max(48, distance * 0.08));
+        window.scrollTo({ top: next, behavior: "instant" });
+        schedule();
       },
       options,
     );
-    window.addEventListener("scroll", schedule, options);
+    const stopDrive = subscribeScrollDrive((scrollY, dt, now) => tick(now, dt, scrollY));
     window.addEventListener("pageshow", schedule, options);
-    window.addEventListener("resize", () => measure(true), options);
-    window.addEventListener("orientationchange", () => measure(true), options);
+    const onResize = () => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => measure(true), 90);
+    };
+    window.addEventListener("resize", onResize, options);
+    window.addEventListener("orientationchange", onResize, options);
+    document.addEventListener(
+      "visibilitychange",
+      () => {
+        vaultLiveRef.current = !document.hidden && !stageHidden;
+        if (!document.hidden) schedule();
+      },
+      options,
+    );
 
     root.dataset.vault = "scrub";
     measure(true);
@@ -297,7 +305,8 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
       disposed = true;
       if (hideTimer) window.clearTimeout(hideTimer);
       hideTimer = 0;
-      cancelAnimationFrame(frame);
+      if (resizeTimer) window.clearTimeout(resizeTimer);
+      stopDrive();
       runwayObserver.disconnect();
       canvasObserver.disconnect();
       events.abort();
@@ -318,6 +327,10 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
       >
         <div className={styles.stage} ref={stage} data-testid="vault-curtain" data-phase="unlock">
           <div className={styles.fallback} aria-hidden="true" />
+          <div className={styles.fallbackStill} data-vault-still="" aria-hidden="true" />
+          <div className={styles.loader} data-vault-loader="" data-done="false" aria-hidden="true">
+            Noir Vault
+          </div>
           {live ? (
             <div className={styles.canvasHost} data-painted="false">
               <VaultScene
@@ -326,16 +339,30 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
                 onReady={() => {
                   const host = stage.current?.querySelector<HTMLElement>("[data-painted]");
                   const canvas = stage.current?.querySelector("canvas");
+                  const still = stage.current?.querySelector<HTMLElement>("[data-vault-still]");
                   if (canvas) {
                     canvas.dataset.testid = "vault-canvas";
                     canvas.dataset.ready = "true";
                     canvas.dataset.progress = progressRef.current.toFixed(4);
                     canvas.setAttribute("role", "img");
                     canvas.setAttribute("aria-label", "Noir Vault door opening as you scroll");
+                    const syncStill = () => {
+                      if (!still) return;
+                      if (canvas.dataset.context === "lost") {
+                        still.dataset.visible = "true";
+                        return;
+                      }
+                      still.dataset.visible = "false";
+                    };
+                    canvas.addEventListener("webglcontextlost", syncStill);
+                    canvas.addEventListener("webglcontextrestored", syncStill);
+                    window.setTimeout(syncStill, 0);
                   }
                   requestAnimationFrame(() => {
                     requestAnimationFrame(() => {
                       if (host) host.dataset.painted = "true";
+                      const loader = stage.current?.querySelector<HTMLElement>("[data-vault-loader]");
+                      if (loader) loader.dataset.done = "true";
                     });
                   });
                 }}
@@ -349,6 +376,9 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
             data-testid="vault-wheel"
             aria-label="Vault wheel"
           />
+          <a className={styles.skip} href="#product" data-testid="vault-skip">
+            Skip to print
+          </a>
           <button ref={cue} type="button" className={styles.cue} data-testid="vault-cue">
             Scroll to unlock
             <svg width="20" height="10" viewBox="0 0 20 10" fill="none" aria-hidden="true">
