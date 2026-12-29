@@ -323,7 +323,7 @@ export default function ProductShowcase() {
         }
       }
       if (craft.current) {
-        const top = craftTop - y;
+        const top = craft.current.getBoundingClientRect().top;
         const travel = Math.max(1, craftHeight - craftPinHeight);
         const pin = Math.max(0, Math.min(travel, -top));
         const pinText = `${pin.toFixed(2)}px`;
@@ -423,27 +423,23 @@ export default function ProductShowcase() {
       }
       if (footer) footerTop = footer.getBoundingClientRect().top + y;
     };
-    const closeControlsNeedClearance = (scrollY: number) => {
+    const closeControlsNeedClearance = (_scrollY: number) => {
       const barTop = vh - barHeight;
       const hideLine = barTop - 28;
-      const ctaTop = closeTops[closeTops.length - 2] ?? 0;
-      const ctaBottom = closeBottoms[closeBottoms.length - 2] ?? 0;
-      const viewCtaTop = ctaTop - scrollY;
-      const viewCtaBottom = ctaBottom - scrollY;
-      if (viewCtaTop >= 0 && viewCtaBottom <= barTop + 1) return true;
-      for (let i = 0; i < closeTops.length; i += 1) {
-        const top = closeTops[i] - scrollY;
-        const bottom = closeBottoms[i] - scrollY;
-        const visible = bottom > 0 && top < vh;
-        if (visible && bottom > hideLine && top < vh) return true;
+      const nodes = closeBlock.querySelectorAll<HTMLElement>(
+        "[data-testid='final-size-a4'], [data-testid='final-size-50x70'], [data-testid='buy-now-final'], [data-testid='add-to-bag-final']",
+      );
+      for (let i = 0; i < nodes.length; i += 1) {
+        const box = nodes[i].getBoundingClientRect();
+        const visible = box.top + box.height > 0 && box.top < vh;
+        if (visible && box.top + box.height > hideLine && box.top < vh) return true;
       }
       return false;
     };
     const applySticky = (scrollY = window.scrollY) => {
-      const viewTop = heroTop - scrollY;
-      const viewBottom = heroBottom - scrollY;
-      heroGone = viewBottom < 0 || viewTop > vh;
-      footerNear = footerTop - scrollY < vh;
+      const heroBox = heroButton.getBoundingClientRect();
+      heroGone = heroBox.top + heroBox.height < 0 || heroBox.top > vh;
+      footerNear = footer ? footer.getBoundingClientRect().top < vh : false;
       const vaultScrubbing = document.documentElement.dataset.vault === "scrub";
       setSticky(!vaultScrubbing && heroGone && !footerNear && !closeControlsNeedClearance(scrollY));
     };
