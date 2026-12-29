@@ -402,6 +402,7 @@ export default function ProductShowcase() {
 
     let heroGone = false;
     let footerNear = false;
+    let lastSticky: boolean | null = null;
     let vh = window.innerHeight;
     let barHeight = bar.offsetHeight;
     let heroTop = 0;
@@ -446,7 +447,13 @@ export default function ProductShowcase() {
       heroGone = heroBox.top + heroBox.height < 0 || heroBox.top > vh;
       footerNear = footer ? footer.getBoundingClientRect().top < vh : false;
       const vaultScrubbing = document.documentElement.dataset.vault === "scrub";
-      setSticky(!vaultScrubbing && heroGone && !footerNear && !closeControlsNeedClearance(scrollY));
+      const next = !vaultScrubbing && heroGone && !footerNear && !closeControlsNeedClearance(scrollY);
+      bar.dataset.visible = next ? "true" : "false";
+      bar.setAttribute("aria-hidden", next ? "false" : "true");
+      if (lastSticky !== next) {
+        lastSticky = next;
+        setSticky(next);
+      }
     };
     cacheSticky();
     const vaultObserver = new MutationObserver(() => {

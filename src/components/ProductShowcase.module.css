@@ -328,6 +328,8 @@
   height: 320svh;
   position: relative;
   contain: layout style paint;
+  view-timeline-name: --noir-craft;
+  view-timeline-axis: block;
 }
 
 .craftPin {
@@ -701,6 +703,23 @@
 
   .close .finishNote {
     text-align: center;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  .craftPin {
+    animation: noir-craft-pin linear both;
+    animation-timeline: --noir-craft;
+    animation-range: contain 0% exit 100%;
+  }
+
+  @keyframes noir-craft-pin {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(0, calc(320svh - 100svh), 0);
+    }
   }
 }
 
