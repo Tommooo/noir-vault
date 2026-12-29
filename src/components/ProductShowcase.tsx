@@ -372,7 +372,8 @@ export default function ProductShowcase() {
       paint(scrollY);
     });
     const onScroll = () => paint(window.scrollY);
-    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true, capture: true });
+    window.addEventListener("scrollend", onScroll, { passive: true });
     window.addEventListener("resize", onResize);
     const layoutObserver = new ResizeObserver(onResize);
     if (hero.current) layoutObserver.observe(hero.current);
@@ -382,7 +383,8 @@ export default function ProductShowcase() {
       stopDrive();
       layoutObserver.disconnect();
       vaultObserver.disconnect();
-      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("scroll", onScroll, true);
+      window.removeEventListener("scrollend", onScroll);
       window.removeEventListener("resize", onResize);
     };
   }, []);
@@ -460,7 +462,8 @@ export default function ProductShowcase() {
       applySticky(scrollY);
     });
     const onScroll = () => applySticky(window.scrollY);
-    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true, capture: true });
+    window.addEventListener("scrollend", onScroll, { passive: true });
     const onResize = () => {
       cacheSticky();
       applySticky();
@@ -471,7 +474,8 @@ export default function ProductShowcase() {
       stopDrive();
       vaultObserver.disconnect();
       stickyLayout.disconnect();
-      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("scroll", onScroll, true);
+      window.removeEventListener("scrollend", onScroll);
       window.removeEventListener("resize", onResize);
     };
   }, []);
