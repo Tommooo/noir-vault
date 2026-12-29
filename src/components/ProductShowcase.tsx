@@ -436,8 +436,17 @@ export default function ProductShowcase() {
       setSticky(!vaultScrubbing && heroGone && !footerNear && !closeControlsNeedClearance(scrollY));
     };
     cacheSticky();
-    const vaultObserver = new MutationObserver(() => applySticky());
+    const vaultObserver = new MutationObserver(() => {
+      cacheSticky();
+      applySticky();
+    });
     vaultObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-vault"] });
+    const stickyLayout = new ResizeObserver(() => {
+      cacheSticky();
+      applySticky();
+    });
+    stickyLayout.observe(heroButton);
+    stickyLayout.observe(closeBlock);
     const stopDrive = subscribeScrollDrive((scrollY) => {
       applySticky(scrollY);
     });
@@ -450,6 +459,7 @@ export default function ProductShowcase() {
     return () => {
       stopDrive();
       vaultObserver.disconnect();
+      stickyLayout.disconnect();
       window.removeEventListener("resize", onResize);
     };
   }, []);
