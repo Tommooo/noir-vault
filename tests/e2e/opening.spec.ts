@@ -50,7 +50,7 @@ test("the real-time WebGL vault paints immediately at native DPR", async ({ page
   await page.goto("/");
   await expect(page.getByTestId("curtain-preloader")).toHaveCount(0);
   const canvas = await waitForCanvas(page);
-  await expect(page.getByTestId("vault-cue")).toContainText(/scroll to unlock/i);
+  await expect(page.getByTestId("vault-cue")).toContainText(/^scroll$/i);
   await expect(page.getByTestId("vault-door-left")).toHaveCount(0);
   await expect(page.locator(".pin-spacer")).toHaveCount(0);
   await expect(page.locator("img[src*='sheet-'], img[src*='frame-000'], video")).toHaveCount(0);

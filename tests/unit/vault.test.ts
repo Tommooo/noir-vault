@@ -8,7 +8,6 @@ import {
   VAULT_DOOR_RADIANS_MOBILE,
   VAULT_WHEEL_RADIANS,
   damp,
-  vaultCameraFocalLength,
   vaultCameraGlide,
   vaultBoltRetractAt,
   vaultCameraZ,
@@ -64,8 +63,8 @@ describe("vault scroll mapper", () => {
     expect(vaultCameraGlide(0.53)).toBe(0);
     expect(vaultCameraGlide(1)).toBe(1);
     expect(vaultCameraZ(1)).toBeCloseTo(VAULT_CAMERA_END_Z, 5);
-    expect(vaultCameraFocalLength(0)).toBe(38);
-    expect(vaultCameraFocalLength(1)).toBe(46);
+    expect(vaultCameraZ(0, 8.15)).toBeCloseTo(8.15, 5);
+    expect(vaultCameraZ(1, 8.15)).toBeCloseTo(VAULT_CAMERA_END_Z, 5);
     expect(vaultPhase(0.1)).toBe("unlock");
     expect(vaultPhase(0.5)).toBe("swing");
     expect(vaultPhase(0.8)).toBe("glide");
@@ -150,9 +149,8 @@ describe("vault assets", () => {
     expect(scene).toMatch(/MeshPhysicalMaterial/);
     expect(scene).not.toMatch(/EffectComposer/);
     expect(scene).not.toMatch(/SMAAPass/);
-    expect(scene).toMatch(/FogExp2|fogExp2/);
-    expect(scene).toMatch(/environmentRotation/);
-    expect(scene).toMatch(/vaultLightSweep/);
+    expect(scene).toMatch(/fov: 32|camera.fov = 32/);
+    expect(scene).not.toMatch(/environmentRotation/);
     expect(scene).toMatch(/boltMaps/);
     expect(scene).toMatch(/side: THREE\.FrontSide/);
     expect(scene).toMatch(/hingeArms/);
@@ -179,7 +177,7 @@ describe("vault assets", () => {
     expect(scene).toMatch(/anisotropy: 0.62/);
     expect(scene).toMatch(/anisotropy: 0.88/);
     expect(scene).toMatch(/vaultBoltRetractAt/);
-    expect(scene).toMatch(/millionaire-loading-v5-640/);
+    expect(scene).not.toMatch(/millionaire-loading-v5-640/);
     expect(scene).not.toMatch(/EffectComposer/);
     expect(scene).toMatch(/near: 0.18/);
     expect(scene).toMatch(/dithering: true/);

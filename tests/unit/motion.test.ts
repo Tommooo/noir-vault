@@ -78,7 +78,7 @@ describe("gallery motion", () => {
     expect(layout).not.toMatch(/CurtainPreloader/);
     expect(existsSync(path.join(root, "src/components/CurtainPreloader.tsx"))).toBe(false);
     expect(vault).not.toMatch(/frame-000/);
-    expect(vault).toMatch(/Scroll to unlock/);
+    expect(vault).toMatch(/>\s*Scroll\s*</);
     expect(scene).toMatch(/<Canvas/);
   });
 });

@@ -7,22 +7,11 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import * as THREE from "three";
 import {
-  VAULT_DOOR_END,
   VAULT_DOOR_RADIANS,
   VAULT_DOOR_RADIANS_MOBILE,
-  VAULT_FOCAL_START,
   vaultBoltRetractAt,
-  vaultCameraFocalLength,
-  vaultCameraGlide,
   vaultCameraZ,
   vaultDoorAngle,
-  vaultDoorGive,
-  vaultHubAngle,
-  vaultInteriorGlow,
-  vaultLightSweep,
-  vaultLookAtGlide,
-  vaultPosterReveal,
-  vaultSeamLight,
   vaultSwingHold,
   vaultWheelAngle,
 } from "@/lib/vault";
@@ -182,30 +171,18 @@ function DemandLoop({
 function CameraRig({ progressRef }: { progressRef: ProgressRef }) {
   useFrame((state) => {
     const portrait = state.size.height >= state.size.width;
-    const startZ = portrait ? 5.62 : 7.35;
+    const startZ = portrait ? 6.55 : 8.15;
     const progress = progressRef.current;
     const maxSwing = portrait ? VAULT_DOOR_RADIANS_MOBILE : VAULT_DOOR_RADIANS;
     const hold = vaultSwingHold(progress, maxSwing);
-    const shift = (portrait ? 0.58 : -0.16) * hold;
-    const swingLocked = portrait && progress < VAULT_DOOR_END;
-    const pull = swingLocked ? 0 : (portrait ? 0 : 1.15) * hold;
-    const cameraZ = swingLocked ? startZ * (1 - 0.02 * Math.min(1, progress / 0.3)) : vaultCameraZ(progress, startZ) + pull;
-    const look = vaultLookAtGlide(progress);
+    const shift = portrait ? 0.22 * hold : 0;
+    const cameraZ = vaultCameraZ(progress, startZ);
     state.camera.layers.enable(1);
-    state.camera.position.set(shift, portrait ? 0.02 : -0.06, cameraZ);
-    state.camera.lookAt(portrait ? -0.42 * hold : -0.28 * hold - 0.08 * look, portrait ? 0 : -0.04, 0);
-    if (state.camera instanceof THREE.PerspectiveCamera) {
-      const focal = swingLocked
-        ? VAULT_FOCAL_START * 1.08
-        : vaultCameraFocalLength(progress) * (portrait ? 1.04 : 1) - (portrait ? 0 : 1.1 * hold);
-      if (Math.abs(state.camera.getFocalLength() - focal) > 0.01) {
-        state.camera.setFocalLength(focal);
-      }
-    }
-    const sweep = vaultLightSweep(progress);
-    state.scene.environmentRotation.y = sweep * 0.92;
-    if (state.scene.fog instanceof THREE.FogExp2) {
-      state.scene.fog.density = 0.016 + vaultCameraGlide(progress) * 0.058;
+    state.camera.position.set(shift, 0, cameraZ);
+    state.camera.lookAt(portrait ? -0.16 * hold : 0, 0, 0);
+    if (state.camera instanceof THREE.PerspectiveCamera && Math.abs(state.camera.fov - 32) > 0.01) {
+      state.camera.fov = 32;
+      state.camera.updateProjectionMatrix();
     }
   });
 
@@ -240,49 +217,6 @@ function BoltRing({ geometry, material }: { geometry: THREE.BufferGeometry; mate
   return <instancedMesh ref={mesh} args={[geometry, material, BOLT_COUNT]} />;
 }
 
-function AimedSpot({
-  color,
-  intensity,
-  position,
-  target,
-  angle,
-  penumbra,
-  distance,
-  decay = 1.4,
-  layers = 0,
-  lightRef,
-}: {
-  color: string;
-  intensity: number;
-  position: [number, number, number];
-  target: [number, number, number];
-  angle: number;
-  penumbra: number;
-  distance: number;
-  decay?: number;
-  layers?: number;
-  lightRef?: MutableRefObject<THREE.SpotLight | null>;
-}) {
-  return (
-    <spotLight
-      ref={(light) => {
-        if (lightRef) lightRef.current = light;
-        light?.layers.set(layers);
-        light?.target.layers.set(layers);
-      }}
-      position={position}
-      angle={angle}
-      penumbra={penumbra}
-      intensity={intensity}
-      distance={distance}
-      decay={decay}
-      color={color}
-    >
-      <object3D attach="target" position={target} />
-    </spotLight>
-  );
-}
-
 function VaultAssembly({
   progressRef,
   textures,
@@ -297,20 +231,9 @@ function VaultAssembly({
   const wheel = useRef<THREE.Group>(null);
   const hub = useRef<THREE.Group>(null);
   const boltBars = useRef<THREE.InstancedMesh>(null);
-  const lightWedge = useRef<THREE.Mesh>(null);
-  const crackStrip = useRef<THREE.Mesh>(null);
-  const shaftA = useRef<THREE.Mesh>(null);
-  const shaftB = useRef<THREE.Mesh>(null);
-  const dust = useRef<THREE.Points>(null);
-  const poster = useRef<THREE.Mesh>(null);
-  const extras = pickVaultQuality();
-  const seamLight = useRef<THREE.SpotLight>(null);
-  const chamberLight = useRef<THREE.SpotLight>(null);
-  const innerDoorFill = useRef<THREE.DirectionalLight>(null);
   const chamberMesh = useRef<THREE.Mesh>(null);
   const ribMesh = useRef<THREE.Mesh>(null);
   const { steelMaps, latheMaps, rimMaps, goldMaps, chamberMaps, boltMaps, monogram } = textures;
-  const sweepLight = useRef<THREE.DirectionalLight>(null);
   const geometries = useMemo(() => createVaultGeometries(), []);
 
   const doorFace = useMemo(
@@ -642,115 +565,6 @@ function VaultAssembly({
     [monogram],
   );
 
-  const wedgeMap = useMemo(() => {
-    const canvas = document.createElement("canvas");
-    canvas.width = 256;
-    canvas.height = 128;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) throw new Error("2D canvas unavailable");
-    const gradient = ctx.createLinearGradient(0, 0, 256, 0);
-    gradient.addColorStop(0, "rgba(210, 180, 117, 0)");
-    gradient.addColorStop(0.18, "rgba(210, 180, 117, 0.42)");
-    gradient.addColorStop(0.55, "rgba(196, 164, 106, 0.16)");
-    gradient.addColorStop(1, "rgba(196, 164, 106, 0)");
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, 256, 128);
-    const fade = ctx.createLinearGradient(0, 0, 0, 128);
-    fade.addColorStop(0, "rgba(0,0,0,0)");
-    fade.addColorStop(0.35, "rgba(0,0,0,0.15)");
-    fade.addColorStop(1, "rgba(0,0,0,0.85)");
-    ctx.globalCompositeOperation = "destination-out";
-    ctx.fillStyle = fade;
-    ctx.fillRect(0, 0, 256, 128);
-    const texture = new THREE.CanvasTexture(canvas);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.needsUpdate = true;
-    return texture;
-  }, []);
-
-  const crackMaterial = useMemo(
-    () =>
-      new THREE.MeshBasicMaterial({
-        color: "#d2b475",
-        transparent: true,
-        opacity: 0,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-      }),
-    [],
-  );
-
-  const shaftMaterial = useMemo(
-    () =>
-      new THREE.MeshBasicMaterial({
-        color: "#c4a46a",
-        transparent: true,
-        opacity: 0,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-        side: THREE.DoubleSide,
-      }),
-    [],
-  );
-
-  const dustGeometry = useMemo(() => {
-    const count = 72;
-    const positions = new Float32Array(count * 3);
-    for (let i = 0; i < count; i += 1) {
-      positions[i * 3] = ((i * 17) % 10) * 0.08 - 0.36;
-      positions[i * 3 + 1] = ((i * 13) % 12) * 0.07 - 0.4;
-      positions[i * 3 + 2] = -0.4 - ((i * 9) % 16) * 0.12;
-    }
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-    return geometry;
-  }, []);
-
-  const dustMaterial = useMemo(
-    () =>
-      new THREE.PointsMaterial({
-        color: "#e6d3a4",
-        size: 0.018,
-        transparent: true,
-        opacity: 0,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-        sizeAttenuation: true,
-      }),
-    [],
-  );
-
-  const posterMap = useMemo(() => {
-    const texture = new THREE.TextureLoader().load("/images/v5/millionaire-loading-v5-640.webp");
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.anisotropy = 4;
-    return texture;
-  }, []);
-
-  const posterMaterial = useMemo(
-    () =>
-      new THREE.MeshBasicMaterial({
-        map: posterMap,
-        transparent: true,
-        opacity: 0,
-        toneMapped: true,
-      }),
-    [posterMap],
-  );
-
-  const wedge = useMemo(
-    () =>
-      new THREE.MeshBasicMaterial({
-        map: wedgeMap,
-        transparent: true,
-        opacity: 0,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-        side: THREE.DoubleSide,
-      }),
-    [wedgeMap],
-  );
-
   const shadowMap = useMemo(() => {
     const canvas = document.createElement("canvas");
     canvas.width = 256;
@@ -783,7 +597,7 @@ function VaultAssembly({
 
   useEffect(() => {
     return () => {
-      disposeTextures([shadowMap, wedgeMap]);
+      disposeTextures([shadowMap]);
       disposeVaultGeometries(geometries);
       doorFace.dispose();
       doorBack.dispose();
@@ -802,15 +616,8 @@ function VaultAssembly({
       hubMaterial.dispose();
       wheelSteel.dispose();
       shadow.dispose();
-      wedge.dispose();
-      crackMaterial.dispose();
-      shaftMaterial.dispose();
-      dustGeometry.dispose();
-      dustMaterial.dispose();
-      posterMap.dispose();
-      posterMaterial.dispose();
     };
-  }, [geometries, doorFace, doorBack, doorSide, rim, lathe, wheelSteel, gold, hingeGold, hingeKnuckle, hingeArm, darkSteel, gasket, chamber, ribSteel, bolt, hubMaterial, shadow, shadowMap, wedge, wedgeMap, crackMaterial, shaftMaterial, dustGeometry, dustMaterial, posterMap, posterMaterial]);
+  }, [geometries, doorFace, doorBack, doorSide, rim, lathe, wheelSteel, gold, hingeGold, hingeKnuckle, hingeArm, darkSteel, gasket, chamber, ribSteel, bolt, hubMaterial, shadow, shadowMap]);
 
   const doorMaterials = useMemo(() => [doorSide, doorFace, doorBack], [doorSide, doorFace, doorBack]);
 
@@ -842,18 +649,11 @@ function VaultAssembly({
     const portrait = portraitRef.current;
     const maxSwing = portrait ? VAULT_DOOR_RADIANS_MOBILE : VAULT_DOOR_RADIANS;
     if (wheel.current) wheel.current.rotation.z = vaultWheelAngle(progress);
-    if (hub.current) hub.current.rotation.z = vaultHubAngle(progress);
-    if (sweepLight.current) {
-      const sweep = vaultLightSweep(progress);
-      sweepLight.current.position.set(-2.8 + sweep * 5.6, 2.4 + sweep * 0.6, 4.4);
-      const angle = vaultWheelAngle(progress);
-      const detent = Math.abs(angle - Math.round(angle / (Math.PI / 3)) * (Math.PI / 3));
-      sweepLight.current.intensity = 0.55 + Math.sin(sweep * Math.PI) * 1.15 + (detent < 0.04 ? 0.28 : 0);
-    }
+    if (hub.current) hub.current.rotation.z = 0;
     const doorAngle = vaultDoorAngle(progress, maxSwing);
     if (doorPivot.current) {
       doorPivot.current.rotation.y = -doorAngle;
-      doorPivot.current.position.z = 0.03 - vaultDoorGive(progress);
+      doorPivot.current.position.z = 0.03;
     }
     if (hingeArms.current) hingeArms.current.visible = true;
     if (hingeArmGold.current) hingeArmGold.current.visible = true;
@@ -874,40 +674,6 @@ function VaultAssembly({
         boltBars.current.instanceMatrix.needsUpdate = true;
       }
     }
-    const open = vaultDoorAngle(progress, maxSwing) / maxSwing;
-    const crack = vaultSeamLight(progress);
-    if (seamLight.current) seamLight.current.intensity = crack * 2.6;
-    if (chamberLight.current) chamberLight.current.intensity = 1.15 + vaultInteriorGlow(progress, maxSwing) * 1.35;
-    if (innerDoorFill.current) innerDoorFill.current.intensity = 0.18 + open * 0.38;
-    if (lightWedge.current) {
-      const material = lightWedge.current.material as THREE.MeshBasicMaterial;
-      material.opacity = crack * 0.72;
-      lightWedge.current.scale.set(0.35 + open * 1.45, 1, 0.4 + open * 1.1);
-      lightWedge.current.visible = crack > 0.01;
-    }
-    if (crackStrip.current) {
-      const material = crackStrip.current.material as THREE.MeshBasicMaterial;
-      material.opacity = crack * 0.85;
-      crackStrip.current.scale.x = 0.4 + open * 1.8;
-      crackStrip.current.visible = crack > 0.01;
-    }
-    if (shaftA.current && shaftB.current) {
-      const material = shaftA.current.material as THREE.MeshBasicMaterial;
-      material.opacity = extras.shafts ? crack * 0.22 : 0;
-      shaftA.current.visible = extras.shafts && crack > 0.02;
-      shaftB.current.visible = extras.shafts && crack > 0.02;
-    }
-    if (dust.current) {
-      const material = dust.current.material as THREE.PointsMaterial;
-      material.opacity = extras.dust ? crack * 0.55 : 0;
-      dust.current.visible = extras.dust && crack > 0.02;
-      dust.current.rotation.z = progress * 0.18;
-    }
-    if (poster.current) {
-      const material = poster.current.material as THREE.MeshBasicMaterial;
-      material.opacity = vaultPosterReveal(progress);
-      poster.current.visible = material.opacity > 0.01;
-    }
   });
 
   return (
@@ -915,83 +681,12 @@ function VaultAssembly({
       <mesh ref={chamberMesh} geometry={geometries.chamber} material={chamber} />
       <mesh ref={ribMesh} geometry={geometries.ribs} material={ribSteel} />
 
-      <ambientLight intensity={0.015} ref={(light) => light?.layers.set(1)} />
-      <hemisphereLight
-        args={["#6d7682", "#050608", 0.08]}
-        ref={(light) => light?.layers.set(1)}
-      />
-      <AimedSpot
-        lightRef={chamberLight}
-        position={[0.06, 1.28, 0.42]}
-        target={[0.0, 0.94, -0.55]}
-        angle={0.4}
-        penumbra={0.85}
-        intensity={1.85}
-        distance={2.4}
-        decay={2}
-        color="#c4a46a"
-        layers={1}
-      />
-      <directionalLight
-        position={[-0.4, 0.55, 0.7]}
-        intensity={0.16}
-        color="#8b95a2"
-        ref={(light) => light?.layers.set(1)}
-      />
-      <directionalLight
-        ref={innerDoorFill}
-        position={[3.4, 1.05, 2.1]}
-        intensity={0.2}
-        color="#e4d3b4"
-      />
-      <AimedSpot
-        position={[0.15, 0.35, -0.55]}
-        target={[-1.35, 0.05, 0.55]}
-        angle={0.68}
-        penumbra={0.9}
-        intensity={3.6}
-        distance={3.6}
-        decay={1.45}
-        color="#d9c7a0"
-      />
-      <AimedSpot
-        lightRef={seamLight}
-        position={[0.95, 0.12, 0.2]}
-        target={[0.55, 0.02, -0.35]}
-        angle={0.42}
-        penumbra={0.78}
-        intensity={0}
-        distance={3.2}
-        color="#d2b475"
-      />
+      <ambientLight intensity={0.04} ref={(light) => light?.layers.set(1)} />
 
       <mesh geometry={geometries.frameSteel} material={darkSteel} />
       <mesh geometry={geometries.frameGold} material={gold} />
       <mesh geometry={geometries.gasket} material={gasket} />
-      <mesh ref={crackStrip} position={[1.14, 0, 0.05]} material={crackMaterial} visible={false}>
-        <boxGeometry args={[0.016, 2.05, 0.02]} />
-      </mesh>
-      <mesh ref={shaftA} position={[0.42, 0.08, -1.15]} rotation={[0.08, 0.42, 0]} material={shaftMaterial} visible={false}>
-        <planeGeometry args={[0.55, 2.4]} />
-      </mesh>
-      <mesh ref={shaftB} position={[0.18, -0.06, -1.55]} rotation={[-0.04, 0.28, 0]} material={shaftMaterial} visible={false}>
-        <planeGeometry args={[0.42, 2.1]} />
-      </mesh>
-      <points ref={dust} geometry={dustGeometry} material={dustMaterial} visible={false} />
-      <mesh ref={poster} position={[0, 0.04, -3.28]} material={posterMaterial} visible={false}>
-        <planeGeometry args={[0.88, 1.19]} />
-      </mesh>
-      <mesh
-        ref={lightWedge}
-        position={[0.42, -1.18, 0.08]}
-        rotation={[-Math.PI / 2.15, 0, 0.18]}
-        material={wedge}
-        visible={false}
-      >
-        <planeGeometry args={[1.8, 1.15]} />
-      </mesh>
       <BoltRing geometry={geometries.bolt} material={bolt} />
-      <directionalLight ref={sweepLight} position={[-2.8, 2.4, 4.4]} intensity={0.55} color="#fff4de" />
       <mesh geometry={geometries.hingeSteel} material={hingeKnuckle} />
       <mesh geometry={geometries.hingeGold} material={hingeGold} />
 
@@ -1088,7 +783,7 @@ export default function VaultScene({
         toneMappingExposure: 1.12,
         failIfMajorPerformanceCaveat: false,
       }}
-      camera={{ fov: 32, near: 0.18, far: 40, position: [0, 0, 5.35] }}
+      camera={{ fov: 32, near: 0.18, far: 40, position: [0, 0, 8.15] }}
       onCreated={({ gl, camera }) => {
         gl.setClearColor("#0B0B0C", 1);
         gl.toneMapping = THREE.ACESFilmicToneMapping;
@@ -1116,22 +811,9 @@ export default function VaultScene({
       style={{ width: "100%", height: "100%", display: "block", background: "#0B0B0C" }}
     >
       <color attach="background" args={["#0B0B0C"]} />
-      {vaultQuality?.fog === false ? null : <fogExp2 attach="fog" args={["#0B0B0C", 0.016]} />}
-      <ambientLight intensity={0.14} />
-      <directionalLight position={[2.8, 3.6, 4.8]} intensity={2.15} color="#fff1d6" />
-      <directionalLight position={[-3.6, -0.5, 2.6]} intensity={1.15} color="#c5ced8" />
-      <directionalLight position={[-2.6, 0.8, 2.4]} intensity={1.7} color="#e8d7b0" />
-      <directionalLight position={[0.2, 0.4, 5.2]} intensity={0.85} color="#e8edf2" />
-      <AimedSpot
-        position={[0.15, 4.4, 3.2]}
-        target={[0, 1.35, 0.05]}
-        angle={0.38}
-        penumbra={0.55}
-        intensity={3.8}
-        distance={10}
-        decay={1.2}
-        color="#fff6e8"
-      />
+      <ambientLight intensity={0.08} />
+      <directionalLight position={[2.4, 3.2, 5.4]} intensity={1.35} color="#f4efe6" />
+      <directionalLight position={[-3.2, 0.4, 3.2]} intensity={0.55} color="#d5dbe2" />
       <StudioEnvironment />
       <DemandLoop progressRef={progressRef} vaultLiveRef={vaultLiveRef} />
       <CameraRig progressRef={progressRef} />

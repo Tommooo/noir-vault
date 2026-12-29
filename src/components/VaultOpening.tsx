@@ -214,7 +214,7 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
         lastProductOpacity = productOpacity;
         productEl.style.opacity = productOpacity;
       }
-      const cueText = progress <= 0.02 ? "1" : (1 - Math.min(1, progress / 0.08)).toFixed(4);
+      const cueText = progress <= 0.004 ? "1" : "0";
       if (cueText !== lastCue) {
         lastCue = cueText;
         cueEl.style.opacity = cueText;
@@ -363,9 +363,7 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
         <div className={styles.stage} ref={stage} data-testid="vault-curtain" data-phase="unlock">
           <div className={styles.fallback} aria-hidden="true" />
           <div className={styles.fallbackStill} data-vault-still="" aria-hidden="true" />
-          <div className={styles.loader} data-vault-loader="" data-done="false" aria-hidden="true">
-            Noir Vault
-          </div>
+          <div className={styles.loader} data-vault-loader="" data-done="false" aria-hidden="true" />
           {live ? (
             <div className={styles.canvasHost} data-painted="false">
               <VaultScene
@@ -415,10 +413,7 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
             Skip to print
           </a>
           <button ref={cue} type="button" className={styles.cue} data-testid="vault-cue">
-            Scroll to unlock
-            <svg width="20" height="10" viewBox="0 0 20 10" fill="none" aria-hidden="true">
-              <path d="M1 1L10 8L19 1" stroke="currentColor" strokeWidth="1.25" />
-            </svg>
+            Scroll
           </button>
         </div>
       </div>

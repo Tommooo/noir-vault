@@ -62,7 +62,7 @@ test.describe("obsidian gallery storefront", () => {
     await expect(page.getByTestId("curtain-preloader")).toHaveCount(0);
     await expect(page.getByTestId("vault-canvas")).toBeVisible({ timeout: 20000 });
     await expect(page.locator("[data-painted='true']")).toBeVisible({ timeout: 20000 });
-    await expect(page.getByTestId("vault-cue")).toContainText(/scroll to unlock/i);
+    await expect(page.getByTestId("vault-cue")).toContainText(/^scroll$/i);
   });
 
   test("home paints Millionaire Loading as the only product", async ({ page }) => {

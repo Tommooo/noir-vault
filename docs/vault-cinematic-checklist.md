@@ -1,6 +1,11 @@
 # Noir Vault: Vault Opening Cinematic Checklist
 
-Commit: this run. Smoothness stays ahead of extra detail.
+Restraint pass, Thomas, 29 Dec 2026. Quiet luxury. Visual busyness is marked `[-] skipped: restraint (Thomas, 29 Dec)`. Realism and smoothness stay.
+
+## Restraint skips
+Cinematic items skipped for restraint: 3, 4, 5, 6, 9, 14, 27, 36, 37, 38, 39, 40, 41, 42, 44, 46, 49, 50, 52, 54, 55, 56, 58, 60, 71, 88, 89.
+Research items skipped for restraint: 2, 3, 5, 6, 7, 8, 9, 14, 40, 41, 42, 43, 45, 49, 51, 52, 53, 54, 55, 56, 57, 64, 83.
+Each of those is `[-] skipped: restraint (Thomas, 29 Dec)`.
 
 Hard rules kept: native passive scroll, one rAF loop, transform/opacity DOM motion, no EffectComposer, no mid-scroll loading, wheel-only door, one poster, two sizes, no sprite sheets, no AI video, `#0B0B0C` ground.
 
