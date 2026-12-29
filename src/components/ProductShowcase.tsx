@@ -425,7 +425,7 @@ export default function ProductShowcase() {
     };
     const closeControlsNeedClearance = (_scrollY: number) => {
       const barTop = vh - barHeight;
-      const hideLine = barTop - 28;
+      const hideLine = barTop - 56;
       const nodes = closeBlock.querySelectorAll<HTMLElement>(
         "[data-testid='final-size-a4'], [data-testid='final-size-50x70'], [data-testid='buy-now-final'], [data-testid='add-to-bag-final']",
       );
