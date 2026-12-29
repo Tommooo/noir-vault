@@ -171,11 +171,11 @@ function DemandLoop({
 function CameraRig({ progressRef }: { progressRef: ProgressRef }) {
   useFrame((state) => {
     const portrait = state.size.height >= state.size.width;
-    const startZ = portrait ? 6.55 : 8.15;
+    const startZ = portrait ? 10.15 : 8.15;
     const progress = progressRef.current;
     const maxSwing = portrait ? VAULT_DOOR_RADIANS_MOBILE : VAULT_DOOR_RADIANS;
     const hold = vaultSwingHold(progress, maxSwing);
-    const shift = portrait ? 0.22 * hold : 0;
+    const shift = portrait ? 0.34 * hold : 0;
     const cameraZ = vaultCameraZ(progress, startZ);
     state.camera.layers.enable(1);
     state.camera.position.set(shift, 0, cameraZ);
