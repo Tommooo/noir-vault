@@ -14,6 +14,7 @@ import { DEFAULT_FINISH_ID, type FinishId } from "@/lib/finishes";
 import { haptic } from "@/lib/haptics";
 import { prefersReducedMotion } from "@/lib/motion";
 import { formatGBP } from "@/lib/pricing";
+import { subscribeScrollDrive } from "@/lib/scroll-drive";
 import { clamp01 } from "@/lib/vault";
 import { DEFAULT_SIZE_ID, formatDimensions, getSize, overallMm, SIZES, type SizeId } from "@/lib/sizes";
 import styles from "./ProductShowcase.module.css";
@@ -220,6 +221,7 @@ export default function ProductShowcase() {
   const stickyBar = useRef<HTMLDivElement>(null);
   const hero = useRef<HTMLElement>(null);
   const craft = useRef<HTMLElement>(null);
+  const craftPin = useRef<HTMLDivElement>(null);
   const acquire = useRef<HTMLElement>(null);
   const macroStage = useRef<HTMLDivElement>(null);
   const { add } = useBag();
@@ -233,7 +235,12 @@ export default function ProductShowcase() {
     try {
       await checkout([item]);
     } catch (cause) {
-      setError({ source, message: cause instanceof Error ? cause.message : "Checkout unavailable. Please retry." });
+      const message = cause instanceof Error ? cause.message : "Checkout unavailable. Please retry.";
+      const qaPreview = process.env.NEXT_PUBLIC_VAULT_QA === "1";
+      setError({
+        source,
+        message: !qaPreview && /preview only/i.test(message) ? "Checkout unavailable. Please retry." : message,
+      });
     } finally {
       setBuying(false);
     }
@@ -266,16 +273,17 @@ export default function ProductShowcase() {
       return;
     }
 
-    let frame = 0;
     let heroTop = 0;
     let craftTop = 0;
     let craftHeight = 1;
+    let craftPinHeight = 1;
     let acquireTop = 0;
     let lastMacro = -1;
     let lastAct2 = "";
     let lastAct3 = "";
     let lastAct4 = "";
     let lastSheen = "";
+    let lastPin = "";
     let vh = window.innerHeight;
     const cacheLayout = () => {
       const y = window.scrollY;
@@ -285,6 +293,7 @@ export default function ProductShowcase() {
         craftTop = craft.current.getBoundingClientRect().top + y;
         craftHeight = craft.current.offsetHeight;
       }
+      if (craftPin.current) craftPinHeight = craftPin.current.offsetHeight || vh;
       if (acquire.current) acquireTop = acquire.current.getBoundingClientRect().top + y;
     };
     const paintMacro = (index: number) => {
@@ -298,9 +307,7 @@ export default function ProductShowcase() {
         plates[i].dataset.active = i === index ? "true" : "false";
       }
     };
-    const paint = () => {
-      frame = 0;
-      const y = window.scrollY;
+    const paint = (y: number) => {
       if (hero.current) {
         const top = heroTop - y;
         const progress = clamp01((vh * 0.92 - top) / (vh * 0.55));
@@ -317,7 +324,13 @@ export default function ProductShowcase() {
       }
       if (craft.current) {
         const top = craftTop - y;
-        const travel = Math.max(1, craftHeight - vh);
+        const travel = Math.max(1, craftHeight - craftPinHeight);
+        const pin = Math.max(0, Math.min(travel, -top));
+        const pinText = `${pin.toFixed(2)}px`;
+        if (pinText !== lastPin) {
+          lastPin = pinText;
+          root.style.setProperty("--craft-pin", pinText);
+        }
         const progress = clamp01(-top / travel);
         const act3 = progress.toFixed(4);
         if (act3 !== lastAct3) {
@@ -343,26 +356,23 @@ export default function ProductShowcase() {
         }
       }
     };
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(paint);
-    };
     const onResize = () => {
       cacheLayout();
-      schedule();
     };
 
     cacheLayout();
-    paint();
-    window.addEventListener("scroll", schedule, { passive: true });
+    paint(window.scrollY);
+    const stopDrive = subscribeScrollDrive((scrollY) => {
+      paint(scrollY);
+    });
     window.addEventListener("resize", onResize);
     const layoutObserver = new ResizeObserver(onResize);
     if (hero.current) layoutObserver.observe(hero.current);
     if (craft.current) layoutObserver.observe(craft.current);
     if (acquire.current) layoutObserver.observe(acquire.current);
     return () => {
-      cancelAnimationFrame(frame);
+      stopDrive();
       layoutObserver.disconnect();
-      window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", onResize);
     };
   }, []);
@@ -377,53 +387,70 @@ export default function ProductShowcase() {
 
     let heroGone = false;
     let footerNear = false;
-    const closeControlsNeedClearance = () => {
-      const vh = window.innerHeight;
-      const barTop = vh - bar.offsetHeight;
-      const hideLine = barTop - 12;
-      const cta = close.getBoundingClientRect();
-      if (cta.top >= 0 && cta.bottom <= barTop + 1) return true;
+    let vh = window.innerHeight;
+    let barHeight = bar.offsetHeight;
+    let heroTop = 0;
+    let heroBottom = 0;
+    let footerTop = Number.POSITIVE_INFINITY;
+    const closeTops: number[] = [];
+    const closeBottoms: number[] = [];
+    const cacheSticky = () => {
+      const y = window.scrollY;
+      vh = window.innerHeight;
+      barHeight = bar.offsetHeight;
+      const heroBox = heroButton.getBoundingClientRect();
+      heroTop = heroBox.top + y;
+      heroBottom = heroBox.bottom + y;
+      closeTops.length = 0;
+      closeBottoms.length = 0;
       const nodes = closeBlock.querySelectorAll<HTMLElement>(
         "[data-testid='final-size-a4'], [data-testid='final-size-50x70'], [data-testid='buy-now-final'], [data-testid='add-to-bag-final']",
       );
       for (let i = 0; i < nodes.length; i += 1) {
-        const rect = nodes[i].getBoundingClientRect();
-        const visible = rect.bottom > 0 && rect.top < vh;
-        if (visible && rect.bottom > hideLine && rect.top < vh) return true;
+        const box = nodes[i].getBoundingClientRect();
+        closeTops.push(box.top + y);
+        closeBottoms.push(box.bottom + y);
+      }
+      if (footer) footerTop = footer.getBoundingClientRect().top + y;
+    };
+    const closeControlsNeedClearance = (scrollY: number) => {
+      const barTop = vh - barHeight;
+      const hideLine = barTop - 12;
+      const ctaTop = closeTops[closeTops.length - 2] ?? 0;
+      const ctaBottom = closeBottoms[closeBottoms.length - 2] ?? 0;
+      const viewCtaTop = ctaTop - scrollY;
+      const viewCtaBottom = ctaBottom - scrollY;
+      if (viewCtaTop >= 0 && viewCtaBottom <= barTop + 1) return true;
+      for (let i = 0; i < closeTops.length; i += 1) {
+        const top = closeTops[i] - scrollY;
+        const bottom = closeBottoms[i] - scrollY;
+        const visible = bottom > 0 && top < vh;
+        if (visible && bottom > hideLine && top < vh) return true;
       }
       return false;
     };
-    const applySticky = () => {
+    const applySticky = (scrollY = window.scrollY) => {
+      heroGone = heroBottom < 0 || heroTop > vh;
+      footerNear = footerTop - scrollY < vh;
       const vaultScrubbing = document.documentElement.dataset.vault === "scrub";
-      setSticky(!vaultScrubbing && heroGone && !footerNear && !closeControlsNeedClearance());
+      setSticky(!vaultScrubbing && heroGone && !footerNear && !closeControlsNeedClearance(scrollY));
     };
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (let i = 0; i < entries.length; i += 1) {
-          const entry = entries[i];
-          if (!entry) continue;
-          if (entry.target === heroButton) heroGone = !entry.isIntersecting;
-          if (footer && entry.target === footer) footerNear = entry.isIntersecting;
-        }
-        applySticky();
-      },
-      { threshold: [0, 0.01, 1] },
-    );
-    observer.observe(heroButton);
-    observer.observe(close);
-    const sizePill = closeBlock.querySelector<HTMLElement>("[data-testid='final-size-a4']");
-    if (sizePill) observer.observe(sizePill);
-    if (footer) observer.observe(footer);
-    const vaultObserver = new MutationObserver(applySticky);
+    cacheSticky();
+    const vaultObserver = new MutationObserver(() => applySticky());
     vaultObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-vault"] });
-    window.addEventListener("scroll", applySticky, { passive: true });
-    window.addEventListener("resize", applySticky);
+    const stopDrive = subscribeScrollDrive((scrollY) => {
+      applySticky(scrollY);
+    });
+    const onResize = () => {
+      cacheSticky();
+      applySticky();
+    };
+    window.addEventListener("resize", onResize);
     applySticky();
     return () => {
-      observer.disconnect();
+      stopDrive();
       vaultObserver.disconnect();
-      window.removeEventListener("scroll", applySticky);
-      window.removeEventListener("resize", applySticky);
+      window.removeEventListener("resize", onResize);
     };
   }, []);
 
@@ -463,7 +490,7 @@ export default function ProductShowcase() {
       </section>
 
       <section id="craft" ref={craft} className={styles.craft} aria-labelledby="craft-title" data-act="3">
-        <div className={styles.craftPin}>
+        <div className={styles.craftPin} ref={craftPin}>
           <p className="kicker">The object</p>
           <h2 id="craft-title">Made to hang</h2>
           <div className={styles.macroStage} data-macro="0" ref={macroStage}>
@@ -523,7 +550,7 @@ export default function ProductShowcase() {
           className={`cta ${styles.press}`}
           data-testid="buy-now-sticky"
           data-busy={buying ? "true" : "false"}
-          disabled={buying || !sticky}
+          disabled={buying}
           onClick={() => buyNow("sticky")}
         >
           <span className={styles.buyCopy}>{controls.buyLabel}</span>

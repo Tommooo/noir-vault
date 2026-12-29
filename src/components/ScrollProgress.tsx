@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { subscribeScrollDrive } from "@/lib/scroll-drive";
 
 export default function ScrollProgress() {
   const fill = useRef<HTMLSpanElement>(null);
@@ -13,8 +14,8 @@ export default function ScrollProgress() {
     const cache = () => {
       max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     };
-    const update = () => {
-      const progress = Math.max(0, Math.min(1, window.scrollY / max));
+    const update = (scrollY = window.scrollY) => {
+      const progress = Math.max(0, Math.min(1, scrollY / max));
       node.style.transform = `scaleY(${progress.toFixed(4)})`;
     };
 
@@ -25,10 +26,12 @@ export default function ScrollProgress() {
 
     cache();
     update();
-    window.addEventListener("scroll", update, { passive: true });
+    const stopDrive = subscribeScrollDrive((scrollY) => {
+      update(scrollY);
+    });
     window.addEventListener("resize", onResize);
     return () => {
-      window.removeEventListener("scroll", update);
+      stopDrive();
       window.removeEventListener("resize", onResize);
     };
   }, []);

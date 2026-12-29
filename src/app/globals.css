@@ -1,7 +1,7 @@
 :root {
   --bg: #0b0b0c;
   --surface: #121214;
-  --ink: #f4f1ea;
+  --ink: #eae6df;
   --muted: #9c9488;
   --line: rgb(244 241 234 / 14%);
   --display: var(--serif), "Times New Roman", serif;
@@ -25,9 +25,14 @@
   box-sizing: border-box;
 }
 
+html,
+body {
+  background: #0b0b0c;
+}
+
 html {
-  background: var(--bg);
-  color: var(--ink);
+  background: #0b0b0c;
+  color: #eae6df;
   font: 16px/1.5 var(--sans), "Helvetica Neue", sans-serif;
   -webkit-text-size-adjust: 100%;
   -webkit-font-smoothing: antialiased;
@@ -66,7 +71,8 @@ p {
 }
 
 body {
-  background: var(--bg);
+  background: #0b0b0c;
+  color: #eae6df;
   scrollbar-width: none;
 }
 
@@ -195,8 +201,8 @@ body::-webkit-scrollbar,
 }
 
 .cta {
-  background: var(--ink);
-  color: #111113;
+  background: #f5f2eb;
+  color: #0b0b0b;
 }
 
 .cta:disabled {
@@ -248,6 +254,7 @@ button:active {
   font-weight: 500;
   border-bottom: 1px solid var(--line);
   background: #0b0b0c;
+  color: #eae6df;
 }
 
 .brand,

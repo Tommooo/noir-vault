@@ -36,7 +36,7 @@
   display: grid;
   grid-template-rows: minmax(240px, 1fr) auto;
   min-height: var(--room);
-  padding: 18px 0 calc(var(--sticky-buy-bar) + var(--safe-bottom) + 20px);
+  padding: 18px 0 calc(var(--sticky-buy-bar) + var(--safe-bottom) + 24px);
   contain: layout style;
 }
 
@@ -44,7 +44,7 @@
   container-type: size;
   display: grid;
   place-items: center;
-  --frame-width: min(62cqw, 54cqh, 292px);
+  --frame-width: min(66cqw, 58cqh, 300px);
 }
 
 .stage {
@@ -85,6 +85,7 @@
 .hero .order {
   opacity: var(--vault-copy, 1);
   transform: translate3d(0, calc((1 - var(--vault-copy, 1)) * 12px), 0);
+  padding-bottom: calc(var(--sticky-buy-bar) + var(--safe-bottom) + 24px);
 }
 
 .order :global(.kicker),
@@ -150,8 +151,11 @@
   text-transform: uppercase;
 }
 
-.meta [data-testid="live-price"] {
+.meta [data-testid="live-price"],
+.priceSlot,
+.sizes button strong {
   color: var(--ink);
+  font-variant-numeric: tabular-nums;
 }
 
 .priceSlot {
@@ -241,6 +245,15 @@
   letter-spacing: 0.08em;
 }
 
+.sizes button[aria-pressed="true"],
+.sizes button[aria-pressed="true"] strong {
+  color: #1a1712;
+}
+
+.sizes button[aria-pressed="true"] small {
+  color: rgb(26 23 18 / 70%);
+}
+
 .actions {
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
@@ -313,14 +326,16 @@
 
 .craft {
   height: 320svh;
-  content-visibility: auto;
+  position: relative;
   contain: layout style paint;
-  contain-intrinsic-size: 320svh;
 }
 
 .craftPin {
-  position: sticky;
+  position: absolute;
   top: 0;
+  left: 0;
+  right: 0;
+  transform: translate3d(0, var(--craft-pin, 0px), 0);
   display: grid;
   align-content: center;
   justify-items: center;
@@ -395,9 +410,7 @@
 }
 
 .guide {
-  content-visibility: auto;
   contain: layout style paint;
-  contain-intrinsic-size: 100svh;
   display: grid;
   gap: 18px;
   justify-items: center;
@@ -533,13 +546,11 @@
 }
 
 .close {
-  content-visibility: auto;
   contain: layout style paint;
-  contain-intrinsic-size: 88svh;
   min-height: 88svh;
   display: grid;
   place-items: center;
-  padding: 8svh var(--right) calc(var(--sticky-buy-bar) + var(--safe-bottom) + 88px) var(--left);
+  padding: 8svh var(--right) calc(var(--sticky-buy-bar) + var(--safe-bottom) + 24px) var(--left);
 }
 
 .close h2 {
@@ -566,7 +577,7 @@
   gap: 10px;
   min-height: var(--sticky-buy-bar);
   padding: 12px var(--right) calc(12px + var(--safe-bottom)) var(--left);
-  background: rgb(11 11 12 / 94%);
+  background: #0b0b0c;
   border-top: 1px solid rgb(196 168 112 / 18%);
   transform: translate3d(0, 100%, 0);
   visibility: hidden;
@@ -598,6 +609,13 @@
   min-height: 54px;
   min-width: clamp(152px, 48vw, 232px);
   font-size: clamp(13px, 3.6vw, 15px);
+  background: #f5f2eb;
+  color: #0b0b0b;
+  opacity: 1;
+}
+
+.sticky button:disabled {
+  opacity: 0.6;
 }
 
 .sticky [role="alert"] {
