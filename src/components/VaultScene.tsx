@@ -10,9 +10,12 @@ import {
   VAULT_DOOR_RADIANS,
   VAULT_DOOR_RADIANS_MOBILE,
   vaultBoltRetractAt,
+  vaultBoltRetract,
   vaultCameraZ,
   vaultDoorAngle,
+  vaultFitDistance,
   vaultWheelAngle,
+  VAULT_FOV,
 } from "@/lib/vault";
 import {
   BOLT_COUNT,
@@ -76,7 +79,7 @@ function StudioEnvironment() {
 
   useEffect(() => () => baked.dispose(), [baked]);
 
-  return <Environment map={baked.texture} environmentIntensity={1.48} />;
+  return <Environment map={baked.texture} environmentIntensity={1} />;
 }
 
 function uploadSceneTextures(gl: THREE.WebGLRenderer, scene: THREE.Scene) {
@@ -169,15 +172,15 @@ function DemandLoop({
 
 function CameraRig({ progressRef }: { progressRef: ProgressRef }) {
   useFrame((state) => {
-    const portrait = state.size.height >= state.size.width;
-    const startZ = portrait ? 10.15 : 8.15;
-    const progress = progressRef.current;
-    const cameraZ = vaultCameraZ(progress, startZ);
+    const fitted = vaultFitDistance(state.size.width, state.size.height);
+    const cameraZ = vaultCameraZ(progressRef.current, fitted);
     state.camera.layers.enable(1);
     state.camera.position.set(0, 0, cameraZ);
     state.camera.lookAt(0, 0, 0);
-    if (state.camera instanceof THREE.PerspectiveCamera && Math.abs(state.camera.fov - 32) > 0.01) {
-      state.camera.fov = 32;
+    if (state.camera instanceof THREE.PerspectiveCamera && Math.abs(state.camera.fov - VAULT_FOV) > 0.01) {
+      state.camera.fov = VAULT_FOV;
+      state.camera.near = 0.05;
+      state.camera.far = 30;
       state.camera.updateProjectionMatrix();
     }
   });
@@ -193,22 +196,32 @@ const BOLT_BAR_LAYOUT = [
   { x: -0.42, y: 0, z: -0.258, rz: Math.PI / 2 },
 ] as const;
 
-function BoltRing({ geometry, material }: { geometry: THREE.BufferGeometry; material: THREE.Material }) {
+function BoltRing({
+  geometry,
+  material,
+  progressRef,
+}: {
+  geometry: THREE.BufferGeometry;
+  material: THREE.Material;
+  progressRef: ProgressRef;
+}) {
   const mesh = useRef<THREE.InstancedMesh>(null);
 
-  useLayoutEffect(() => {
+  useFrame(() => {
     const instanced = mesh.current;
     if (!instanced) return;
-    const dummy = new THREE.Object3D();
+    const retract = vaultBoltRetract(progressRef.current);
+    const radius = BOLT_RADIUS + retract * 0.09;
+    const dummy = boltDummy;
     for (let i = 0; i < BOLT_COUNT; i += 1) {
       const angle = (i / BOLT_COUNT) * Math.PI * 2 - Math.PI / 2;
-      dummy.position.set(Math.cos(angle) * BOLT_RADIUS, Math.sin(angle) * BOLT_RADIUS, 0.038);
+      dummy.position.set(Math.cos(angle) * radius, Math.sin(angle) * radius, 0.038);
       dummy.rotation.set(0, 0, angle);
       dummy.updateMatrix();
       instanced.setMatrixAt(i, dummy.matrix);
     }
     instanced.instanceMatrix.needsUpdate = true;
-  }, []);
+  });
 
   return <instancedMesh ref={mesh} args={[geometry, material, BOLT_COUNT]} />;
 }
@@ -227,20 +240,18 @@ function VaultAssembly({
   const wheel = useRef<THREE.Group>(null);
   const hub = useRef<THREE.Group>(null);
   const boltBars = useRef<THREE.InstancedMesh>(null);
-  const chamberMesh = useRef<THREE.Mesh>(null);
-  const ribMesh = useRef<THREE.Mesh>(null);
-  const { steelMaps, latheMaps, rimMaps, goldMaps, chamberMaps, boltMaps, monogram } = textures;
+  const { steelMaps, latheMaps, rimMaps, goldMaps, boltMaps, monogram } = textures;
   const geometries = useMemo(() => createVaultGeometries(), []);
 
   const doorFace = useMemo(
     () =>
       new THREE.MeshPhysicalMaterial({
-        color: "#1f2126",
-        metalness: 1,
-        roughness: 0.37,
+        color: "#17191d",
+        metalness: 0,
+        roughness: 1,
         anisotropy: 0.78,
         anisotropyRotation: Math.PI / 2,
-        envMapIntensity: 2.85,
+        envMapIntensity: 1,
         map: steelMaps.map,
         roughnessMap: steelMaps.roughnessMap,
         normalMap: steelMaps.normalMap,
@@ -255,12 +266,12 @@ function VaultAssembly({
 
   const doorBack = useMemo(() => {
     const material = new THREE.MeshPhysicalMaterial({
-      color: "#1f2126",
+      color: "#bcc0c5",
       metalness: 1,
-      roughness: 0.37,
+      roughness: 1,
       anisotropy: 0.78,
       anisotropyRotation: Math.PI / 2,
-      envMapIntensity: 2.85,
+      envMapIntensity: 1,
       map: steelMaps.map,
       roughnessMap: steelMaps.roughnessMap,
       normalMap: steelMaps.normalMap,
@@ -294,24 +305,18 @@ function VaultAssembly({
       dithering: true,
       side: THREE.FrontSide,
     });
-    material.onBeforeCompile = (shader) => {
-      shader.fragmentShader = shader.fragmentShader.replace(
-        "#include <opaque_fragment>",
-        "outgoingLight *= 0.34;\noutgoingLight = min(outgoingLight, vec3(0.18));\n#include <opaque_fragment>",
-      );
-    };
     material.customProgramCacheKey = () => "vault-rim-titanium";
     return material;
   }, [rimMaps]);
 
   const doorSide = useMemo(() => {
     const material = new THREE.MeshPhysicalMaterial({
-      color: "#1f2126",
+      color: "#bcc0c5",
       metalness: 1,
-      roughness: 0.37,
+      roughness: 1,
       anisotropy: 0.78,
       anisotropyRotation: Math.PI / 2,
-      envMapIntensity: 2.85,
+      envMapIntensity: 1,
       map: steelMaps.map,
       roughnessMap: steelMaps.roughnessMap,
       normalMap: steelMaps.normalMap,
@@ -330,7 +335,7 @@ function VaultAssembly({
       new THREE.MeshPhysicalMaterial({
         color: "#323844",
         metalness: 0.78,
-        roughness: 0.4,
+        roughness: 1,
         envMapIntensity: 2.15,
         map: latheMaps.map,
         roughnessMap: latheMaps.roughnessMap,
@@ -350,7 +355,7 @@ function VaultAssembly({
       new THREE.MeshPhysicalMaterial({
         color: "#2c313a",
         metalness: 0.92,
-        roughness: 0.34,
+        roughness: 1,
         envMapIntensity: 2.35,
         map: latheMaps.map,
         roughnessMap: latheMaps.roughnessMap,
@@ -370,26 +375,18 @@ function VaultAssembly({
     () =>
       (() => {
         const material = new THREE.MeshPhysicalMaterial({
-          color: "#d2b475",
-          metalness: 0.95,
-          roughness: 0.26,
-          envMapIntensity: 1.55,
-          emissive: "#6a5428",
-          emissiveIntensity: 0.16,
-          map: goldMaps.map,
-          roughnessMap: goldMaps.roughnessMap,
-          normalMap: goldMaps.normalMap,
-          normalScale: new THREE.Vector2(0.3, 0.3),
-          side: THREE.FrontSide,
-        });
-        material.onBeforeCompile = (shader) => {
-          shader.fragmentShader = shader.fragmentShader.replace(
-            "#include <opaque_fragment>",
-            "outgoingLight = max(outgoingLight, vec3(0.16, 0.12, 0.06));\n#include <opaque_fragment>",
-          );
-        };
-        material.customProgramCacheKey = () => "vault-gold-floor";
-        return material;
+        color: "#e2bf81",
+        metalness: 1,
+        roughness: 1,
+        envMapIntensity: 1,
+        map: goldMaps.map,
+        roughnessMap: goldMaps.roughnessMap,
+        normalMap: goldMaps.normalMap,
+        normalScale: new THREE.Vector2(0.2, 0.2),
+        side: THREE.FrontSide,
+      });
+      material.customProgramCacheKey = () => "vault-gold";
+      return material;
       })(),
     [goldMaps],
   );
@@ -419,25 +416,17 @@ function VaultAssembly({
     () =>
       (() => {
         const material = new THREE.MeshPhysicalMaterial({
-          color: "#d2b475",
-          metalness: 0.95,
-          roughness: 0.28,
-          envMapIntensity: 1.55,
-          emissive: "#6a5428",
-          emissiveIntensity: 0.18,
+          color: "#e2bf81",
+          metalness: 1,
+          roughness: 1,
+          envMapIntensity: 1,
           map: goldMaps.map,
           roughnessMap: goldMaps.roughnessMap,
           normalMap: goldMaps.normalMap,
-          normalScale: new THREE.Vector2(0.22, 0.22),
+          normalScale: new THREE.Vector2(0.2, 0.2),
           side: THREE.FrontSide,
         });
-        material.onBeforeCompile = (shader) => {
-          shader.fragmentShader = shader.fragmentShader.replace(
-            "#include <opaque_fragment>",
-            "outgoingLight = max(outgoingLight, vec3(0.16, 0.12, 0.06));\n#include <opaque_fragment>",
-          );
-        };
-        material.customProgramCacheKey = () => "vault-hinge-gold-floor";
+        material.customProgramCacheKey = () => "vault-hinge-gold";
         return material;
       })(),
     [goldMaps],
@@ -446,12 +435,12 @@ function VaultAssembly({
   const hingeArm = useMemo(
     () =>
       new THREE.MeshPhysicalMaterial({
-        color: "#1f2126",
-        metalness: 1,
-        roughness: 0.37,
+        color: "#17191d",
+        metalness: 0,
+        roughness: 1,
         anisotropy: 0.78,
         anisotropyRotation: Math.PI / 2,
-        envMapIntensity: 2.85,
+        envMapIntensity: 1,
         map: steelMaps.map,
         roughnessMap: steelMaps.roughnessMap,
         normalMap: steelMaps.normalMap,
@@ -483,48 +472,12 @@ function VaultAssembly({
   const gasket = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
-        color: "#141518",
-        metalness: 0.12,
-        roughness: 0.86,
+        color: "#101113",
+        metalness: 0,
+        roughness: 0.72,
         envMapIntensity: 0.35,
       }),
     [],
-  );
-
-  const chamber = useMemo(
-    () =>
-      new THREE.MeshStandardMaterial({
-        color: "#14181f",
-        metalness: 0.42,
-        roughness: 0.7,
-        envMapIntensity: 0.08,
-        map: chamberMaps.map,
-        normalMap: chamberMaps.normalMap,
-        normalScale: new THREE.Vector2(0.18, 0.18),
-        aoMap: chamberMaps.aoMap,
-        aoMapIntensity: 0.74,
-        vertexColors: true,
-        dithering: true,
-        side: THREE.DoubleSide,
-      }),
-    [chamberMaps],
-  );
-
-  const ribSteel = useMemo(
-    () =>
-      new THREE.MeshStandardMaterial({
-        color: "#3a4352",
-        metalness: 0.72,
-        roughness: 0.4,
-        envMapIntensity: 0.35,
-        map: latheMaps.map,
-        normalMap: latheMaps.normalMap,
-        normalScale: new THREE.Vector2(0.3, 0.3),
-        vertexColors: true,
-        dithering: true,
-        side: THREE.DoubleSide,
-      }),
-    [latheMaps],
   );
 
   const bolt = useMemo(
@@ -606,20 +559,16 @@ function VaultAssembly({
       hingeArm.dispose();
       darkSteel.dispose();
       gasket.dispose();
-      chamber.dispose();
-      ribSteel.dispose();
       bolt.dispose();
       hubMaterial.dispose();
       wheelSteel.dispose();
       shadow.dispose();
     };
-  }, [geometries, doorFace, doorBack, doorSide, rim, lathe, wheelSteel, gold, hingeGold, hingeKnuckle, hingeArm, darkSteel, gasket, chamber, ribSteel, bolt, hubMaterial, shadow, shadowMap]);
+  }, [geometries, doorFace, doorBack, doorSide, rim, lathe, wheelSteel, gold, hingeGold, hingeKnuckle, hingeArm, darkSteel, gasket, bolt, hubMaterial, shadow, shadowMap]);
 
   const doorMaterials = useMemo(() => [doorSide, doorFace, doorBack], [doorSide, doorFace, doorBack]);
 
   useLayoutEffect(() => {
-    chamberMesh.current?.layers.set(1);
-    ribMesh.current?.layers.set(1);
     const bars = boltBars.current;
     if (bars) {
       for (let i = 0; i < BOLT_BAR_LAYOUT.length; i += 1) {
@@ -674,15 +623,12 @@ function VaultAssembly({
 
   return (
     <group>
-      <mesh ref={chamberMesh} geometry={geometries.chamber} material={chamber} />
-      <mesh ref={ribMesh} geometry={geometries.ribs} material={ribSteel} />
-
       <ambientLight intensity={0.04} ref={(light) => light?.layers.set(1)} />
 
       <mesh geometry={geometries.frameSteel} material={darkSteel} />
       <mesh geometry={geometries.frameGold} material={gold} />
       <mesh geometry={geometries.gasket} material={gasket} />
-      <BoltRing geometry={geometries.bolt} material={bolt} />
+      <BoltRing geometry={geometries.bolt} material={bolt} progressRef={progressRef} />
       <mesh geometry={geometries.hingeSteel} material={hingeKnuckle} />
       <mesh geometry={geometries.hingeGold} material={hingeGold} />
 
@@ -700,26 +646,26 @@ function VaultAssembly({
             <circleGeometry args={[1.02, 64]} />
           </mesh>
           <group ref={wheel}>
-            <group ref={hub}>
-              <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0.258]} material={hubMaterial}>
-                <cylinderGeometry args={[0.182, 0.182, 0.068, 64]} />
-              </mesh>
-              <mesh position={[0, 0, 0.294]}>
-                <circleGeometry args={[0.17, 64]} />
-                <meshPhysicalMaterial
-                  map={monogram.map}
-                  roughnessMap={monogram.roughnessMap}
-                  bumpMap={monogram.bumpMap}
-                  bumpScale={0.06}
-                  metalness={0.62}
-                  roughness={0.28}
-                  color="#ffffff"
-                  envMapIntensity={1.35}
-                />
-              </mesh>
-            </group>
             <mesh geometry={geometries.wheelSteel} material={wheelSteel} />
             <mesh geometry={geometries.wheelGold} material={gold} />
+          </group>
+          <group ref={hub}>
+            <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0.258]} material={hubMaterial}>
+              <cylinderGeometry args={[0.182, 0.182, 0.068, 64]} />
+            </mesh>
+            <mesh position={[0, 0, 0.294]}>
+              <circleGeometry args={[0.17, 64]} />
+              <meshPhysicalMaterial
+                map={monogram.map}
+                roughnessMap={monogram.roughnessMap}
+                bumpMap={monogram.bumpMap}
+                bumpScale={0.06}
+                metalness={0.62}
+                roughness={0.28}
+                color="#ffffff"
+                envMapIntensity={1}
+              />
+            </mesh>
           </group>
         </group>
       </group>
@@ -772,18 +718,18 @@ export default function VaultScene({
       frameloop="demand"
       dpr={vaultQuality?.dpr ?? 1}
       gl={{
-        antialias: vaultQuality?.antialias ?? true,
-        alpha: false,
+        antialias: vaultQuality?.antialias ?? false,
+        alpha: true,
         powerPreference: "high-performance",
         toneMapping: THREE.ACESFilmicToneMapping,
-        toneMappingExposure: 1.12,
+        toneMappingExposure: 1,
         failIfMajorPerformanceCaveat: false,
       }}
-      camera={{ fov: 32, near: 0.18, far: 40, position: [0, 0, 8.15] }}
+      camera={{ fov: 28, near: 0.05, far: 30, position: [0, 0, 8.15] }}
       onCreated={({ gl, camera }) => {
-        gl.setClearColor("#0B0B0C", 1);
+        gl.setClearColor("#000000", 0);
         gl.toneMapping = THREE.ACESFilmicToneMapping;
-        gl.toneMappingExposure = 1.12;
+        gl.toneMappingExposure = 1;
         gl.outputColorSpace = THREE.SRGBColorSpace;
         gl.shadowMap.enabled = false;
         camera.layers.enable(1);
@@ -804,12 +750,11 @@ export default function VaultScene({
           false,
         );
       }}
-      style={{ width: "100%", height: "100%", display: "block", background: "#0B0B0C", pointerEvents: "none" }}
+      style={{ width: "100%", height: "100%", display: "block", background: "transparent", pointerEvents: "none" }}
     >
-      <color attach="background" args={["#0B0B0C"]} />
-      <ambientLight intensity={0.08} />
-      <directionalLight position={[2.4, 3.2, 5.4]} intensity={1.35} color="#f4efe6" />
-      <directionalLight position={[-3.2, 0.4, 3.2]} intensity={0.55} color="#d5dbe2" />
+      <ambientLight intensity={0.06} />
+      <directionalLight position={[2.4, 3.2, 5.4]} intensity={0.55} color="#f4efe6" />
+      <directionalLight position={[-3.2, 0.4, 3.2]} intensity={0.22} color="#d5dbe2" />
       <StudioEnvironment />
       <DemandLoop progressRef={progressRef} vaultLiveRef={vaultLiveRef} />
       <CameraRig progressRef={progressRef} />

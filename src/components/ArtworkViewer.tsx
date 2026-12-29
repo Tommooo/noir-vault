@@ -10,6 +10,7 @@ const MAX_SCALE = 3.2;
 
 export default function ArtworkViewer() {
   const dialog = useRef<HTMLDialogElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const pinch = useRef<{ distance: number; scale: number } | null>(null);
   const drag = useRef<{ x: number; y: number; ox: number; oy: number } | null>(null);
@@ -39,6 +40,7 @@ export default function ArtworkViewer() {
     const onClose = () => {
       setOpen(false);
       resetView();
+      trigger.current?.focus();
     };
     node.addEventListener("close", onClose);
     return () => node.removeEventListener("close", onClose);
@@ -53,6 +55,7 @@ export default function ArtworkViewer() {
   return (
     <>
       <button
+        ref={trigger}
         type="button"
         aria-label="Enlarge artwork"
         aria-haspopup="dialog"

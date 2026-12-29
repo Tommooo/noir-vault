@@ -273,11 +273,21 @@ button:active {
 }
 
 .site-header nav {
-  display: none;
+  display: flex;
   margin-left: auto;
-  gap: 36px;
-  padding-right: 40px;
+  gap: 16px;
+  padding-right: 12px;
   color: #d0cfcc;
+}
+
+.site-header nav a[data-testid="view-print"] {
+  white-space: nowrap;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+.site-header nav a:not([data-testid="view-print"]) {
+  display: none;
 }
 
 .bag-btn {
@@ -440,6 +450,17 @@ button:active {
 
   .site-header nav {
     display: flex;
+    gap: 36px;
+    padding-right: 40px;
+  }
+
+  .site-header nav a[data-testid="view-print"] {
+    font-size: 14px;
+    letter-spacing: 0;
+  }
+
+  .site-header nav a:not([data-testid="view-print"]) {
+    display: inline;
   }
 
   .bag-label {

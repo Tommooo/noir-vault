@@ -1,17 +1,22 @@
-export const VAULT_RUNWAY_SVH = 230;
+export const VAULT_RUNWAY_SVH = 240;
 export const VAULT_DAMP_LAMBDA = 18;
-export const VAULT_DAMP_LAMBDA_TOUCH = 17;
-export const VAULT_DAMP_LAMBDA_WHEEL = 19;
-export const VAULT_WHEEL_END = 0.3;
-export const VAULT_DOOR_START = 0.34;
-export const VAULT_DOOR_END = 0.72;
-export const VAULT_FOCAL_START = 38;
-export const VAULT_FOCAL_END = 46;
-export const VAULT_WHEEL_RADIANS = Math.PI * 1.25;
+export const VAULT_DAMP_LAMBDA_TOUCH = 18;
+export const VAULT_DAMP_LAMBDA_WHEEL = 18;
+export const VAULT_WHEEL_START = 0.04;
+export const VAULT_WHEEL_END = 0.26;
+export const VAULT_BOLT_START = 0.22;
+export const VAULT_BOLT_END = 0.34;
+export const VAULT_DOOR_START = 0.35;
+export const VAULT_DOOR_END = 0.74;
+export const VAULT_FOCAL_START = 28;
+export const VAULT_FOCAL_END = 28;
+export const VAULT_WHEEL_RADIANS = (85 * Math.PI) / 180;
 export const VAULT_DOOR_RADIANS = (102 * Math.PI) / 180;
-export const VAULT_DOOR_RADIANS_MOBILE = (80 * Math.PI) / 180;
+export const VAULT_DOOR_RADIANS_MOBILE = (102 * Math.PI) / 180;
 export const VAULT_CAMERA_START_Z = 5.35;
-export const VAULT_CAMERA_END_Z = 0.42;
+export const VAULT_CAMERA_END_Z = 5.35;
+export const VAULT_OUTER_DIAMETER = 3.36;
+export const VAULT_FOV = 28;
 export const VAULT_WHEEL_BREAKAWAY = 0.03;
 export const VAULT_DETENT_OVERSHOOT = (1.2 * Math.PI) / 180;
 export const VAULT_UNLOCK_RECOIL = (2.5 * Math.PI) / 180;
@@ -40,6 +45,17 @@ export function easeOutCubic(t: number) {
   return 1 - Math.pow(1 - x, 3);
 }
 
+export function smootherstep(progress: number, start: number, end: number) {
+  const t = clamp01((progress - start) / (end - start || 1));
+  return t * t * t * (t * (t * 6 - 15) + 10);
+}
+
+export function vaultFitDistance(width: number, height: number, outerDiameter = VAULT_OUTER_DIAMETER, fovDeg = VAULT_FOV) {
+  const dpx = Math.min(0.8 * width, 0.74 * height);
+  const fov = (fovDeg * Math.PI) / 180;
+  return (outerDiameter * height) / (2 * Math.max(1, dpx) * Math.tan(fov / 2));
+}
+
 export function damp(current: number, target: number, lambda: number, dt: number) {
   return current + (target - current) * (1 - Math.exp(-lambda * Math.max(0, dt)));
 }
@@ -57,17 +73,9 @@ export function vaultProgress(scrollY: number, runwayTop: number, distance: numb
   return clamp01(y / distance);
 }
 
-function wheelTravel(t: number) {
-  if (t <= VAULT_WHEEL_BREAKAWAY) return 0;
-  const u = (t - VAULT_WHEEL_BREAKAWAY) / (1 - VAULT_WHEEL_BREAKAWAY);
-  if (u < 0.22) return easeInCubic(u / 0.22) * 0.16;
-  if (u < 0.78) return 0.16 + ((u - 0.22) / 0.56) * 0.68;
-  return 0.84 + easeOutCubic((u - 0.78) / 0.22) * 0.16;
-}
-
 export function vaultWheelAngle(progress: number) {
-  const t = clamp01(progress / VAULT_WHEEL_END);
-  return wheelTravel(t) * VAULT_WHEEL_RADIANS;
+  const turn = smoothstep(progress, VAULT_WHEEL_START, VAULT_WHEEL_END);
+  return turn === 0 ? 0 : -VAULT_WHEEL_RADIANS * turn;
 }
 
 export function vaultHubAngle(progress: number) {
@@ -79,12 +87,12 @@ export function vaultDoorGive(progress: number) {
 }
 
 export function vaultBoltRetract(progress: number) {
-  return smoothstep(progress, 0.22, 0.32);
+  return smoothstep(progress, VAULT_BOLT_START, VAULT_BOLT_END);
 }
 
 export function vaultBoltRetractAt(progress: number, index: number) {
-  const start = 0.2 + index * 0.028;
-  return smoothstep(progress, start, start + 0.055);
+  void index;
+  return vaultBoltRetract(progress);
 }
 
 export function vaultPosterReveal(progress: number) {
@@ -114,7 +122,8 @@ function doorSwingEase(t: number) {
 }
 
 export function vaultDoorAngle(progress: number, maxRadians = VAULT_DOOR_RADIANS) {
-  return doorSwingEase(clamp01((progress - VAULT_DOOR_START) / (VAULT_DOOR_END - VAULT_DOOR_START))) * maxRadians;
+  void doorSwingEase;
+  return smootherstep(progress, VAULT_DOOR_START, VAULT_DOOR_END) * maxRadians;
 }
 
 export function vaultSwingHold(progress: number, maxRadians = VAULT_DOOR_RADIANS) {
@@ -123,8 +132,8 @@ export function vaultSwingHold(progress: number, maxRadians = VAULT_DOOR_RADIANS
 }
 
 export function vaultCameraGlide(progress: number) {
-  const doorMid = VAULT_DOOR_START + (VAULT_DOOR_END - VAULT_DOOR_START) * 0.5;
-  return easeInOutCubic(clamp01((progress - doorMid) / (1 - doorMid)));
+  void progress;
+  return 0;
 }
 
 export function vaultLookAtGlide(progress: number) {
@@ -141,8 +150,8 @@ export function vaultCameraPushIn(progress: number) {
 }
 
 export function vaultCameraZ(progress: number, startZ = VAULT_CAMERA_START_Z) {
-  const glide = vaultCameraGlide(progress);
-  return startZ + (VAULT_CAMERA_END_Z - startZ) * glide;
+  void progress;
+  return startZ;
 }
 
 export type VaultPrintReveal = {
@@ -154,29 +163,33 @@ export type VaultPrintReveal = {
 const printRevealScratch: VaultPrintReveal = { opacity: 0, scale: 0.985, lift: 16 };
 
 export function vaultPrintReveal(progress: number, out: VaultPrintReveal = printRevealScratch) {
-  const unveil = smoothstep(progress, 0.78, 0.99);
+  const unveil = smoothstep(progress, 0.74, 0.86);
   out.opacity = unveil;
-  out.scale = 0.985 + 0.015 * unveil;
-  out.lift = (1 - unveil) * 16;
+  out.scale = 1;
+  out.lift = 0;
   return out;
 }
 
 export function vaultCurtainOpacity(progress: number) {
-  return 1 - smoothstep(progress, 0.76, 0.98);
+  return 1 - smoothstep(progress, 0.8, 0.9);
 }
 
 export function vaultCopyReveal(progress: number) {
-  return smoothstep(progress, 0.78, 0.99);
+  return smoothstep(progress, 0.98, 1);
+}
+
+export function vaultPrintSettle(progress: number) {
+  return smootherstep(progress, 0.9, 0.98);
 }
 
 export function vaultStageHidden(smoothedProgress: number, vaultOpacity: number, targetProgress: number) {
-  return targetProgress >= 0.995 && smoothedProgress >= 0.995 && vaultOpacity <= 0.005;
+  return targetProgress >= 0.995 && smoothedProgress >= 0.9 && vaultOpacity <= 0.005;
 }
 
 export function vaultPhase(progress: number): "unlock" | "swing" | "glide" | "done" {
   if (progress >= 1) return "done";
-  if (progress >= VAULT_DOOR_START + (VAULT_DOOR_END - VAULT_DOOR_START) * 0.5) return "glide";
-  if (progress >= VAULT_WHEEL_END) return "swing";
+  if (progress >= 0.74) return "glide";
+  if (progress >= VAULT_DOOR_START) return "swing";
   return "unlock";
 }
 

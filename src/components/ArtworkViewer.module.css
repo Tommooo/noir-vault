@@ -12,6 +12,7 @@
   border: 1px solid rgb(248 239 223 / 22%);
   background: #0b0b0d;
   cursor: zoom-in;
+  opacity: var(--vault-copy, 1);
 }
 
 .viewer {

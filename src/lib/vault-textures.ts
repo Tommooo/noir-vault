@@ -144,7 +144,7 @@ export function createBrushedMetalMaps(size = 1024): MetalMaps {
       const edge = radial > 0.9 ? (radial - 0.9) / 0.1 : 0;
       const wear = (hash(Math.floor(x * 0.07), Math.floor(y * 0.07)) - 0.5) * 0.035;
       albedo[i] = 0.9 + streak + edge * 0.03;
-      roughness[i] = 0.31 + brush * 0.06 + fine * 0.5 + wear - edge * 0.07;
+      roughness[i] = 0.29 + brush * 0.035 + fine * 0.4 + wear - edge * 0.04;
       height[i] = 0.5 + brush * 0.09 + grain * 0.028 + lathe + edge * 0.02;
       const dish = radial < 0.28 ? 0.58 + radial * 1.15 : 1;
       const rim = radial > 0.88 ? 0.7 + (1 - radial) * 2.1 : 1;
@@ -313,7 +313,7 @@ export function createGoldMaps(size = 1024): MetalMaps {
       const edge = y < size * 0.08 || y > size * 0.92 ? 1 : 0;
       const wear = (hash(Math.floor(x * 0.05), Math.floor(y * 0.05)) - 0.5) * 0.028;
       albedo[i] = 0.92 + brush * 0.05 + edge * 0.025;
-      roughness[i] = 0.25 + brush * 0.035 + wear - edge * 0.06;
+      roughness[i] = 0.24 + brush * 0.03 + wear - edge * 0.04;
       height[i] = 0.5 + brush * 0.028 + edge * 0.012;
       ao[i] = 0.95;
     }

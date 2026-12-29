@@ -50,9 +50,9 @@ describe("gallery motion", () => {
     expect(reveal).not.toMatch(/ScrollTrigger/);
     expect(reveal).not.toMatch(/addEventListener\("scroll"/);
     expect(reveal).toMatch(/prefersReducedMotion/);
-    expect(vaultLib).toMatch(/VAULT_RUNWAY_SVH = 230/);
+    expect(vaultLib).toMatch(/VAULT_RUNWAY_SVH = 240/);
     expect(vaultLib).toMatch(/VAULT_DAMP_LAMBDA = 18/);
-    expect(vaultLib).toMatch(/VAULT_DAMP_LAMBDA_TOUCH = 17/);
+    expect(vaultLib).toMatch(/VAULT_DAMP_LAMBDA_TOUCH = 18/);
     expect(vault).toMatch(/vaultDampLambda/);
     expect(vault).toMatch(/image\.decode/);
     expect(css).toMatch(/100svh/);

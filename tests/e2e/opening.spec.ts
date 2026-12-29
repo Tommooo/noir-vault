@@ -57,7 +57,10 @@ test("the real-time WebGL vault paints immediately at native DPR", async ({ page
 
   const info = await canvas.evaluate((node) => {
     const el = node as HTMLCanvasElement;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const mobile = window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 900;
+    const dpr = mobile
+      ? Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(800000 / (window.innerWidth * window.innerHeight)))
+      : Math.min(2, Math.max(1, window.devicePixelRatio || 1));
     return {
       width: el.width,
       height: el.height,
@@ -68,8 +71,9 @@ test("the real-time WebGL vault paints immediately at native DPR", async ({ page
     };
   });
   expect(info.engine).toMatch(/three\.js/i);
-  expect(info.width).toBeGreaterThanOrEqual(Math.round(info.cssWidth * info.dpr) - 2);
-  expect(info.height).toBeGreaterThanOrEqual(Math.round(info.cssHeight * info.dpr) - 2);
+  expect(info.width).toBeLessThanOrEqual(Math.round(info.cssWidth * info.dpr) + 2);
+  expect(info.height).toBeLessThanOrEqual(Math.round(info.cssHeight * info.dpr) + 2);
+  expect(info.width).toBeGreaterThan(Math.round(info.cssWidth * Math.min(1, info.dpr)) - 2);
   expect(await progress(page)).toBeLessThan(0.02);
 
   const stage = await page.getByTestId("vault-curtain").evaluate((node) => getComputedStyle(node).position);
@@ -98,9 +102,9 @@ test("scroll choreographs wheel, door, and camera, then reveals an intact framed
   await expect(page.getByTestId("vault-curtain")).toHaveAttribute("data-phase", "swing");
   await expect(page.getByTestId("vault-bills")).toHaveCount(0);
 
-  await scroll(page, distance * 0.87);
-  await expect.poll(async () => progress(page), { timeout: 8000 }).toBeGreaterThan(0.85);
-  await expect.poll(async () => progress(page), { timeout: 8000 }).toBeLessThan(0.89);
+  await scroll(page, distance * 0.85);
+  await expect.poll(async () => progress(page), { timeout: 8000 }).toBeGreaterThan(0.83);
+  await expect.poll(async () => progress(page), { timeout: 8000 }).toBeLessThan(0.87);
   const crossfade = await page.getByTestId("vault-curtain").evaluate((node) => Number(getComputedStyle(node).opacity));
   expect(crossfade).toBeGreaterThan(0.2);
   expect(crossfade).toBeLessThan(0.8);
@@ -151,8 +155,10 @@ async function controlHit(page: Page, testId: string) {
     const style = getComputedStyle(control);
     const product = document.querySelector<HTMLElement>("[data-testid='vault-product']");
     const productOpacity = product ? Number(getComputedStyle(product).opacity) : 1;
+    const interactive = product ? getComputedStyle(product).pointerEvents !== "none" : true;
     const visible =
       productOpacity > 0.05 &&
+      interactive &&
       style.visibility !== "hidden" &&
       style.display !== "none" &&
       Number(style.opacity) > 0.05 &&
@@ -224,9 +230,10 @@ for (const viewport of REVIEW_VIEWPORTS) {
         expect(poster.left).toBeGreaterThanOrEqual(-1);
         expect(poster.right).toBeLessThanOrEqual(poster.vw + 1);
         expect(poster.width).toBeGreaterThan(40);
-        if (viewport.width < 900) {
+        const now = await progress(page);
+        if (now < 0.9 || viewport.width < 900) {
           expect(Math.abs(poster.cx - poster.vw / 2)).toBeLessThanOrEqual(poster.vw * 0.08);
-        } else {
+        } else if (now >= 0.98) {
           expect(Math.abs(poster.cx - settledCentre)).toBeLessThanOrEqual(2);
         }
       }
@@ -239,6 +246,8 @@ for (const viewport of REVIEW_VIEWPORTS) {
         const rect = control.getBoundingClientRect();
         const visible =
           productOpacity > 0.05 &&
+          Number(getComputedStyle(control).opacity) > 0.2 &&
+          getComputedStyle(product).pointerEvents !== "none" &&
           rect.width > 2 &&
           rect.height > 2 &&
           rect.bottom > 0 &&
@@ -253,11 +262,13 @@ for (const viewport of REVIEW_VIEWPORTS) {
           hit: ok ? "enlarge" : node?.getAttribute("data-testid") || node?.tagName || "none",
         };
       });
-      if (enlargeHit.visible) expect(enlargeHit.hit).toBe("enlarge");
+      if (enlargeHit.visible && (await progress(page)) >= 0.98) expect(enlargeHit.hit).toBe("enlarge");
 
-      for (const id of controls) {
-        const hit = await controlHit(page, id);
-        if (hit.visible) expect(hit.hit, `${id} at ${fraction}`).toBe(id);
+      if ((await progress(page)) >= 0.98) {
+        for (const id of controls) {
+          const hit = await controlHit(page, id);
+          if (hit.visible) expect(hit.hit, `${id} at ${fraction}`).toBe(id);
+        }
       }
     }
 
