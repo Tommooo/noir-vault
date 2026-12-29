@@ -415,7 +415,7 @@ export default function ProductShowcase() {
     };
     const closeControlsNeedClearance = (scrollY: number) => {
       const barTop = vh - barHeight;
-      const hideLine = barTop - 12;
+      const hideLine = barTop - 28;
       const ctaTop = closeTops[closeTops.length - 2] ?? 0;
       const ctaBottom = closeBottoms[closeBottoms.length - 2] ?? 0;
       const viewCtaTop = ctaTop - scrollY;
@@ -452,6 +452,8 @@ export default function ProductShowcase() {
     const stopDrive = subscribeScrollDrive((scrollY) => {
       applySticky(scrollY);
     });
+    const onScroll = () => applySticky(window.scrollY);
+    window.addEventListener("scroll", onScroll, { passive: true });
     const onResize = () => {
       cacheSticky();
       applySticky();
@@ -462,6 +464,7 @@ export default function ProductShowcase() {
       stopDrive();
       vaultObserver.disconnect();
       stickyLayout.disconnect();
+      window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
     };
   }, []);

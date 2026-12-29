@@ -341,7 +341,7 @@
   justify-items: center;
   gap: 14px;
   min-height: 100svh;
-  padding: calc(var(--header) + var(--safe-top) + 12px) var(--right) calc(136px + var(--safe-bottom)) var(--left);
+  padding: calc(var(--header) + var(--safe-top) + 12px) var(--right) calc(156px + var(--safe-bottom)) var(--left);
   text-align: center;
 }
 
