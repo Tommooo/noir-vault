@@ -365,6 +365,8 @@ export default function ProductShowcase() {
     const stopDrive = subscribeScrollDrive((scrollY) => {
       paint(scrollY);
     });
+    const onScroll = () => paint(window.scrollY);
+    window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize);
     const layoutObserver = new ResizeObserver(onResize);
     if (hero.current) layoutObserver.observe(hero.current);
@@ -373,6 +375,7 @@ export default function ProductShowcase() {
     return () => {
       stopDrive();
       layoutObserver.disconnect();
+      window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
     };
   }, []);

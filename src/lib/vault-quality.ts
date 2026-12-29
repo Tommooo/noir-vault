@@ -21,7 +21,7 @@ export function pickVaultQuality(): VaultQuality {
     tier: balanced ? "balanced" : "high",
     dpr: Math.min(2, Math.max(1, ratio)),
     fog: !balanced,
-    textureSize: balanced ? 512 : 1024,
+    textureSize: balanced || coarse ? 512 : 1024,
     antialias: true,
     shafts: !balanced && !coarse,
     dust: !balanced && !coarse,
