@@ -201,7 +201,7 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
         lastProductOpacity = productOpacity;
         productEl.style.opacity = productOpacity;
       }
-      const cueText = progress <= 0.001 ? "1" : (1 - Math.min(1, progress / 0.08)).toFixed(4);
+      const cueText = progress <= 0.02 ? "1" : (1 - Math.min(1, progress / 0.08)).toFixed(4);
       if (cueText !== lastCue) {
         lastCue = cueText;
         cueEl.style.opacity = cueText;

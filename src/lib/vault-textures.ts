@@ -34,17 +34,28 @@ function hash(x: number, y: number) {
   return n - Math.floor(n);
 }
 
+function yieldFrame() {
+  return new Promise<void>((resolve) => {
+    if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => resolve());
+    else setTimeout(resolve, 0);
+  });
+}
+
 function heightToNormal(height: Float32Array, size: number, strength: number) {
   const { canvas, ctx } = canvas2d(size);
   const image = ctx.createImageData(size, size);
   const data = image.data;
-  const at = (x: number, y: number) => height[((y + size) % size) * size + ((x + size) % size)] ?? 0.5;
   for (let y = 0; y < size; y += 1) {
+    const y0 = y * size;
+    const yup = ((y + 1) % size) * size;
+    const ydn = ((y - 1 + size) % size) * size;
     for (let x = 0; x < size; x += 1) {
-      const dx = (at(x + 1, y) - at(x - 1, y)) * strength;
-      const dy = (at(x, y + 1) - at(x, y - 1)) * strength;
-      const inv = 1 / Math.hypot(dx, dy, 1);
-      const i = (y * size + x) * 4;
+      const xl = x === 0 ? size - 1 : x - 1;
+      const xr = x === size - 1 ? 0 : x + 1;
+      const dx = ((height[y0 + xr] ?? 0.5) - (height[y0 + xl] ?? 0.5)) * strength;
+      const dy = ((height[yup + x] ?? 0.5) - (height[ydn + x] ?? 0.5)) * strength;
+      const inv = 1 / Math.sqrt(dx * dx + dy * dy + 1);
+      const i = (y0 + x) * 4;
       data[i] = Math.round((-dx * inv * 0.5 + 0.5) * 255);
       data[i + 1] = Math.round((-dy * inv * 0.5 + 0.5) * 255);
       data[i + 2] = Math.round((inv * 0.5 + 0.5) * 255);
@@ -122,7 +133,7 @@ export function createBrushedMetalMaps(size = 1024): MetalMaps {
     for (let x = 0; x < size; x += 1) {
       const dx = x - cx;
       const dy = y - cy;
-      const radius = Math.hypot(dx, dy);
+      const radius = Math.sqrt(dx * dx + dy * dy);
       const angle = Math.atan2(dy, dx);
       const radial = radius / maxR;
       const brush = Math.sin(angle * 220);
@@ -154,7 +165,7 @@ export function createLatheMaps(size = 1024): MetalMaps {
 
   for (let y = 0; y < size; y += 1) {
     for (let x = 0; x < size; x += 1) {
-      const radius = Math.hypot(x - cx, y - cy);
+      const radius = Math.sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy));
       const ring = Math.sin(radius * 1.55);
       const micro = Math.sin(radius * 5.4) * 0.4;
       const i = y * size + x;
@@ -166,6 +177,26 @@ export function createLatheMaps(size = 1024): MetalMaps {
   }
 
   return packMaps(size, albedo, roughness, height, ao, [210, 214, 222], 3.4);
+}
+
+export function createChamberMaps(size = 1024): MetalMaps {
+  const albedo = new Float32Array(size * size);
+  const roughness = new Float32Array(size * size);
+  const height = new Float32Array(size * size);
+  const ao = new Float32Array(size * size);
+
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      const brush = Math.sin(y * 0.86 + hash(x * 0.18, y * 0.04) * 2.1);
+      const i = y * size + x;
+      albedo[i] = 0.78 + brush * 0.04;
+      roughness[i] = 0.88 + brush * 0.03;
+      height[i] = 0.5 + brush * 0.02;
+      ao[i] = 0.86;
+    }
+  }
+
+  return packMaps(size, albedo, roughness, height, ao, [214, 218, 226], 2.1);
 }
 
 export function createGoldMaps(size = 1024): MetalMaps {
@@ -239,6 +270,45 @@ export function createMonogramMaps(size = 1024) {
     roughnessMap: finishTexture(new CanvasTexture(rough.canvas)),
     bumpMap: finishTexture(new CanvasTexture(bump.canvas)),
   };
+}
+
+export type MonogramMaps = ReturnType<typeof createMonogramMaps>;
+
+export type VaultTextureBundle = {
+  steelMaps: MetalMaps;
+  latheMaps: MetalMaps;
+  goldMaps: MetalMaps;
+  chamberMaps: MetalMaps;
+  monogram: MonogramMaps;
+};
+
+let bundlePromise: Promise<VaultTextureBundle> | null = null;
+
+export async function createVaultTextureBundle(size = 1024): Promise<VaultTextureBundle> {
+  if (!bundlePromise) {
+    bundlePromise = (async () => {
+      await yieldFrame();
+      const steelMaps = createBrushedMetalMaps(size);
+      await yieldFrame();
+      const latheMaps = createLatheMaps(size);
+      await yieldFrame();
+      const goldMaps = createGoldMaps(size);
+      await yieldFrame();
+      const chamberMaps = createChamberMaps(size);
+      await yieldFrame();
+      const monogram = createMonogramMaps(size);
+      return { steelMaps, latheMaps, goldMaps, chamberMaps, monogram };
+    })();
+  }
+  return bundlePromise;
+}
+
+export function disposeVaultTextureBundle(bundle: VaultTextureBundle) {
+  disposeMetalMaps(bundle.steelMaps);
+  disposeMetalMaps(bundle.latheMaps);
+  disposeMetalMaps(bundle.goldMaps);
+  disposeMetalMaps(bundle.chamberMaps);
+  disposeTextures([bundle.monogram.map, bundle.monogram.roughnessMap, bundle.monogram.bumpMap]);
 }
 
 export function disposeMetalMaps(maps: MetalMaps) {
