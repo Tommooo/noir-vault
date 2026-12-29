@@ -107,7 +107,10 @@
   inset: 0;
   z-index: 2;
   pointer-events: none;
-  background: radial-gradient(ellipse 78% 70% at 50% 46%, transparent 54%, #0b0b0c 100%);
+  background:
+    radial-gradient(ellipse 78% 70% at 50% 46%, transparent 54%, #0b0b0c 100%),
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 1.4%) 0 1px, transparent 1px 3px);
+  opacity: 0.55;
 }
 
 .wheelHit {

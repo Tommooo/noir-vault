@@ -16,8 +16,11 @@ import {
   vaultProgress,
   vaultStageHidden,
   vaultWheelAngle,
+  VAULT_WHEEL_END,
 } from "@/lib/vault";
 import styles from "./VaultOpening.module.css";
+
+const VAULT_WHEEL_DRAG_END = VAULT_WHEEL_END;
 
 const VaultScene = dynamic(() => import("@/components/VaultScene"), { ssr: false });
 
@@ -77,6 +80,7 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
     }
 
     if (!track || !curtain || !hero || !button) return;
+    void import("@/components/VaultScene");
 
     const stageEl = track;
     const curtainEl = curtain;
@@ -119,6 +123,9 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
         const image = images[i];
         if (image && typeof image.decode === "function") void image.decode().catch(() => {});
       }
+      const poster = new Image();
+      poster.src = "/images/v5/millionaire-loading-v5-640.webp";
+      if (typeof poster.decode === "function") void poster.decode().catch(() => {});
       if (document.fonts?.ready) void document.fonts.ready;
     }
 
@@ -266,6 +273,34 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
 
     const options = { passive: true, signal };
     cueEl.addEventListener("click", skipToHero, options);
+    let dragX = 0;
+    let dragging = false;
+    wheelEl?.addEventListener(
+      "pointerdown",
+      (event) => {
+        dragging = true;
+        dragX = event.clientX;
+      },
+      options,
+    );
+    wheelEl?.addEventListener(
+      "pointermove",
+      (event) => {
+        if (!dragging) return;
+        const dx = event.clientX - dragX;
+        if (Math.abs(dx) < 10) return;
+        dragX = event.clientX;
+        const next = Math.min(runwayTop + distance * VAULT_WHEEL_DRAG_END, Math.max(runwayTop, window.scrollY + dx * 1.4));
+        window.scrollTo({ top: next, behavior: "instant" });
+        schedule();
+      },
+      options,
+    );
+    const endDrag = () => {
+      dragging = false;
+    };
+    wheelEl?.addEventListener("pointerup", endDrag, options);
+    wheelEl?.addEventListener("pointercancel", endDrag, options);
     wheelEl?.addEventListener(
       "click",
       () => {

@@ -846,7 +846,9 @@ function VaultAssembly({
     if (sweepLight.current) {
       const sweep = vaultLightSweep(progress);
       sweepLight.current.position.set(-2.8 + sweep * 5.6, 2.4 + sweep * 0.6, 4.4);
-      sweepLight.current.intensity = 0.55 + Math.sin(sweep * Math.PI) * 1.15;
+      const angle = vaultWheelAngle(progress);
+      const detent = Math.abs(angle - Math.round(angle / (Math.PI / 3)) * (Math.PI / 3));
+      sweepLight.current.intensity = 0.55 + Math.sin(sweep * Math.PI) * 1.15 + (detent < 0.04 ? 0.28 : 0);
     }
     const doorAngle = vaultDoorAngle(progress, maxSwing);
     if (doorPivot.current) {
@@ -976,8 +978,8 @@ function VaultAssembly({
         <planeGeometry args={[0.42, 2.1]} />
       </mesh>
       <points ref={dust} geometry={dustGeometry} material={dustMaterial} visible={false} />
-      <mesh ref={poster} position={[0, 0.02, -3.35]} material={posterMaterial} visible={false}>
-        <planeGeometry args={[0.92, 1.24]} />
+      <mesh ref={poster} position={[0, 0.04, -3.28]} material={posterMaterial} visible={false}>
+        <planeGeometry args={[0.88, 1.19]} />
       </mesh>
       <mesh
         ref={lightWedge}
@@ -1088,7 +1090,7 @@ export default function VaultScene({
       }}
       camera={{ fov: 32, near: 0.18, far: 40, position: [0, 0, 5.35] }}
       onCreated={({ gl, camera }) => {
-        gl.setClearColor("#0A0A0B", 1);
+        gl.setClearColor("#0B0B0C", 1);
         gl.toneMapping = THREE.ACESFilmicToneMapping;
         gl.toneMappingExposure = 1.12;
         gl.outputColorSpace = THREE.SRGBColorSpace;
@@ -1111,10 +1113,10 @@ export default function VaultScene({
           false,
         );
       }}
-      style={{ width: "100%", height: "100%", display: "block", background: "#0A0A0B" }}
+      style={{ width: "100%", height: "100%", display: "block", background: "#0B0B0C" }}
     >
-      <color attach="background" args={["#0A0A0B"]} />
-      {vaultQuality?.fog === false ? null : <fogExp2 attach="fog" args={["#0A0A0B", 0.016]} />}
+      <color attach="background" args={["#0B0B0C"]} />
+      {vaultQuality?.fog === false ? null : <fogExp2 attach="fog" args={["#0B0B0C", 0.016]} />}
       <ambientLight intensity={0.14} />
       <directionalLight position={[2.8, 3.6, 4.8]} intensity={2.15} color="#fff1d6" />
       <directionalLight position={[-3.6, -0.5, 2.6]} intensity={1.15} color="#c5ced8" />
