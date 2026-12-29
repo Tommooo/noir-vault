@@ -430,7 +430,9 @@ export default function ProductShowcase() {
       return false;
     };
     const applySticky = (scrollY = window.scrollY) => {
-      heroGone = heroBottom < 0 || heroTop > vh;
+      const viewTop = heroTop - scrollY;
+      const viewBottom = heroBottom - scrollY;
+      heroGone = viewBottom < 0 || viewTop > vh;
       footerNear = footerTop - scrollY < vh;
       const vaultScrubbing = document.documentElement.dataset.vault === "scrub";
       setSticky(!vaultScrubbing && heroGone && !footerNear && !closeControlsNeedClearance(scrollY));
