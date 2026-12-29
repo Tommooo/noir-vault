@@ -138,6 +138,132 @@ test("scroll choreographs wheel, door, and camera, then reveals an intact framed
   expect(errors).toEqual([]);
 });
 
+const REVIEW_VIEWPORTS = [
+  { name: "iphone", width: 390, height: 844 },
+  { name: "desktop", width: 1280, height: 800 },
+] as const;
+
+async function controlHit(page: Page, testId: string) {
+  return page.evaluate((id) => {
+    const control = document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
+    if (!control) return { visible: false, hit: "", tag: "" };
+    const rect = control.getBoundingClientRect();
+    const style = getComputedStyle(control);
+    const product = document.querySelector<HTMLElement>("[data-testid='vault-product']");
+    const productOpacity = product ? Number(getComputedStyle(product).opacity) : 1;
+    const visible =
+      productOpacity > 0.05 &&
+      style.visibility !== "hidden" &&
+      style.display !== "none" &&
+      Number(style.opacity) > 0.05 &&
+      rect.width > 2 &&
+      rect.height > 2 &&
+      rect.bottom > 0 &&
+      rect.top < window.innerHeight &&
+      rect.right > 0 &&
+      rect.left < window.innerWidth;
+    if (!visible) return { visible: false, hit: "", tag: "" };
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    const node = document.elementFromPoint(x, y);
+    const hitControl = Boolean(node && (node === control || control.contains(node)));
+    return {
+      visible: true,
+      hit: hitControl ? id : node?.getAttribute("data-testid") || node?.className || node?.tagName || "none",
+      tag: node?.tagName ?? "",
+    };
+  }, testId);
+}
+
+for (const viewport of REVIEW_VIEWPORTS) {
+  test(`poster stays centred and product controls receive taps at ${viewport.width}x${viewport.height}`, async ({
+    page,
+  }, testInfo) => {
+    const expectedProject = viewport.width < 500 ? "iphone-14" : "desktop";
+    test.skip(testInfo.project.name !== expectedProject, `Runs on ${expectedProject} only.`);
+    test.setTimeout(120000);
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
+    await waitForCanvas(page);
+
+    const distance = await openingDistance(page);
+    const enlarge = page.getByRole("button", { name: "Enlarge artwork" });
+    const controls = ["buy-now", "add-to-bag", "size-a4", "size-50x70"] as const;
+
+    for (let step = 0; step <= 20; step += 1) {
+      const fraction = step / 20;
+      await scroll(page, distance * fraction);
+      await expect.poll(async () => progress(page), { timeout: 8000 }).toBeGreaterThan(fraction - 0.04);
+      await expect.poll(async () => progress(page), { timeout: 8000 }).toBeLessThan(fraction + 0.04);
+
+      const poster = await page.evaluate(() => {
+        const product = document.querySelector<HTMLElement>("[data-testid='vault-product']");
+        const print = document.querySelector<HTMLElement>("[data-testid='hero-print']");
+        if (!product || !print) return null;
+        const opacity = Number(getComputedStyle(product).opacity);
+        const rect = print.getBoundingClientRect();
+        return {
+          opacity,
+          cx: rect.left + rect.width / 2,
+          left: rect.left,
+          right: rect.right,
+          width: rect.width,
+          vw: window.innerWidth,
+        };
+      });
+      expect(poster).toBeTruthy();
+      if (poster && poster.opacity > 0.05) {
+        expect(Math.abs(poster.cx - poster.vw / 2)).toBeLessThanOrEqual(poster.vw * 0.08);
+        expect(poster.left).toBeGreaterThanOrEqual(-1);
+        expect(poster.right).toBeLessThanOrEqual(poster.vw + 1);
+        expect(poster.width).toBeGreaterThan(40);
+      }
+
+      const enlargeHit = await page.evaluate(() => {
+        const control = document.querySelector<HTMLElement>("[aria-label='Enlarge artwork']");
+        const product = document.querySelector<HTMLElement>("[data-testid='vault-product']");
+        if (!control || !product) return { visible: false, hit: "" };
+        const productOpacity = Number(getComputedStyle(product).opacity);
+        const rect = control.getBoundingClientRect();
+        const visible =
+          productOpacity > 0.05 &&
+          rect.width > 2 &&
+          rect.height > 2 &&
+          rect.bottom > 0 &&
+          rect.top < window.innerHeight &&
+          rect.left >= 0 &&
+          rect.right <= window.innerWidth;
+        if (!visible) return { visible: false, hit: "" };
+        const node = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+        const ok = Boolean(node && (node === control || control.contains(node)));
+        return {
+          visible: true,
+          hit: ok ? "enlarge" : node?.getAttribute("data-testid") || node?.tagName || "none",
+        };
+      });
+      if (enlargeHit.visible) expect(enlargeHit.hit).toBe("enlarge");
+
+      for (const id of controls) {
+        const hit = await controlHit(page, id);
+        if (hit.visible) expect(hit.hit, `${id} at ${fraction}`).toBe(id);
+      }
+    }
+
+    await scroll(page, distance);
+    await expect.poll(async () => progress(page), { timeout: 20000 }).toBeGreaterThan(0.995);
+    await expect(enlarge).toBeVisible();
+    const enlargeBox = await enlarge.boundingBox();
+    expect(enlargeBox).toBeTruthy();
+    if (viewport.width < 500) {
+      await page.touchscreen.tap(enlargeBox!.x + enlargeBox!.width / 2, enlargeBox!.y + enlargeBox!.height / 2);
+    } else {
+      await enlarge.click();
+    }
+    await expect(page.getByRole("dialog", { name: "Millionaire Loading" })).toBeVisible();
+  });
+}
+
 test("reduced motion jumps cleanly to the revealed framed poster", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");

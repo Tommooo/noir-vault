@@ -160,6 +160,15 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
         curtainEl.style.opacity = curtainText;
       }
       curtainEl.style.pointerEvents = "none";
+      if (!canvasHost) canvasHost = curtainEl.querySelector("[data-painted]");
+      if (canvasHost) canvasHost.style.pointerEvents = "none";
+      const vaultPrimary = curtainOpacity >= 0.999 && reveal.opacity <= 0.05;
+      if (wheelEl) {
+        wheelEl.dataset.active = vaultPrimary ? "true" : "false";
+        wheelEl.style.pointerEvents = vaultPrimary ? "auto" : "none";
+        wheelEl.inert = !vaultPrimary;
+      }
+      cueEl.style.pointerEvents = vaultPrimary && progress <= 0.004 ? "auto" : "none";
       if (hidden) {
         if (!stageHidden && !hideTimer) {
           hideTimer = 1;
@@ -202,8 +211,14 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
         lastCopy = copyText;
         root.style.setProperty("--vault-copy", copyText);
       }
-      const covered = progress < 0.92;
+      const productOnScreen = reveal.opacity > 0.05;
+      const vaultGone = curtainOpacity <= 0.005;
+      productEl.style.zIndex = vaultGone ? "16" : "1";
+      productEl.style.pointerEvents = productOnScreen ? "auto" : "none";
+      const covered = !productOnScreen;
       if (productEl.inert !== covered) productEl.inert = covered;
+      const skipEl = curtainEl.querySelector<HTMLElement>("[data-testid='vault-skip']");
+      if (skipEl) skipEl.style.pointerEvents = vaultPrimary ? "auto" : "none";
       const productTransform = reveal.opacity >= 0.999 ? "none" : `translate3d(0, ${reveal.lift.toFixed(2)}px, 0)`;
       const productOpacity = reveal.opacity >= 0.999 ? "1" : reveal.opacity.toFixed(4);
       if (productTransform !== lastProductTransform) {
@@ -278,6 +293,7 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
     wheelEl?.addEventListener(
       "pointerdown",
       (event) => {
+        if (wheelEl.dataset.active !== "true") return;
         dragging = true;
         dragX = event.clientX;
       },
@@ -286,7 +302,7 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
     wheelEl?.addEventListener(
       "pointermove",
       (event) => {
-        if (!dragging) return;
+        if (!dragging || wheelEl.dataset.active !== "true") return;
         const dx = event.clientX - dragX;
         if (Math.abs(dx) < 10) return;
         dragX = event.clientX;
@@ -304,6 +320,7 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
     wheelEl?.addEventListener(
       "click",
       () => {
+        if (wheelEl.dataset.active !== "true") return;
         haptic(progressRef.current >= 0.28 ? "unlock" : "tick", true);
         const next = Math.min(runwayTop + distance, window.scrollY + Math.max(48, distance * 0.08));
         window.scrollTo({ top: next, behavior: "instant" });
@@ -407,6 +424,7 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
             type="button"
             className={styles.wheelHit}
             data-testid="vault-wheel"
+            data-active="true"
             aria-label="Vault wheel"
           />
           <a className={styles.skip} href="#product" data-testid="vault-skip">

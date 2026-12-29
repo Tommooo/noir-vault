@@ -1,6 +1,9 @@
 # Noir Vault: Vault Opening Cinematic Checklist
 
-Restraint pass, Thomas, 29 Dec 2026. Quiet luxury. Visual busyness is marked `[-] skipped: restraint (Thomas, 29 Dec)`. Realism and smoothness stay.
+Restraint pass, Thomas, 29 Dec 2026. Quiet luxury. Visual busyness is marked `[-] skipped: restraint (Thomas, 29 Dec)`. Remaining unfinished items are `[-] deferred` after the 29 Dec scope cap. Realism and smoothness stay.
+
+## Scope cap
+Thomas, 29 Dec 2026: finish the stripped-back vault, the two phone-width bug fixes, their regression tests, and the short deployed-preview recording. No further checklist batches.
 
 ## Restraint skips
 Cinematic items skipped for restraint: 3, 4, 5, 6, 9, 14, 27, 36, 37, 38, 39, 40, 41, 42, 44, 46, 49, 50, 52, 54, 55, 56, 58, 60, 71, 88, 89.
@@ -12,24 +15,24 @@ Hard rules kept: native passive scroll, one rAF loop, transform/opacity DOM moti
 ## A. Wheel and bolt mechanics, timing curves (1–14)
 1. [x] Wheel breakaway holds for the first 3% of the wheel beat before the spokes turn.
 2. [x] Wheel travel uses ease-in acceleration, a linear cruise, then an ease-out settle.
-3. [x] 60° detents overshoot by 1.2° and settle on a damped sine.
-4. [x] Unlock recoil is 2.5° at the end of the wheel turn.
-5. [x] Hub medallion counter-rotates 3.5% of the wheel angle as a separate group, with no extra material pass beyond the existing hub meshes.
-6. [x] Door face gives 3 mm inward at unlock, then returns as the swing starts.
+3. [-] skipped: restraint (Thomas, 29 Dec). 60° detents overshoot by 1.2° and settle on a damped sine.
+4. [-] skipped: restraint (Thomas, 29 Dec). Unlock recoil is 2.5° at the end of the wheel turn.
+5. [-] skipped: restraint (Thomas, 29 Dec). Hub medallion counter-rotates 3.5% of the wheel angle as a separate group, with no extra material pass beyond the existing hub meshes.
+6. [-] skipped: restraint (Thomas, 29 Dec). Door face gives 3 mm inward at unlock, then returns as the swing starts.
 7. [x] Door swing starts at progress 0.34, a 0.04 beat after wheel end 0.30, as a pure function of progress.
 8. [x] Door swing uses a heavy ease-out mixed with a critically damped settle.
-9. [x] Desktop swing ends at 102° with no bounce; mobile swing is capped at 80°.
+9. [-] skipped: restraint (Thomas, 29 Dec). Desktop swing ends at 102° with no bounce; mobile swing is capped at 80°.
 10. [x] Door-side hinge barrels are parented to the door pivot and rotate with the slab.
 11. [x] Open-door bolt bars retract in a stagger on the mechanism plate and stay hidden until the slab has swung.
 12. [x] Timing constants and curves live in `src/lib/choreography.ts` and `src/lib/vault.ts`.
 13. [x] Beats are a pure function of damped progress.
-14. [x] Damping stays delta-time based. A faster lambda engages only when the scrub error exceeds 0.14, so flicks stay coherent without time-based tweens.
+14. [-] skipped: restraint (Thomas, 29 Dec). Damping stays delta-time based. A faster lambda engages only when the scrub error exceeds 0.14, so flicks stay coherent without time-based tweens.
 
 ## B. Metal PBR detail (15–32)
 15. [x] Front face is `#1F2126`, metalness 1, roughness 0.37.
 16. [x] Radial lathe anisotropy on the face and rings, with circular brushed anisotropy on the wheel.
 17. [x] Slab edge and back use the same titanium material.
-18. [~] Micro-bevels are in the rim, chamfer, and hinge geometry, not a separate 1 mm pass on every edge.
+18. [-] deferred. Micro-bevels are in the rim, chamfer, and hinge geometry, not a separate 1 mm pass on every edge.
 19. [x] Chamfered bezel rings catch the key light.
 20. [x] Bezel bolts use a hex-recess normal and chamfer catch-light.
 21. [x] Faint roughness variation on the steel maps.
@@ -42,40 +45,40 @@ Hard rules kept: native passive scroll, one rAF loop, transform/opacity DOM moti
 28. [x] Dark satin gasket on the aperture lip.
 29. [x] Ribbed tunnel rings with depth-based vertex shading.
 30. [x] AO maps on hub, bezel, and steel.
-31. [~] Textures are 1K or 512 from the startup quality tier and upload before reveal. KTX2 is not used; the maps are procedural canvases.
+31. [-] deferred. Textures are 1K or 512 from the startup quality tier and upload before reveal. KTX2 is not used; the maps are procedural canvases.
 32. [x] Near plane 0.18, polygon offset on the rim, hinge clearance from the slab.
 
 ## C. Lighting reveal (33–48)
 33. [x] PMREM studio softbox rig.
 34. [x] Overhead spot on the bezel.
 35. [x] Cool lower-left kicker.
-36. [x] Specular sweep driven by wheel progress.
-37. [~] Spoke glints come from the moving key light and env rotation, not a separate glint mesh.
-38. [x] A warm crack strip and seam light start as a sliver, then widen with the door.
-39. [x] A cheap additive light wedge widens with the door gap.
-40. [~] Dust and two additive shaft planes run only on the high desktop tier. iPhone keeps the cheaper crack strip and wedge.
-41. [~] Dust rotation is progress-driven on the high desktop tier only.
-42. [x] Interior glow ramps from 35% to 75% of the open beat, without a yellow hotspot.
+36. [-] skipped: restraint (Thomas, 29 Dec). Specular sweep driven by wheel progress.
+37. [-] skipped: restraint (Thomas, 29 Dec). Spoke glints come from the moving key light and env rotation, not a separate glint mesh.
+38. [-] skipped: restraint (Thomas, 29 Dec). A warm crack strip and seam light start as a sliver, then widen with the door.
+39. [-] skipped: restraint (Thomas, 29 Dec). A cheap additive light wedge widens with the door gap.
+40. [-] skipped: restraint (Thomas, 29 Dec). Dust and two additive shaft planes run only on the high desktop tier. iPhone keeps the cheaper crack strip and wedge.
+41. [-] skipped: restraint (Thomas, 29 Dec). Dust rotation is progress-driven on the high desktop tier only.
+42. [-] skipped: restraint (Thomas, 29 Dec). Interior glow ramps from 35% to 75% of the open beat, without a yellow hotspot.
 43. [x] Cheap blob contact shadow under the wheel.
-44. [~] Door swing changes the seam, wedge, and chamber light. A separate shadow-map sweep stays off.
+44. [-] skipped: restraint (Thomas, 29 Dec). Door swing changes the seam, wedge, and chamber light. A separate shadow-map sweep stays off.
 45. [x] ACES Filmic, exposure 1.12, clear colour `#0B0B0C` to match the page.
-46. [x] CSS vignette plus fog and the dark clear colour melt the vault edges into the page.
+46. [-] skipped: restraint (Thomas, 29 Dec). CSS vignette plus fog and the dark clear colour melt the vault edges into the page.
 47. [x] Dithering on dark steel, door face, and chamber materials.
 48. [x] Shadow maps stay off. Lights are static or progress-driven intensities.
 
 ## D. Camera choreography, depth of field, shake, reflections (49–62)
-49. [x] Camera holds while the wheel turns, with a 2% push-in.
+49. [-] skipped: restraint (Thomas, 29 Dec). Camera holds while the wheel turns, with a 2% push-in.
 50. [-] Unlock shake skipped: even 1.5px of camera shake reads as jank on iPhone.
 51. [x] Forward glide starts at the midpoint of the door swing.
-52. [x] Focal length moves from 38 mm to 46 mm during the glide.
-53. [x] iPhone keeps camera distance constant through the swing and pans right; mobile swing is 80°.
-54. [x] Desktop vault sits slightly low, and the look-at eases toward a thirds offset during the glide.
-55. [x] Fog falloff and a pre-blurred far tunnel, no post pass.
+52. [-] skipped: restraint (Thomas, 29 Dec). Focal length moves from 38 mm to 46 mm during the glide.
+53. [x] Camera stays on the centre axis. The iPhone lateral pan is gone so the poster stays centred. Mobile swing is 80°.
+54. [-] skipped: restraint (Thomas, 29 Dec). Desktop vault sits slightly low, and the look-at eases toward a thirds offset during the glide.
+55. [-] skipped: restraint (Thomas, 29 Dec). Fog falloff and a pre-blurred far tunnel, no post pass.
 56. [-] Foreground door-edge blur skipped: a second blur layer costs fill rate.
 57. [x] No screen-space reflections. Env map only.
 58. [-] Floor reflection skipped: extra transparent plane. The light wedge is the cheaper spill.
-59. [x] Camera Z follows a Catmull-Rom segment from the pushed-in hold to the glide end.
-60. [x] Look-at uses a lagged glide curve, separate from camera position.
+59. [x] Camera Z follows one eased forward push. Lateral pan is gone.
+60. [-] skipped: restraint (Thomas, 29 Dec). Look-at uses a lagged glide curve, separate from camera position.
 61. [x] Reverse scroll retraces the same progress path.
 62. [x] Near plane 0.18 keeps the glide from clipping the aperture.
 
@@ -92,7 +95,7 @@ Hard rules kept: native passive scroll, one rAF loop, transform/opacity DOM moti
 ## F. Idle micro-motion and scroll scrub feel (71–82)
 71. [-] Idle wheel sway skipped: it would keep the WebGL loop alive after scroll stops.
 72. [x] `visibilitychange` pauses the vault live flag and the demand loop while the tab is hidden.
-73. [x] Scroll cue pulses with opacity, then fades after the first scroll.
+73. [x] A single small Scroll cue fades after the first scroll.
 74. [x] Touch damping lambda is 17; wheel and trackpad use 19. Both sit inside 16–20 and use delta time.
 75. [x] Curves are functions of progress, so reverse scrub matches forward.
 76. [x] Damping settles instead of drifting.
@@ -109,23 +112,23 @@ Hard rules kept: native passive scroll, one rAF loop, transform/opacity DOM moti
 85. [x] Poster and below-fold images call `img.decode()` before the handoff.
 86. [x] WebGL hides only at opacity 0.005 or below.
 87. [x] Scroll-back resumes the canvas and ramps it in.
-88. [x] Tunnel glow uses `#C4A46A`, matching the poster’s warm amber halo. A 3D poster plane sits in the tunnel and crossfades with the DOM print.
-89. [x] Museum-glass sheen sweeps as the poster settles.
+88. [-] skipped: restraint (Thomas, 29 Dec). Tunnel glow uses `#C4A46A`, matching the poster’s warm amber halo. A 3D poster plane sits in the tunnel and crossfades with the DOM print.
+89. [-] skipped: restraint (Thomas, 29 Dec). Museum-glass sheen sweeps as the poster settles.
 90. [x] Runway and product spacer heights stay static through the handoff.
 
 ## H. Loading and first frame (91–95)
 91. [x] First paint is the dark stage, Noir Vault loader, and scroll cue.
 92. [x] `compileAsync` / `compile` and `initTexture` run before reveal, with a 1.4 s compile ceiling so first paint cannot hang.
 93. [x] Double-rAF then a 450 ms opacity fade on the canvas host and loader.
-94. [~] Context loss is caught, a static vault fallback is shown, and restore clears it. The fallback is a CSS composition, not a captured framebuffer, so `preserveDrawingBuffer` stays off.
+94. [-] deferred. Context loss is caught, a static vault fallback is shown, and restore clears it. The fallback is a CSS composition, not a captured framebuffer, so `preserveDrawingBuffer` stays off.
 95. [x] Reduced motion jumps to the open poster.
 
 ## I. iPhone performance (96–100)
-96. [~] Static vault parts are merged, the wheel barrel shares the spoke mesh, and bolts are instanced. Crack strip, wedge, and bolt bars add draws; shafts and dust stay off on iPhone.
+96. [-] deferred. Static vault parts are merged, the wheel barrel shares the spoke mesh, and bolts are instanced. Crack strip, wedge, and bolt bars add draws; shafts and dust stay off on iPhone.
 97. [x] DPR is capped at 2. Quality tier is chosen once at startup.
 98. [x] The shared rAF reads scroll once, uses cached layout, and does not set React state while painting acts 2–4. Sticky visibility still updates React state only when the bar shows or hides. The WebGL demand loop now rides that same drive.
-99. [~] CDP traces and frame-time stats will be attached after the production rebuild of this pass.
-100. [~] Cold-load recordings and keyframes will be attached after the production rebuild of this pass.
+99. [-] deferred. CDP traces and frame-time stats will be attached after the production rebuild of this pass.
+100. [-] deferred. Cold-load recordings and keyframes will be attached after the production rebuild of this pass.
 
 ## Research ideas in this PR's sections
 
@@ -133,19 +136,19 @@ Haptics, typography below the vault, and checkout stay with the stacked product 
 
 ### Vault opening cinematic (1–16)
 1. [x] Beats live in `choreography.ts` and `vault.ts`.
-2. [x] Inner bolt bars retract on staggered progress windows.
-3. [x] Door swing uses a heavy settle curve.
-4. [~] Hinge barrels rotate with the door. A travelling pin highlight is omitted to save a draw.
-5. [x] Warm crack strip and seam light widen with the door.
-6. [~] Two additive shaft planes run on the high desktop tier only.
-7. [~] 72 progress-driven dust points run on the high desktop tier only.
+2. [-] skipped: restraint (Thomas, 29 Dec). Inner bolt bars retract on staggered progress windows.
+3. [-] skipped: restraint (Thomas, 29 Dec). Door swing uses a heavy settle curve.
+4. [x] Hinge barrels rotate with the door. A travelling pin highlight is omitted to save a draw.
+5. [-] skipped: restraint (Thomas, 29 Dec). Warm crack strip and seam light widen with the door.
+6. [-] skipped: restraint (Thomas, 29 Dec). Two additive shaft planes run on the high desktop tier only.
+7. [-] skipped: restraint (Thomas, 29 Dec). 72 progress-driven dust points run on the high desktop tier only.
 8. [-] A traced locking ring is skipped: thin retina lines shimmer and add a draw.
-9. [x] Detent proximity lifts the sweep light so each click reads visually.
+9. [-] skipped: restraint (Thomas, 29 Dec). Detent proximity lifts the sweep light so each click reads visually.
 10. [x] Horizontal drag on the wheel advances unlock scroll without `preventDefault`.
 11. [x] The chamber is a receding ribbed tunnel.
 12. [x] Unlock, swing, and reveal keep separate progress ranges on a 230 svh runway.
 13. [-] glTF rebuild skipped: the vault stays procedural, with no mid-scroll model load.
-14. [~] Contact darkening is a baked blob and AO, not a shadow map.
+14. [-] skipped: restraint (Thomas, 29 Dec). Contact darkening is a baked blob and AO, not a shadow map.
 15. [x] Reverse scroll retraces the same curves.
 16. [x] Studio staging uses dark-gallery softboxes, without copying a portfolio style.
 
@@ -159,15 +162,15 @@ Haptics, typography below the vault, and checkout stay with the stacked product 
 23. [x] Opacity, transforms, and CSS variables write only when the value changes.
 24. [x] Demand rendering continues through the damping tail.
 25. [x] `compileAsync` / `compile` run before reveal.
-26. [~] Procedural maps yield between canvases on the main thread. A worker is not used.
-27. [~] DPR is capped at 2 and never changed mid-scroll.
+26. [-] deferred. Procedural maps yield between canvases on the main thread. A worker is not used.
+27. [x] DPR is capped at 2 and never changed mid-scroll.
 28. [x] Quality tier is chosen once at startup.
 29. [-] KTX2 skipped: maps are procedural canvases uploaded before reveal.
 30. [-] Draco skipped: there is no glTF vault.
 31. [x] The vault loop pauses after the stage hides and resumes on scroll-back.
-32. [~] Frame-time proof is collected after rebuild. This VM uses software GL.
-33. [~] Static parts are merged and bolts are instanced. Draw calls sit above 18 because of the crack, wedge, and bars.
-34. [~] The tunnel poster crossfades with the DOM print. Pixel-lock to the DOM box is approximate.
+32. [-] deferred. Frame-time proof is collected after rebuild. This VM uses software GL.
+33. [-] deferred. Static parts are merged and bolts are instanced. Draw calls sit above 18 because of the crack, wedge, and bars.
+34. [-] deferred. The tunnel poster crossfades with the DOM print. Pixel-lock to the DOM box is approximate.
 
 ### Materials and lighting (35–48)
 35. [x] Door anisotropy is vertical; wheel anisotropy is circular.
@@ -175,41 +178,41 @@ Haptics, typography below the vault, and checkout stay with the stacked product 
 37. [x] AO maps darken hub, bezel, and steel crevices.
 38. [x] Wear and scratches are baked into the metal maps.
 39. [x] Lathe and steel maps include fine roughness breakup.
-40. [x] A progress-driven highlight sweeps the face as the wheel turns.
-41. [~] Museum-glass sheen stays on the DOM poster. The 3D plane stays uncoated to keep the handover cheap.
-42. [x] One dark ground, CSS vignette, and a faint static grain.
+40. [-] skipped: restraint (Thomas, 29 Dec). A progress-driven highlight sweeps the face as the wheel turns.
+41. [-] skipped: restraint (Thomas, 29 Dec). Museum-glass sheen stays on the DOM poster. The 3D plane stays uncoated to keep the handover cheap.
+42. [-] skipped: restraint (Thomas, 29 Dec). One dark ground, CSS vignette, and a faint static grain.
 43. [-] Iridescence skipped: colour shift on trim reads as noise at this scale.
 44. [x] ACES Filmic is the only tone map.
-45. [~] Chamber light warms the tunnel poster. A separate gallery spot is omitted.
+45. [-] skipped: restraint (Thomas, 29 Dec). Chamber light warms the tunnel poster. A separate gallery spot is omitted.
 46. [x] Shadows stay baked or blob-based.
 47. [-] glTF viewer skipped: there is no exported vault model.
 48. [x] Canvas clear colour matches the page `#0B0B0C`.
 
 ### Camera and postprocessing (49–60)
-49. [x] Camera pans and follows a Catmull-Rom Z path.
+49. [-] skipped: restraint (Thomas, 29 Dec). Camera pans and follows a Catmull-Rom Z path.
 50. [-] A visual camera-rig tool is not part of the runtime.
-51. [x] Camera motion is a pure function of damped progress.
-52. [x] Focal length moves from 38 mm to 46 mm with the dolly.
+51. [-] skipped: restraint (Thomas, 29 Dec). Camera motion is a pure function of damped progress.
+52. [-] skipped: restraint (Thomas, 29 Dec). Focal length moves from 38 mm to 46 mm with the dolly.
 53. [-] Depth of field skipped: no post pass.
 54. [-] EffectComposer skipped for iPhone fill rate.
 55. [-] SMAA skipped: MSAA stays on, no post AA.
 56. [-] Bloom skipped: no post pass.
-57. [~] CSS vignette and static grain replace a post grain pass.
+57. [-] skipped: restraint (Thomas, 29 Dec). CSS vignette and static grain replace a post grain pass.
 58. [x] The camera glides through the aperture after the door opens.
-59. [x] iPhone keeps a constant swing distance and pans to hold the hinge.
+59. [x] iPhone camera stays centred on one forward push. The lateral hinge pan is gone.
 60. [-] Runtime quality switching skipped: the tier never changes mid-scroll.
 
 ### Loader and first frame (61–70)
 61. [x] A dark Noir Vault loader stays up until the first real frame.
-62. [~] The loader is binary ready/not-ready, not a percentage bar.
+62. [x] The loader is binary ready/not-ready, not a percentage bar.
 63. [x] The loader and canvas fade in over 450 ms after the first frame.
 64. [-] A wordmark light-sweep intro is skipped so first paint stays still.
 65. [x] The poster image is decoded before the handoff.
 66. [x] The VaultScene chunk starts loading with the opening.
 67. [x] Compile then one hidden render warms the first visible frame.
 68. [x] Fonts are requested before the handoff.
-69. [~] The loader stays calm and dark. There is no 2D door stand-in.
+69. [x] The loader stays calm and dark. There is no 2D door stand-in.
 70. [x] Reduced motion skips straight to the poster.
 
 ### Poster handover
-83. [~] A 3D poster plane sits in the tunnel and crossfades with the DOM print. Framing is matched by composition, not a per-frame DOM lock.
+83. [-] skipped: restraint (Thomas, 29 Dec). A 3D poster plane sits in the tunnel and crossfades with the DOM print. Framing is matched by composition, not a per-frame DOM lock.

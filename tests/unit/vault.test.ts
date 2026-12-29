@@ -179,6 +179,9 @@ describe("vault assets", () => {
     expect(scene).toMatch(/vaultBoltRetractAt/);
     expect(scene).not.toMatch(/millionaire-loading-v5-640/);
     expect(scene).not.toMatch(/EffectComposer/);
+    expect(scene).toMatch(/position\.set\(0, 0, cameraZ\)/);
+    expect(scene).toMatch(/lookAt\(0, 0, 0\)/);
+    expect(scene).not.toMatch(/0\.34 \* hold/);
     expect(scene).toMatch(/near: 0.18/);
     expect(scene).toMatch(/dithering: true/);
     expect(scene).toMatch(/shadowMap\.enabled = false/);

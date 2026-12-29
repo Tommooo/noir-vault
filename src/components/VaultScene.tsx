@@ -12,7 +12,6 @@ import {
   vaultBoltRetractAt,
   vaultCameraZ,
   vaultDoorAngle,
-  vaultSwingHold,
   vaultWheelAngle,
 } from "@/lib/vault";
 import {
@@ -173,13 +172,10 @@ function CameraRig({ progressRef }: { progressRef: ProgressRef }) {
     const portrait = state.size.height >= state.size.width;
     const startZ = portrait ? 10.15 : 8.15;
     const progress = progressRef.current;
-    const maxSwing = portrait ? VAULT_DOOR_RADIANS_MOBILE : VAULT_DOOR_RADIANS;
-    const hold = vaultSwingHold(progress, maxSwing);
-    const shift = portrait ? 0.34 * hold : 0;
     const cameraZ = vaultCameraZ(progress, startZ);
     state.camera.layers.enable(1);
-    state.camera.position.set(shift, 0, cameraZ);
-    state.camera.lookAt(portrait ? -0.16 * hold : 0, 0, 0);
+    state.camera.position.set(0, 0, cameraZ);
+    state.camera.lookAt(0, 0, 0);
     if (state.camera instanceof THREE.PerspectiveCamera && Math.abs(state.camera.fov - 32) > 0.01) {
       state.camera.fov = 32;
       state.camera.updateProjectionMatrix();
