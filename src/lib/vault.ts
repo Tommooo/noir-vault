@@ -7,6 +7,7 @@ export const VAULT_FOCAL_START = 38;
 export const VAULT_FOCAL_END = 46;
 export const VAULT_WHEEL_RADIANS = Math.PI * 1.25;
 export const VAULT_DOOR_RADIANS = (108 * Math.PI) / 180;
+export const VAULT_DOOR_RADIANS_MOBILE = (96 * Math.PI) / 180;
 export const VAULT_CAMERA_START_Z = 5.35;
 export const VAULT_CAMERA_END_Z = 0.42;
 
@@ -43,11 +44,32 @@ export function vaultProgress(scrollY: number, runwayTop: number, distance: numb
 }
 
 export function vaultWheelAngle(progress: number) {
-  return easeInOutCubic(clamp01(progress / VAULT_WHEEL_END)) * VAULT_WHEEL_RADIANS;
+  const t = clamp01(progress / VAULT_WHEEL_END);
+  const base = easeInOutCubic(t) * VAULT_WHEEL_RADIANS;
+  const step = Math.PI / 3;
+  const nearest = Math.round(base / step) * step;
+  const dist = base - nearest;
+  const window = 0.11;
+  let detent = 0;
+  if (t > 0.04 && t < 0.96 && Math.abs(dist) < window) {
+    const x = dist / window;
+    detent = Math.sin(x * Math.PI) * 0.028 * (dist === 0 ? 0 : -Math.sign(dist));
+  }
+  const recoil = t > 0.9 ? -Math.sin(((t - 0.9) / 0.1) * Math.PI) * 0.034 : 0;
+  return base + detent + recoil;
 }
 
-export function vaultDoorAngle(progress: number) {
-  return easeOutCubic(clamp01((progress - VAULT_DOOR_START) / (VAULT_DOOR_END - VAULT_DOOR_START))) * VAULT_DOOR_RADIANS;
+export function vaultLightSweep(progress: number) {
+  return easeInOutCubic(clamp01(progress / VAULT_WHEEL_END));
+}
+
+export function vaultDoorAngle(progress: number, maxRadians = VAULT_DOOR_RADIANS) {
+  return easeOutCubic(clamp01((progress - VAULT_DOOR_START) / (VAULT_DOOR_END - VAULT_DOOR_START))) * maxRadians;
+}
+
+export function vaultSwingHold(progress: number, maxRadians = VAULT_DOOR_RADIANS) {
+  const open = vaultDoorAngle(progress, maxRadians) / maxRadians;
+  return open * (1 - smoothstep(progress, 0.74, 0.92));
 }
 
 export function vaultCameraGlide(progress: number) {
@@ -73,7 +95,7 @@ export type VaultPrintReveal = {
 const printRevealScratch: VaultPrintReveal = { opacity: 0, scale: 0.985, lift: 16 };
 
 export function vaultPrintReveal(progress: number, out: VaultPrintReveal = printRevealScratch) {
-  const unveil = smoothstep(progress, 0.78, 0.99);
+  const unveil = easeInOutCubic(clamp01((progress - 0.78) / 0.21));
   out.opacity = unveil;
   out.scale = 0.985 + 0.015 * unveil;
   out.lift = (1 - unveil) * 16;
@@ -81,11 +103,11 @@ export function vaultPrintReveal(progress: number, out: VaultPrintReveal = print
 }
 
 export function vaultCurtainOpacity(progress: number) {
-  return 1 - smoothstep(progress, 0.76, 0.98);
+  return 1 - easeInOutCubic(clamp01((progress - 0.76) / 0.22));
 }
 
 export function vaultCopyReveal(progress: number) {
-  return smoothstep(progress, 0.78, 0.99);
+  return easeInOutCubic(clamp01((progress - 0.78) / 0.21));
 }
 
 export function vaultStageHidden(smoothedProgress: number, vaultOpacity: number, targetProgress: number) {

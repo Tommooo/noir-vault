@@ -11,6 +11,7 @@ import VaultOpening from "@/components/VaultOpening";
 import { HERO_IMAGE_SIZES, PRODUCT } from "@/lib/artworks";
 import { checkout } from "@/lib/client-checkout";
 import { DEFAULT_FINISH_ID, type FinishId } from "@/lib/finishes";
+import { haptic } from "@/lib/haptics";
 import { prefersReducedMotion } from "@/lib/motion";
 import { formatGBP } from "@/lib/pricing";
 import { clamp01 } from "@/lib/vault";
@@ -61,7 +62,10 @@ function SizeToggle({
           data-testid={`${prefix}size-${size.id}`}
           aria-pressed={sizeId === size.id}
           disabled={buying}
-          onClick={() => onSelect(size.id)}
+          onClick={() => {
+            haptic("select", true);
+            onSelect(size.id);
+          }}
         >
           <span>{size.name}</span>
           <strong>{formatGBP(size.pricePence)}</strong>
@@ -100,8 +104,14 @@ function PurchaseControls({
         <p className={styles.meta}>
           <span data-testid="dimension-indicator">{formatDimensions(size, PRODUCT.orientation)}</span>
           <span aria-hidden="true">·</span>
-          <span data-testid="live-price" aria-live="polite">
-            {formatGBP(size.pricePence)}
+          <span className={styles.priceSlot}>
+            <span data-testid="live-price" className={styles.priceLive} aria-live="polite">
+              {formatGBP(size.pricePence)}
+            </span>
+            <span className={styles.priceRoll} data-size={sizeId} aria-hidden="true">
+              <span>£59</span>
+              <span>£169</span>
+            </span>
           </span>
         </p>
       )}
@@ -113,19 +123,24 @@ function PurchaseControls({
         <button
           ref={buyRef}
           type="button"
-          className="cta"
+          className={`cta ${styles.press}`}
           data-testid={final ? "buy-now-final" : "buy-now"}
+          data-busy={buying ? "true" : "false"}
           disabled={buying}
           onClick={() => buyNow(final ? "final" : "hero")}
         >
-          {buyLabel}
+          <span className={styles.buyCopy}>{buyLabel}</span>
+          <span className={styles.spinner} aria-hidden="true" />
         </button>
         <button
           type="button"
-          className="quiet-btn"
+          className={`quiet-btn ${styles.press}`}
           data-testid={final ? "add-to-bag-final" : "add-to-bag"}
           disabled={buying}
-          onClick={addToBag}
+          onClick={() => {
+            haptic("select", true);
+            addToBag();
+          }}
         >
           <BagIcon />
           Add to Bag
@@ -201,6 +216,8 @@ export default function ProductShowcase() {
   const [error, setError] = useState<{ source: BuySource; message: string } | null>(null);
   const heroBuy = useRef<HTMLButtonElement>(null);
   const finalBuy = useRef<HTMLButtonElement>(null);
+  const closeOrder = useRef<HTMLDivElement>(null);
+  const stickyBar = useRef<HTMLDivElement>(null);
   const hero = useRef<HTMLElement>(null);
   const craft = useRef<HTMLElement>(null);
   const acquire = useRef<HTMLElement>(null);
@@ -210,6 +227,7 @@ export default function ProductShowcase() {
   const item = { artworkId: PRODUCT.slug, size: sizeId, finish: finishId, quantity: 1 };
 
   async function buyNow(source: BuySource) {
+    haptic("select", true);
     setBuying(true);
     setError(null);
     try {
@@ -352,15 +370,32 @@ export default function ProductShowcase() {
   useEffect(() => {
     const heroButton = heroBuy.current;
     const close = finalBuy.current;
+    const closeBlock = closeOrder.current;
+    const bar = stickyBar.current;
     const footer = document.querySelector<HTMLElement>(".site-footer");
-    if (!heroButton || !close) return;
+    if (!heroButton || !close || !closeBlock || !bar) return;
 
     let heroGone = false;
-    let closeNear = false;
     let footerNear = false;
+    const closeControlsNeedClearance = () => {
+      const vh = window.innerHeight;
+      const barTop = vh - bar.offsetHeight;
+      const hideLine = barTop - 12;
+      const cta = close.getBoundingClientRect();
+      if (cta.top >= 0 && cta.bottom <= barTop + 1) return true;
+      const nodes = closeBlock.querySelectorAll<HTMLElement>(
+        "[data-testid='final-size-a4'], [data-testid='final-size-50x70'], [data-testid='buy-now-final'], [data-testid='add-to-bag-final']",
+      );
+      for (let i = 0; i < nodes.length; i += 1) {
+        const rect = nodes[i].getBoundingClientRect();
+        const visible = rect.bottom > 0 && rect.top < vh;
+        if (visible && rect.bottom > hideLine && rect.top < vh) return true;
+      }
+      return false;
+    };
     const applySticky = () => {
       const vaultScrubbing = document.documentElement.dataset.vault === "scrub";
-      setSticky(!vaultScrubbing && heroGone && !closeNear && !footerNear);
+      setSticky(!vaultScrubbing && heroGone && !footerNear && !closeControlsNeedClearance());
     };
     const observer = new IntersectionObserver(
       (entries) => {
@@ -368,7 +403,6 @@ export default function ProductShowcase() {
           const entry = entries[i];
           if (!entry) continue;
           if (entry.target === heroButton) heroGone = !entry.isIntersecting;
-          if (entry.target === close) closeNear = entry.isIntersecting;
           if (footer && entry.target === footer) footerNear = entry.isIntersecting;
         }
         applySticky();
@@ -377,13 +411,19 @@ export default function ProductShowcase() {
     );
     observer.observe(heroButton);
     observer.observe(close);
+    const sizePill = closeBlock.querySelector<HTMLElement>("[data-testid='final-size-a4']");
+    if (sizePill) observer.observe(sizePill);
     if (footer) observer.observe(footer);
     const vaultObserver = new MutationObserver(applySticky);
     vaultObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-vault"] });
+    window.addEventListener("scroll", applySticky, { passive: true });
+    window.addEventListener("resize", applySticky);
     applySticky();
     return () => {
       observer.disconnect();
       vaultObserver.disconnect();
+      window.removeEventListener("scroll", applySticky);
+      window.removeEventListener("resize", applySticky);
     };
   }, []);
 
@@ -460,7 +500,7 @@ export default function ProductShowcase() {
       </section>
 
       <section className={styles.close} data-testid="closing-cta" aria-labelledby="close-title">
-        <div className={styles.order}>
+        <div className={styles.order} ref={closeOrder}>
           <p className="kicker">{PRODUCT.name}</p>
           <h2 id="close-title">Collect the print</h2>
           <PurchaseControls {...controls} buyRef={finalBuy} final error={error?.source === "final" ? error.message : undefined} />
@@ -468,6 +508,7 @@ export default function ProductShowcase() {
       </section>
 
       <div
+        ref={stickyBar}
         className={styles.sticky}
         data-testid="sticky-buy"
         data-visible={sticky ? "true" : "false"}
@@ -479,12 +520,14 @@ export default function ProductShowcase() {
         </p>
         <button
           type="button"
-          className="cta"
+          className={`cta ${styles.press}`}
           data-testid="buy-now-sticky"
+          data-busy={buying ? "true" : "false"}
           disabled={buying || !sticky}
           onClick={() => buyNow("sticky")}
         >
-          {controls.buyLabel}
+          <span className={styles.buyCopy}>{controls.buyLabel}</span>
+          <span className={styles.spinner} aria-hidden="true" />
         </button>
         {error?.source === "sticky" && <p role="alert" className="alert">{error.message}</p>}
       </div>

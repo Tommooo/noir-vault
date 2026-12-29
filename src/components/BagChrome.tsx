@@ -1,9 +1,7 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { useBag } from "@/components/BagProvider";
-
-const CartDrawer = dynamic(() => import("@/components/CartDrawer"), { ssr: false });
+import CartDrawer from "@/components/CartDrawer";
 
 export default function BagChrome() {
   const { open } = useBag();

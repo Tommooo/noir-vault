@@ -62,6 +62,8 @@ describe("gallery motion", () => {
     expect(showcaseCss).toMatch(/content-visibility:\s*auto/);
     expect(showcaseCss).toMatch(/contain:\s*layout style paint/);
     expect(showcaseCss).toMatch(/translate3d/);
+    expect(showcaseCss).toMatch(/--sticky-buy-bar/);
+    expect(showcaseCss).toMatch(/var\(--safe-bottom\)/);
   });
 
   it("paints the WebGL vault immediately without a blocking curtain or poster swap", () => {

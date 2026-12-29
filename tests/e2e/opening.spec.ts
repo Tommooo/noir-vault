@@ -57,7 +57,7 @@ test("the real-time WebGL vault paints immediately at native DPR", async ({ page
 
   const info = await canvas.evaluate((node) => {
     const el = node as HTMLCanvasElement;
-    const dpr = Math.min(2, Math.max(1.5, window.devicePixelRatio || 1));
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
     return {
       width: el.width,
       height: el.height,

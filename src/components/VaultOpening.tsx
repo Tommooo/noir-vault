@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useLayoutEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
+import { haptic } from "@/lib/haptics";
 import {
   VAULT_DAMP_LAMBDA,
   damp,
@@ -42,6 +43,7 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
   const stage = useRef<HTMLDivElement>(null);
   const product = useRef<HTMLDivElement>(null);
   const cue = useRef<HTMLButtonElement>(null);
+  const wheelHit = useRef<HTMLButtonElement>(null);
   const progressRef = useRef(0);
   const vaultLiveRef = useRef(true);
   const mounted = useSyncExternalStore(subscribeMotion, clientSnapshot, serverSnapshot);
@@ -54,6 +56,7 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
     const curtain = stage.current;
     const hero = product.current;
     const button = cue.current;
+    const wheelEl = wheelHit.current;
     const root = document.documentElement;
 
     if (!live) {
@@ -270,6 +273,13 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
 
     const options = { passive: true, signal };
     cueEl.addEventListener("click", skipToHero, options);
+    wheelEl?.addEventListener(
+      "click",
+      () => {
+        haptic(progressRef.current >= 0.28 ? "unlock" : "tick", true);
+      },
+      options,
+    );
     window.addEventListener("scroll", schedule, options);
     window.addEventListener("pageshow", schedule, options);
     window.addEventListener("resize", () => measure(true), options);
@@ -332,6 +342,13 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
               />
             </div>
           ) : null}
+          <button
+            ref={wheelHit}
+            type="button"
+            className={styles.wheelHit}
+            data-testid="vault-wheel"
+            aria-label="Vault wheel"
+          />
           <button ref={cue} type="button" className={styles.cue} data-testid="vault-cue">
             Scroll to unlock
             <svg width="20" height="10" viewBox="0 0 20 10" fill="none" aria-hidden="true">

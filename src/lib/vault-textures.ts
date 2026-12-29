@@ -36,8 +36,7 @@ function hash(x: number, y: number) {
 
 function yieldFrame() {
   return new Promise<void>((resolve) => {
-    if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => resolve());
-    else setTimeout(resolve, 0);
+    setTimeout(resolve, 0);
   });
 }
 
@@ -142,9 +141,11 @@ export function createBrushedMetalMaps(size = 1024): MetalMaps {
       const lathe = Math.sin(radius * 0.48) * 0.028;
       const i = y * size + x;
       const streak = brush * 0.12 + grain * 0.04 + fine + lathe;
-      albedo[i] = 0.9 + streak;
-      roughness[i] = 0.31 + brush * 0.06 + fine * 0.5;
-      height[i] = 0.5 + brush * 0.09 + grain * 0.028 + lathe;
+      const edge = radial > 0.9 ? (radial - 0.9) / 0.1 : 0;
+      const wear = (hash(Math.floor(x * 0.07), Math.floor(y * 0.07)) - 0.5) * 0.035;
+      albedo[i] = 0.9 + streak + edge * 0.03;
+      roughness[i] = 0.31 + brush * 0.06 + fine * 0.5 + wear - edge * 0.07;
+      height[i] = 0.5 + brush * 0.09 + grain * 0.028 + lathe + edge * 0.02;
       const dish = radial < 0.28 ? 0.58 + radial * 1.15 : 1;
       const rim = radial > 0.88 ? 0.7 + (1 - radial) * 2.1 : 1;
       const ringAo = 0.9 + Math.sin(radius * 0.62) * 0.07;
@@ -196,7 +197,107 @@ export function createChamberMaps(size = 1024): MetalMaps {
     }
   }
 
-  return packMaps(size, albedo, roughness, height, ao, [214, 218, 226], 2.1);
+  const blurPass = (source: Float32Array, horizontal: boolean) => {
+    const next = new Float32Array(size * size);
+    const radius = 4;
+    for (let y = 0; y < size; y += 1) {
+      for (let x = 0; x < size; x += 1) {
+        let sum = 0;
+        for (let k = -radius; k <= radius; k += 1) {
+          const sx = horizontal ? (x + k + size) % size : x;
+          const sy = horizontal ? y : (y + k + size) % size;
+          sum += source[sy * size + sx];
+        }
+        next[y * size + x] = sum / (radius * 2 + 1);
+      }
+    }
+    return next;
+  };
+  const blurredAlbedo = blurPass(blurPass(albedo, true), false);
+  const blurredRough = blurPass(blurPass(roughness, true), false);
+  const blurredHeight = blurPass(blurPass(height, true), false);
+  for (let i = 0; i < blurredRough.length; i += 1) blurredRough[i] = Math.min(1, blurredRough[i] + 0.08);
+
+  return packMaps(size, blurredAlbedo, blurredRough, blurredHeight, ao, [214, 218, 226], 1.15);
+}
+
+export function createBoltMaps(size = 256): MetalMaps {
+  const albedo = new Float32Array(size * size);
+  const roughness = new Float32Array(size * size);
+  const height = new Float32Array(size * size);
+  const ao = new Float32Array(size * size);
+  const cx = (size - 1) * 0.5;
+  const cy = (size - 1) * 0.5;
+
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      const dx = (x - cx) / cx;
+      const dy = (y - cy) / cy;
+      const radius = Math.sqrt(dx * dx + dy * dy);
+      const angle = Math.atan2(dy, dx);
+      const hex = Math.cos(Math.floor((angle + Math.PI) / (Math.PI / 3)) * (Math.PI / 3) - angle);
+      const inHex = radius < 0.34 * hex;
+      const chamfer = radius > 0.72 && radius < 0.9 ? 1 - Math.abs(radius - 0.81) / 0.09 : 0;
+      const i = y * size + x;
+      albedo[i] = inHex ? 0.62 : 0.92 + chamfer * 0.08;
+      roughness[i] = inHex ? 0.48 : 0.28 - chamfer * 0.08;
+      height[i] = inHex ? 0.22 : 0.58 + chamfer * 0.16;
+      ao[i] = inHex ? 0.55 : 0.92;
+    }
+  }
+
+  return packMaps(size, albedo, roughness, height, ao, [214, 218, 226], 3.8);
+}
+
+export function createRimMaps(size = 1024): MetalMaps {
+  const albedo = new Float32Array(size * size);
+  const roughness = new Float32Array(size * size);
+  const height = new Float32Array(size * size);
+  const ao = new Float32Array(size * size);
+
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      const i = y * size + x;
+      const along = y / size;
+      const around = x / size;
+      const brush = Math.sin(along * Math.PI * 96);
+      const knurl = Math.sin((around * 64 + along * 18) * Math.PI * 2);
+      const fine = (hash(Math.floor(around * 160), Math.floor(along * 120)) - 0.5) * 0.012;
+      const bevel = along < 0.1 || along > 0.9 ? 0.86 : 1;
+      const polish = along < 0.08 || along > 0.92 ? 0.08 : 0;
+      const wear = (hash(Math.floor(around * 48), Math.floor(along * 36)) - 0.5) * 0.03;
+      albedo[i] = (0.9 + brush * 0.03 + knurl * 0.012 + fine) * bevel;
+      roughness[i] = 0.88 + brush * 0.03 + Math.abs(knurl) * 0.02 + wear - polish;
+      height[i] = 0.5 + brush * 0.028 + knurl * 0.022 + fine;
+      ao[i] = bevel * (0.9 + brush * 0.04);
+    }
+  }
+
+  return packMaps(size, albedo, roughness, height, ao, [92, 96, 104], 1.55);
+}
+
+export function createSideMaps(size = 1024): MetalMaps {
+  const albedo = new Float32Array(size * size);
+  const roughness = new Float32Array(size * size);
+  const height = new Float32Array(size * size);
+  const ao = new Float32Array(size * size);
+
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      const i = y * size + x;
+      const along = y / size;
+      const around = x / size;
+      const lathe = Math.sin(along * Math.PI * 86);
+      const micro = Math.sin(along * Math.PI * 214 + around * 8) * 0.35;
+      const grain = (hash(Math.floor(around * 180), Math.floor(along * 140)) - 0.5) * 0.018;
+      albedo[i] = 0.9 + lathe * 0.04 + micro * 0.016 + grain;
+      roughness[i] = 0.46 + lathe * 0.05 + Math.abs(micro) * 0.03;
+      height[i] = 0.5 + lathe * 0.055 + micro * 0.02 + grain;
+      ao[i] = 0.86 + lathe * 0.08;
+    }
+  }
+
+  return packMaps(size, albedo, roughness, height, ao, [78, 82, 90], 1.8);
 }
 
 export function createGoldMaps(size = 1024): MetalMaps {
@@ -209,9 +310,11 @@ export function createGoldMaps(size = 1024): MetalMaps {
     for (let x = 0; x < size; x += 1) {
       const brush = Math.sin(y * 0.92 + hash(x * 0.2, y * 0.05) * 2.4);
       const i = y * size + x;
-      albedo[i] = 0.92 + brush * 0.05;
-      roughness[i] = 0.25 + brush * 0.035;
-      height[i] = 0.5 + brush * 0.028;
+      const edge = y < size * 0.08 || y > size * 0.92 ? 1 : 0;
+      const wear = (hash(Math.floor(x * 0.05), Math.floor(y * 0.05)) - 0.5) * 0.028;
+      albedo[i] = 0.92 + brush * 0.05 + edge * 0.025;
+      roughness[i] = 0.25 + brush * 0.035 + wear - edge * 0.06;
+      height[i] = 0.5 + brush * 0.028 + edge * 0.012;
       ao[i] = 0.95;
     }
   }
@@ -277,8 +380,11 @@ export type MonogramMaps = ReturnType<typeof createMonogramMaps>;
 export type VaultTextureBundle = {
   steelMaps: MetalMaps;
   latheMaps: MetalMaps;
+  sideMaps: MetalMaps;
+  rimMaps: MetalMaps;
   goldMaps: MetalMaps;
   chamberMaps: MetalMaps;
+  boltMaps: MetalMaps;
   monogram: MonogramMaps;
 };
 
@@ -292,12 +398,18 @@ export async function createVaultTextureBundle(size = 1024): Promise<VaultTextur
       await yieldFrame();
       const latheMaps = createLatheMaps(size);
       await yieldFrame();
+      const sideMaps = createSideMaps(size);
+      await yieldFrame();
+      const rimMaps = createRimMaps(size);
+      await yieldFrame();
       const goldMaps = createGoldMaps(size);
       await yieldFrame();
       const chamberMaps = createChamberMaps(size);
       await yieldFrame();
+      const boltMaps = createBoltMaps(256);
+      await yieldFrame();
       const monogram = createMonogramMaps(size);
-      return { steelMaps, latheMaps, goldMaps, chamberMaps, monogram };
+      return { steelMaps, latheMaps, sideMaps, rimMaps, goldMaps, chamberMaps, boltMaps, monogram };
     })();
   }
   return bundlePromise;
@@ -306,8 +418,11 @@ export async function createVaultTextureBundle(size = 1024): Promise<VaultTextur
 export function disposeVaultTextureBundle(bundle: VaultTextureBundle) {
   disposeMetalMaps(bundle.steelMaps);
   disposeMetalMaps(bundle.latheMaps);
+  disposeMetalMaps(bundle.sideMaps);
+  disposeMetalMaps(bundle.rimMaps);
   disposeMetalMaps(bundle.goldMaps);
   disposeMetalMaps(bundle.chamberMaps);
+  disposeMetalMaps(bundle.boltMaps);
   disposeTextures([bundle.monogram.map, bundle.monogram.roughnessMap, bundle.monogram.bumpMap]);
 }
 

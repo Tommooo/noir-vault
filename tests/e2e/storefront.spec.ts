@@ -261,6 +261,95 @@ test.describe("obsidian gallery storefront", () => {
     await expectStripeRedirect(page, "buy-now-sticky", "a4");
   });
 
+  test("iPhone size pills, price and CTA stay clear of the sticky Buy Now bar", async ({ page }) => {
+    test.setTimeout(120000);
+    await openGallery(page);
+    await page.getByTestId("closing-cta").scrollIntoViewIfNeeded();
+    await page.waitForTimeout(200);
+    const range = await page.evaluate(() => {
+      const close = document.querySelector<HTMLElement>("[data-testid='closing-cta']");
+      const closeTop = close ? close.getBoundingClientRect().top + window.scrollY : window.scrollY;
+      return {
+        startY: Math.max(0, closeTop - window.innerHeight),
+        maxY: Math.max(0, document.documentElement.scrollHeight - window.innerHeight),
+      };
+    });
+    const overlaps: string[] = [];
+    let sawPillsAboveBar = false;
+    for (let y = range.startY; y <= range.maxY; y += 16) {
+      await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), y);
+      await expect
+        .poll(async () =>
+          page.evaluate(() => {
+            const sticky = document.querySelector<HTMLElement>("[data-testid='sticky-buy']");
+            const bar = sticky?.getBoundingClientRect();
+            if (!sticky || !bar) return false;
+            if (sticky.dataset.visible === "true") return bar.top < window.innerHeight - 8;
+            return bar.top >= window.innerHeight - 2;
+          }),
+        )
+        .toBe(true);
+      const state = await page.evaluate(() => {
+        const sticky = document.querySelector<HTMLElement>("[data-testid='sticky-buy']");
+        const ids = ["size-a4", "size-50x70", "buy-now", "live-price", "final-size-a4", "final-size-50x70", "buy-now-final"];
+        const bar = sticky?.getBoundingClientRect();
+        const hits: string[] = [];
+        if (sticky?.dataset.visible === "true" && bar && bar.top < window.innerHeight - 8) {
+          for (const id of ids) {
+            const el = document.querySelector(`[data-testid='${id}']`);
+            if (!el) continue;
+            const box = el.getBoundingClientRect();
+            const inView = box.bottom > 0 && box.top < window.innerHeight;
+            if (inView && box.bottom > bar.top + 1) hits.push(id);
+          }
+        }
+        const small = document.querySelector("[data-testid='final-size-a4']")?.getBoundingClientRect();
+        const large = document.querySelector("[data-testid='final-size-50x70']")?.getBoundingClientRect();
+        const pillsAbove =
+          sticky?.dataset.visible === "true" &&
+          !!bar &&
+          bar.top < window.innerHeight - 8 &&
+          !!small &&
+          !!large &&
+          small.top > 48 &&
+          large.top > 48 &&
+          small.bottom <= bar.top - 4 &&
+          large.bottom <= bar.top - 4;
+        return { hits, pillsAbove, scrollY: window.scrollY };
+      });
+      for (const id of state.hits) overlaps.push(`${id}@${Math.round(state.scrollY)}`);
+      if (state.pillsAbove) sawPillsAboveBar = true;
+    }
+    expect(overlaps).toEqual([]);
+    if ((page.viewportSize()?.width ?? 0) < 900) {
+      if (!sawPillsAboveBar) {
+        for (let y = range.startY; y <= range.maxY; y += 8) {
+          await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), y);
+          await page.waitForTimeout(320);
+          sawPillsAboveBar = await page.evaluate(() => {
+            const sticky = document.querySelector<HTMLElement>("[data-testid='sticky-buy']");
+            const bar = sticky?.getBoundingClientRect();
+            const small = document.querySelector("[data-testid='final-size-a4']")?.getBoundingClientRect();
+            const large = document.querySelector("[data-testid='final-size-50x70']")?.getBoundingClientRect();
+            return Boolean(
+              sticky?.dataset.visible === "true" &&
+                bar &&
+                bar.top < window.innerHeight - 8 &&
+                small &&
+                large &&
+                small.top > 48 &&
+                large.top > 48 &&
+                small.bottom <= bar.top - 4 &&
+                large.bottom <= bar.top - 4,
+            );
+          });
+          if (sawPillsAboveBar) break;
+        }
+      }
+      expect(sawPillsAboveBar).toBe(true);
+    }
+  });
+
   test("the enlarge button stays pinned to the framed print, including Small on mobile", async ({ page }) => {
     await openGallery(page);
     await page.getByTestId("size-a4").click();

@@ -4,6 +4,7 @@ import {
   BufferGeometry,
   CylinderGeometry,
   LatheGeometry,
+  RingGeometry,
   TorusGeometry,
   Vector2,
 } from "three";
@@ -11,9 +12,14 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 
 export const DOOR_RADIUS = 1.16;
 export const DOOR_THICKNESS = 0.38;
-export const HINGE_X = -1.22;
+export const HINGE_X = -1.35;
 export const BOLT_COUNT = 16;
 export const BOLT_RADIUS = 1.46;
+
+function hash01(value: number) {
+  const n = Math.sin(value * 127.1) * 43758.5453;
+  return n - Math.floor(n);
+}
 
 function withAoUv(geometry: BufferGeometry) {
   const uv = geometry.getAttribute("uv");
@@ -27,7 +33,8 @@ function paintByDepth(geometry: BufferGeometry, nearShade: number, farShade: num
   const span = nearZ - farZ || 1;
   for (let i = 0; i < position.count; i += 1) {
     const t = Math.min(1, Math.max(0, (nearZ - position.getZ(i)) / span));
-    const shade = nearShade + (farShade - nearShade) * t;
+    const dither = (hash01(i * 0.173 + position.getZ(i) * 19.7) - 0.5) * 0.045;
+    const shade = Math.min(1, Math.max(0, nearShade + (farShade - nearShade) * t + dither));
     colors[i * 3] = shade;
     colors[i * 3 + 1] = shade;
     colors[i * 3 + 2] = shade;
@@ -77,6 +84,7 @@ function place(
 }
 
 function merge(parts: BufferGeometry[], recomputeNormals = true) {
+  for (const part of parts) withAoUv(part);
   const merged = mergeGeometries(parts, false);
   for (const part of parts) part.dispose();
   if (!merged) throw new Error("Unable to merge vault geometry");
@@ -177,33 +185,69 @@ export function createVaultGeometries() {
 
   const hingeSteelParts: BufferGeometry[] = [];
   const hingeGoldParts: BufferGeometry[] = [];
+  const hingeArmParts: BufferGeometry[] = [];
+  const hingeArmGoldParts: BufferGeometry[] = [];
+  const hingeZ = 0.05;
+  const barrelR = 0.128;
+  // Frame knuckles keep the closed luxe3 stack, sitting on the pin axis and clear of the slab rim.
   for (const y of [-0.56, -0.28, 0, 0.28, 0.56]) {
     hingeSteelParts.push(
-      place(new CylinderGeometry(0.132, 0.132, 0.2, 32), [HINGE_X - 0.13, y, 0.06]),
-      place(new CylinderGeometry(0.046, 0.046, 0.24, 18), [HINGE_X - 0.12, y, 0.05]),
-      place(new CylinderGeometry(0.07, 0.07, 0.16, 20), [HINGE_X + 0.04, y, 0.05], [0, 0, Math.PI / 2]),
+      place(new CylinderGeometry(barrelR, barrelR, 0.168, 48), [HINGE_X, y, hingeZ]),
+      place(new CylinderGeometry(0.044, 0.044, 0.22, 20), [HINGE_X, y, hingeZ]),
+      place(new BoxGeometry(0.11, 0.09, 0.078), [HINGE_X - 0.12, y, hingeZ - 0.028]),
+      place(new BoxGeometry(0.09, 0.07, 0.07), [HINGE_X + 0.08, y, hingeZ - 0.01]),
     );
     hingeGoldParts.push(
-      place(new CylinderGeometry(0.126, 0.126, 0.028, 32), [HINGE_X - 0.12, y + 0.108, 0.05]),
-      place(new CylinderGeometry(0.126, 0.126, 0.028, 32), [HINGE_X - 0.12, y - 0.108, 0.05]),
+      place(new CylinderGeometry(barrelR - 0.008, barrelR - 0.008, 0.024, 40), [HINGE_X, y + 0.096, hingeZ]),
+      place(new CylinderGeometry(barrelR - 0.008, barrelR - 0.008, 0.024, 40), [HINGE_X, y - 0.096, hingeZ]),
+    );
+  }
+  hingeSteelParts.push(place(new CylinderGeometry(0.028, 0.028, 1.42, 20), [HINGE_X, 0, hingeZ]));
+
+  const armOuter = HINGE_X + barrelR - 0.012;
+  const armInner = -DOOR_RADIUS + 0.2;
+  const armLen = armInner - armOuter;
+  const armMid = (armInner + armOuter) * 0.5;
+  const wrapX = -DOOR_RADIUS + 0.02;
+  for (const y of [-0.42, -0.14, 0.42]) {
+    hingeArmParts.push(
+      place(new CylinderGeometry(barrelR - 0.01, barrelR - 0.01, 0.1, 48), [HINGE_X, y, hingeZ]),
+      place(new CylinderGeometry(0.03, 0.03, 0.15, 20), [HINGE_X, y, hingeZ]),
+      place(new BoxGeometry(0.18, 0.17, 0.14), [HINGE_X + 0.11, y, -0.03]),
+      place(new BoxGeometry(armLen + 0.06, 0.19, 0.16), [armMid, y, -0.05]),
+      place(new BoxGeometry(0.12, 0.18, 0.22), [wrapX, y, -0.08]),
+      place(new BoxGeometry(0.46, 0.17, 0.058), [-DOOR_RADIUS + 0.3, y, -0.208]),
+    );
+    hingeArmGoldParts.push(
+      place(new CylinderGeometry(barrelR - 0.02, barrelR - 0.02, 0.014, 36), [HINGE_X, y + 0.058, hingeZ]),
+      place(new CylinderGeometry(barrelR - 0.02, barrelR - 0.02, 0.014, 36), [HINGE_X, y - 0.058, hingeZ]),
     );
   }
 
   const doorFace = place(
-    new CylinderGeometry(DOOR_RADIUS, DOOR_RADIUS, DOOR_THICKNESS, 80),
+    new CylinderGeometry(DOOR_RADIUS, DOOR_RADIUS, DOOR_THICKNESS, 128),
     [0, 0, 0],
     [Math.PI / 2, 0, 0],
+  );
+
+  const doorRim = merge(
+    [
+      chamferRing(DOOR_RADIUS - 0.01, 0.01, DOOR_THICKNESS * 0.5 + 0.001),
+      chamferRing(DOOR_RADIUS - 0.01, 0.009, -DOOR_THICKNESS * 0.5 - 0.001),
+      place(new RingGeometry(DOOR_RADIUS - 0.028, DOOR_RADIUS + 0.001, 128), [0, 0, DOOR_THICKNESS * 0.5 + 0.0015]),
+      place(new RingGeometry(DOOR_RADIUS - 0.028, DOOR_RADIUS + 0.001, 128), [0, 0, -DOOR_THICKNESS * 0.5 - 0.0015], [Math.PI, 0, 0]),
+    ],
+    true,
   );
 
   const doorSteel = merge([
     place(new CylinderGeometry(1.05, 1.05, 0.04, 96), [0, 0, 0.168], [Math.PI / 2, 0, 0]),
     chamferRing(0.92, 0.024, 0.182),
-    chamferRing(DOOR_RADIUS - 0.01, 0.034, 0.03),
     chamferRing(0.72, 0.018, 0.184),
     place(new CylinderGeometry(0.5, 0.54, 0.03, 64), [0, 0, 0.176], [Math.PI / 2, 0, 0]),
-    place(new BoxGeometry(0.32, 0.13, 0.12), [HINGE_X + 0.18, -0.48, 0.04]),
-    place(new BoxGeometry(0.32, 0.13, 0.12), [HINGE_X + 0.18, 0.48, 0.04]),
-    place(new BoxGeometry(0.32, 0.13, 0.12), [HINGE_X + 0.18, 0, 0.04]),
+  ]);
+
+  const doorBack = merge([
     place(new CylinderGeometry(1.08, 1.08, 0.028, 96), [0, 0, -0.198], [Math.PI / 2, 0, 0]),
     chamferRing(0.98, 0.02, -0.214),
     chamferRing(0.74, 0.016, -0.216),
@@ -277,10 +321,14 @@ export function createVaultGeometries() {
     frameSteel,
     frameGold,
     gasket,
-    hingeSteel: merge(hingeSteelParts),
-    hingeGold: merge(hingeGoldParts),
+    hingeSteel: merge(hingeSteelParts, false),
+    hingeGold: merge(hingeGoldParts, false),
+    hingeArms: merge(hingeArmParts, false),
+    hingeArmGold: merge(hingeArmGoldParts, false),
     doorFace,
+    doorRim,
     doorSteel,
+    doorBack,
     doorGold,
     wheelSteel: merge(wheelSteelParts),
     wheelGold: merge(wheelGoldParts),

@@ -21,7 +21,7 @@
   width: 100vw;
   height: 100svh;
   height: 100dvh;
-  overflow: visible;
+  overflow: hidden;
   pointer-events: none;
   background: #0b0b0c;
   opacity: 1;
@@ -65,6 +65,19 @@
 .fallback {
   z-index: 0;
   background: #0b0b0c;
+}
+
+.wheelHit {
+  pointer-events: auto;
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 46%;
+  width: min(42vw, 220px);
+  height: min(42vw, 220px);
+  transform: translate3d(-50%, -50%, 0);
+  border-radius: 50%;
+  background: transparent;
 }
 
 .cue {
