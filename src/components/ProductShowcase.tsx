@@ -379,9 +379,12 @@ export default function ProductShowcase() {
     if (hero.current) layoutObserver.observe(hero.current);
     if (craft.current) layoutObserver.observe(craft.current);
     if (acquire.current) layoutObserver.observe(acquire.current);
+    const craftView = new IntersectionObserver(() => paint(window.scrollY), { threshold: [0, 0.01, 0.5, 1] });
+    if (craft.current) craftView.observe(craft.current);
     return () => {
       stopDrive();
       layoutObserver.disconnect();
+      craftView.disconnect();
       vaultObserver.disconnect();
       window.removeEventListener("scroll", onScroll, true);
       window.removeEventListener("scrollend", onScroll);
@@ -458,6 +461,8 @@ export default function ProductShowcase() {
     stickyLayout.observe(heroButton);
     stickyLayout.observe(closeBlock);
     stickyLayout.observe(document.body);
+    const closeView = new IntersectionObserver(() => applySticky(window.scrollY), { threshold: [0, 0.01, 0.25, 0.5, 1] });
+    closeView.observe(closeBlock);
     const stopDrive = subscribeScrollDrive((scrollY) => {
       applySticky(scrollY);
     });
@@ -474,6 +479,7 @@ export default function ProductShowcase() {
       stopDrive();
       vaultObserver.disconnect();
       stickyLayout.disconnect();
+      closeView.disconnect();
       window.removeEventListener("scroll", onScroll, true);
       window.removeEventListener("scrollend", onScroll);
       window.removeEventListener("resize", onResize);
