@@ -37,7 +37,7 @@
 }
 
 .canvasHost * {
-  pointer-events: none;
+  pointer-events: none !important;
 }
 
 .canvasHost {

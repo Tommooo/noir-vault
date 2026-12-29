@@ -804,7 +804,7 @@ export default function VaultScene({
           false,
         );
       }}
-      style={{ width: "100%", height: "100%", display: "block", background: "#0B0B0C" }}
+      style={{ width: "100%", height: "100%", display: "block", background: "#0B0B0C", pointerEvents: "none" }}
     >
       <color attach="background" args={["#0B0B0C"]} />
       <ambientLight intensity={0.08} />

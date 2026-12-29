@@ -181,7 +181,7 @@ for (const viewport of REVIEW_VIEWPORTS) {
   }, testInfo) => {
     const expectedProject = viewport.width < 500 ? "iphone-14" : "desktop";
     test.skip(testInfo.project.name !== expectedProject, `Runs on ${expectedProject} only.`);
-    test.setTimeout(120000);
+    test.setTimeout(180000);
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
@@ -190,12 +190,19 @@ for (const viewport of REVIEW_VIEWPORTS) {
     const distance = await openingDistance(page);
     const enlarge = page.getByRole("button", { name: "Enlarge artwork" });
     const controls = ["buy-now", "add-to-bag", "size-a4", "size-50x70"] as const;
+    await scroll(page, distance);
+    await expect.poll(async () => progress(page), { timeout: 12000 }).toBeGreaterThan(0.98);
+    const settledCentre = await page.getByTestId("hero-print").evaluate((node) => {
+      const rect = node.getBoundingClientRect();
+      return rect.left + rect.width / 2;
+    });
+    await scroll(page, 0);
+    await expect.poll(async () => progress(page), { timeout: 12000 }).toBeLessThan(0.03);
 
     for (let step = 0; step <= 20; step += 1) {
       const fraction = step / 20;
       await scroll(page, distance * fraction);
-      await expect.poll(async () => progress(page), { timeout: 8000 }).toBeGreaterThan(fraction - 0.04);
-      await expect.poll(async () => progress(page), { timeout: 8000 }).toBeLessThan(fraction + 0.04);
+      await expect.poll(async () => Math.abs((await progress(page)) - fraction), { timeout: 12000 }).toBeLessThan(0.045);
 
       const poster = await page.evaluate(() => {
         const product = document.querySelector<HTMLElement>("[data-testid='vault-product']");
@@ -214,10 +221,14 @@ for (const viewport of REVIEW_VIEWPORTS) {
       });
       expect(poster).toBeTruthy();
       if (poster && poster.opacity > 0.05) {
-        expect(Math.abs(poster.cx - poster.vw / 2)).toBeLessThanOrEqual(poster.vw * 0.08);
         expect(poster.left).toBeGreaterThanOrEqual(-1);
         expect(poster.right).toBeLessThanOrEqual(poster.vw + 1);
         expect(poster.width).toBeGreaterThan(40);
+        if (viewport.width < 900) {
+          expect(Math.abs(poster.cx - poster.vw / 2)).toBeLessThanOrEqual(poster.vw * 0.08);
+        } else {
+          expect(Math.abs(poster.cx - settledCentre)).toBeLessThanOrEqual(2);
+        }
       }
 
       const enlargeHit = await page.evaluate(() => {

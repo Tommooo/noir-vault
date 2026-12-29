@@ -212,8 +212,7 @@ export default function VaultOpening({ children }: { children: ReactNode }) {
         root.style.setProperty("--vault-copy", copyText);
       }
       const productOnScreen = reveal.opacity > 0.05;
-      const vaultGone = curtainOpacity <= 0.005;
-      productEl.style.zIndex = vaultGone ? "16" : "1";
+      productEl.style.zIndex = productOnScreen ? "16" : "1";
       productEl.style.pointerEvents = productOnScreen ? "auto" : "none";
       const covered = !productOnScreen;
       if (productEl.inert !== covered) productEl.inert = covered;
