@@ -148,8 +148,11 @@
   }
 }
 
-.cue {
+.cue svg {
   animation: vault-cue-pulse 1.8s ease-in-out infinite;
+}
+
+.cue {
   pointer-events: auto;
   position: absolute;
   z-index: 3;
@@ -191,7 +194,7 @@
     transition: none;
   }
 
-  .cue {
+  .cue svg {
     animation: none;
   }
 }
