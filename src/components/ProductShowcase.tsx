@@ -358,7 +358,13 @@ export default function ProductShowcase() {
     };
     const onResize = () => {
       cacheLayout();
+      paint(window.scrollY);
     };
+    const vaultObserver = new MutationObserver(() => {
+      cacheLayout();
+      paint(window.scrollY);
+    });
+    vaultObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-vault"] });
 
     cacheLayout();
     paint(window.scrollY);
@@ -375,6 +381,7 @@ export default function ProductShowcase() {
     return () => {
       stopDrive();
       layoutObserver.disconnect();
+      vaultObserver.disconnect();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
     };
@@ -452,6 +459,7 @@ export default function ProductShowcase() {
     });
     stickyLayout.observe(heroButton);
     stickyLayout.observe(closeBlock);
+    stickyLayout.observe(document.body);
     const stopDrive = subscribeScrollDrive((scrollY) => {
       applySticky(scrollY);
     });
