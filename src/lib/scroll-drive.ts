@@ -32,6 +32,7 @@ export function subscribeScrollDrive(painter: ScrollPainter) {
   if (typeof window !== "undefined" && !listening) {
     listening = true;
     window.addEventListener("scroll", () => wakeScrollDrive(), { passive: true });
+    window.addEventListener("scrollend", () => wakeScrollDrive(), { passive: true });
     window.addEventListener("resize", () => wakeScrollDrive(240), { passive: true });
   }
   wakeScrollDrive(240);

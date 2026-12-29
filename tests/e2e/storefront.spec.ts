@@ -252,6 +252,7 @@ test.describe("obsidian gallery storefront", () => {
     await page.getByTestId("size-drawing").getByRole("button", { name: /Small A4/ }).click();
     await expect(page.getByTestId("buy-now-sticky")).toHaveText("Buy Now — £59");
     await page.locator("#craft").evaluate((craft) => craft.scrollIntoView({ block: "start", behavior: "instant" }));
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     await expect(sticky).toHaveAttribute("data-visible", "true");
     const bar = await sticky.boundingBox();
     const specs = await page.getByTestId("details-specs").boundingBox();
@@ -278,6 +279,7 @@ test.describe("obsidian gallery storefront", () => {
     let sawPillsAboveBar = false;
     for (let y = range.startY; y <= range.maxY; y += 16) {
       await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), y);
+      await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       await expect
         .poll(async () =>
           page.evaluate(() => {
