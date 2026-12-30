@@ -110,6 +110,6 @@ it("shows an order only to someone who knows its number and email", async () => 
 it("stops someone guessing order numbers", async () => {
   stripe.search.mockResolvedValue({ data: [] });
   const answers = [];
-  for (let i = 0; i < 10; i++) answers.push((await ask(`NV-10000${i}`, "sam@example.com", "10.9.9.9")).status);
+  for (let i = 0; i < 10; i++) answers.push((await ask(`NV-10000${i}`, "guess@example.com", "10.9.9.9")).status);
   expect(answers.filter((status) => status === 429)).toHaveLength(2);
 });

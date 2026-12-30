@@ -16,7 +16,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "Order numbers look like NV-123456. It’s in your order email." }, { status: 400 });
   }
   if (!email.includes("@")) return Response.json({ error: "Enter the email you ordered with." }, { status: 400 });
-  if (tooMany(request)) {
+  if (tooMany(request, email)) {
     return Response.json({ error: "Too many tries. Wait ten minutes, then try again." }, { status: 429 });
   }
   const key = normalizeStripeKey(process.env.STRIPE_SECRET_KEY);

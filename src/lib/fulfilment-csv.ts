@@ -42,8 +42,11 @@ function noteFor(finishId: string) {
   return `White-label drop-ship via our UK framing workshop. Archival pigment print on fine-art paper. ${finish.moulding}. No mount. Clarity+ acrylic. Ready to hang. Do not include framer branding. Ship to the customer address.`;
 }
 
+/** A buyer types their own name and address, and a spreadsheet runs any cell that starts like a formula. */
+const plain = (value: string | number) => (typeof value === "string" && /^(?:\s*[=+\-@]|[\t\r])/.test(value) ? `'${value}` : String(value));
+
 function cell(value: string | number) {
-  return `"${String(value).replaceAll('"', '""')}"`;
+  return `"${plain(value).replaceAll('"', '""')}"`;
 }
 
 function pounds(pence: number) {

@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+import { randomBytes, randomInt } from "node:crypto";
 import { DELIVERY_DAYS, DELIVERY_TIME, RETURN_DAYS } from "@/lib/site";
 import {
   normalizeCheckoutItems,
@@ -13,8 +13,7 @@ import { cleanSource } from "@/lib/steps";
 import { checkoutOrigin, stripeClient, stripeErrorDiagnostics } from "@/lib/stripe-server";
 
 function orderId() {
-  const n = Math.floor(100000 + Math.random() * 900000);
-  return `NV-${n}`;
+  return `NV-${randomInt(100000, 1000000)}`;
 }
 
 function checkoutIdempotencyKey() {
