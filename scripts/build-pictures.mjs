@@ -48,10 +48,10 @@ const jobs = {
   /** Both sizes over the same sofa, wide for computers and cropped upright for phones. */
   async sofa() {
     for (const name of ["sofa-large", "sofa-small"]) {
-      for (const width of [1400, 2400]) await both(open(`out/${name}.png`).resize({ width, kernel: "lanczos3" }), `${name}-${width}`, { avif: 40, webp: 70 });
+      for (const width of [1400, 2400]) await both(open(`out/${name}.png`).resize({ width, kernel: "lanczos3" }), `${name}-${width}`, { avif: 60, webp: 82, full: true });
       const { width, height } = await open(`out/${name}.png`).metadata();
       const across = Math.round((1.86 / 3.4) * width);
-      await both(open(`out/${name}.png`).extract({ left: Math.round((width - across) / 2), top: 0, width: across, height }).resize({ width: 1100 }), `${name}-tall`, { avif: 40, webp: 70 });
+      await both(open(`out/${name}.png`).extract({ left: Math.round((width - across) / 2), top: 0, width: across, height }).resize({ width: 1100 }), `${name}-tall`, { avif: 60, webp: 82, full: true });
     }
   },
   /** The framed print by itself, straight on, for the wall tool and the order page. Millimetres, then scaled. */
