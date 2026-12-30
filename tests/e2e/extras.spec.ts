@@ -1,7 +1,6 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { expect, test } from "@playwright/test";
-import { needsFilm, openFilm } from "./film";
+import { expect, test, type Page } from "@playwright/test";
 
 const axe = readFileSync(createRequire(__filename).resolve("axe-core/axe.min.js"), "utf8");
 
@@ -30,71 +29,86 @@ test("every page passes the accessibility checker", async ({ page }) => {
 
 test("the first screen stays under its weight limit", async ({ browser, browserName }) => {
   test.skip(browserName !== "chromium", "One browser is enough to weigh it.");
-  needsFilm();
   const context = await browser.newContext({ viewport: { width: 390, height: 760 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
   const page = await context.newPage();
   const session = await context.newCDPSession(page);
   await session.send("Network.enable");
   let bytes = 0;
   session.on("Network.loadingFinished", (event) => (bytes += event.encodedDataLength));
-  await page.goto("/");
-  await expect(page.getByTestId("film")).toHaveAttribute("data-live", "on", { timeout: 25000 });
+  await page.goto("/", { waitUntil: "load" });
   await page.waitForTimeout(1000);
-  expect(Math.round(bytes / 1024)).toBeLessThan(450);
+  expect(Math.round(bytes / 1024)).toBeLessThan(420);
   await context.close();
 });
 
-test("the film rests when nobody is touching it", async ({ page }) => {
-  await openFilm(page);
-  // The room pictures each need one more frame as they land, and a slow computer can take a while over them.
-  await expect(page.getByTestId("film-canvas")).toHaveAttribute("data-room", "true", { timeout: 25000 });
-  const drawnInASecond = () =>
-    page.evaluate(async () => {
-      let changes = 0;
-      const seen = new MutationObserver((list) => (changes += list.length));
-      seen.observe(document.querySelector("canvas")!, { attributes: true });
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-      seen.disconnect();
-      return changes;
-    });
-  await expect.poll(drawnInASecond, { timeout: 25000 }).toBe(0);
-  // Resting means staying still, not a gap between two slow frames.
-  expect(await drawnInASecond()).toBe(0);
-  await expect(page.getByTestId("film-canvas")).toHaveAttribute("data-still", "true");
+/** Scrolls to a share of the way through the flight and waits for the picture to catch up. */
+async function flyTo(page: Page, share: number) {
+  await page.evaluate((at) => {
+    const track = document.querySelector<HTMLElement>("[data-testid='dive']")!;
+    window.scrollTo({ top: (track.offsetHeight - window.innerHeight) * at, behavior: "instant" });
+  }, share);
+}
+
+test("scrolling flies through the poster, one caption at a time, and back out", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByTestId("dive")).toHaveAttribute("data-live", "true");
+  const canvas = page.locator("[data-testid='dive'] canvas");
+  await expect(canvas).toBeHidden();
+  const showing = page.getByTestId("dive-captions").locator("li[data-on='true'] h2");
+  for (const [share, words] of [[0.22, "Stuck at 63%"], [0.42, "What it’s loading"], [0.66, "240 notes, all ours"], [1, "Read the small print"]] as const) {
+    await flyTo(page, share);
+    await expect(showing).toHaveText(words);
+    await expect(canvas).toBeVisible();
+  }
+  await expect(page.getByTestId("buy-now")).toBeHidden();
+  await flyTo(page, 0);
+  await expect(canvas).toBeHidden();
+  await expect(page.getByTestId("buy-now")).toBeInViewport({ ratio: 1 });
 });
 
-test("dragging turns the bar, and it swings back", async ({ page, hasTouch }) => {
-  test.skip(hasTouch, "Uses a mouse.");
-  await openFilm(page);
-  const spin = async () => Math.abs(Number(await page.getByTestId("film-canvas").getAttribute("data-spin")));
-  await page.mouse.move(1000, 300);
-  await page.mouse.down();
-  await page.mouse.move(700, 300, { steps: 6 });
-  await expect.poll(spin).toBeGreaterThan(1);
-  await page.mouse.up();
-  await expect.poll(spin, { timeout: 15000 }).toBe(0);
+test("nothing keeps running while the page is still", async ({ page }) => {
+  await page.addInitScript(() => {
+    const ask = window.requestAnimationFrame.bind(window);
+    Object.assign(window, { asked: 0 });
+    window.requestAnimationFrame = (run) => {
+      (window as unknown as { asked: number }).asked++;
+      return ask(run);
+    };
+  });
+  await page.goto("/");
+  await expect(page.getByTestId("dive")).toHaveAttribute("data-live", "true");
+  await flyTo(page, 0.5);
+  const asked = () => page.evaluate(() => (window as unknown as { asked: number }).asked);
+  await expect
+    .poll(async () => {
+      const before = await asked();
+      await page.waitForTimeout(700);
+      return (await asked()) - before;
+    })
+    .toBe(0);
 });
 
-test("the film can be skipped, and is shorter next time", async ({ page }) => {
-  await openFilm(page);
-  const height = () => page.getByTestId("film").evaluate((film) => (film as HTMLElement).offsetHeight);
-  const first = await height();
-  await page.evaluate(() => window.scrollTo({ top: window.innerHeight, behavior: "instant" }));
-  await page.getByTestId("skip-film").click();
-  await expect(page.locator("#craft")).toBeInViewport();
-  await expect.poll(() => page.evaluate(() => localStorage.getItem("nv-seen")), { timeout: 15000 }).toBe("1");
+test("the lamp comes on once a visit, and never in the way of buying", async ({ page }) => {
+  await page.goto("/");
+  const html = page.locator("html");
+  await expect(page.getByTestId("buy-now")).toBeInViewport({ ratio: 1 });
+  await expect(html).toHaveAttribute("data-lamp", "on");
   await page.reload();
-  expect(await height()).toBeLessThan(first);
+  await expect(page.getByTestId("dive")).toHaveAttribute("data-live", "true");
+  await expect(html).not.toHaveAttribute("data-lamp", /.*/);
 });
 
-test("sound is off until someone asks for it", async ({ page }) => {
-  await openFilm(page);
-  const button = page.getByTestId("sound");
-  await expect(button).toHaveText("Play sound");
-  await button.click();
-  await expect(button).toHaveText("Mute");
-  await button.click();
-  await expect(button).toHaveText("Play sound");
+test("asking for less movement gives the same story as still pictures", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.locator("html")).not.toHaveAttribute("data-lamp", /.*/);
+  await expect(page.getByTestId("dive-captions").getByRole("listitem")).toHaveCount(4);
+  for (const words of ["Stuck at 63%", "Read the small print"]) {
+    const title = page.getByRole("heading", { name: words });
+    await title.scrollIntoViewIfNeeded();
+    await expect(title).toBeInViewport();
+  }
+  await expect(page.locator("[data-testid='dive'] canvas")).toBeHidden();
 });
 
 test("the frame turns with the slider, and Escape puts it away", async ({ page }) => {
@@ -122,7 +136,7 @@ test("the print can be tried on a paint colour and a photo, then bought", async 
   await page.getByRole("button", { name: /Small A4/ }).click();
   await expect.poll(async () => (await print.boundingBox())!.width).toBeLessThan(large * 0.6);
 
-  await page.getByTestId("wall-photo").setInputFiles("public/images/liquid/hallway-800.webp");
+  await page.getByTestId("wall-photo").setInputFiles("public/images/ml/hallway-800.webp");
   await expect(page.getByTestId("wall-stage")).toHaveAttribute("data-photo", "true");
   const before = (await print.boundingBox())!.x;
   await print.focus();
@@ -145,7 +159,7 @@ test("tracking an order says what to do when it can't be found", async ({ page }
 test("a page that doesn't exist says so and leads back to the print", async ({ page }) => {
   const response = await page.goto("/no-such-page");
   expect(response?.status()).toBe(404);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("This page melted");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("This one won’t load");
   await page.locator("main").getByRole("link").click();
   await expect(page).toHaveURL(/\/$/);
 });
@@ -153,7 +167,7 @@ test("a page that doesn't exist says so and leads back to the print", async ({ p
 test("the product feed and downloads are there", async ({ page }) => {
   const feed = await page.request.get("/feed.xml");
   expect(await feed.text()).toContain("169.00 GBP");
-  for (const file of ["/downloads/liquid-assets-phone.jpg", "/downloads/liquid-assets-computer.jpg", "/liquid-assets.mp4"]) {
+  for (const file of ["/downloads/millionaire-loading-phone.jpg", "/downloads/millionaire-loading-computer.jpg", "/images/ml/order.jpg", "/images/ml/og.jpg"]) {
     expect((await page.request.get(file)).ok(), file).toBeTruthy();
   }
   // Without the email keys the sign-up stays off instead of losing people's addresses.

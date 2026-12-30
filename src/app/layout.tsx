@@ -17,8 +17,14 @@ const mona = localFont({
   display: "swap",
 });
 
-/** Someone who has watched the whole film gets a shorter one next time. Set before anything is drawn, so nothing jumps. */
-const SEEN = `try{if(localStorage.getItem("nv-seen"))document.documentElement.dataset.seen=""}catch{}`;
+/** The lettering on the poster, cut down to the letters the shop uses. */
+const michroma = localFont({
+  src: "../fonts/michroma.woff2",
+  weight: "400",
+  variable: "--display",
+  adjustFontFallback: "Arial",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
@@ -39,10 +45,10 @@ export const metadata: Metadata = {
     description: SITE_DESCRIPTION,
     images: [
       {
-        url: "/images/liquid/og.jpg",
+        url: "/images/ml/og.jpg",
         width: 1200,
         height: 630,
-        alt: "Liquid Assets framed print from Noir Vault",
+        alt: "Millionaire Loading, framed, on a dark concrete wall",
       },
     ],
   },
@@ -50,7 +56,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    images: ["/images/liquid/og.jpg"],
+    images: ["/images/ml/og.jpg"],
   },
 };
 
@@ -63,10 +69,9 @@ export const viewport: Viewport = {
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    // The script below adds to this tag before React sees it.
-    <html className={mona.variable} lang="en-GB" suppressHydrationWarning>
+    // The home page marks this tag before React sees it, to start with the lamp off.
+    <html className={`${mona.variable} ${michroma.variable}`} lang="en-GB" suppressHydrationWarning>
       <body>
-        <script dangerouslySetInnerHTML={{ __html: SEEN }} />
         <BagProvider>
           <a className="skip" href="#main">
             Skip to content

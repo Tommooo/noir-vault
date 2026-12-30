@@ -5,9 +5,7 @@
 }
 
 .questions h2 {
-  font-size: clamp(46px, 7vw, 116px);
-  letter-spacing: -0.05em;
-  line-height: 0.92;
+  font-size: clamp(27px, 3.6vw, 56px);
 }
 
 .list {
@@ -98,7 +96,7 @@ details[open] .mark::after {
   }
 
   .questions h2 {
-    max-width: 5em;
+    max-width: 7em;
   }
 
   .list p {

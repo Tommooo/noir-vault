@@ -7,7 +7,7 @@ import styles from "./TurnView.module.css";
 const COUNT = 37;
 const FRONT = (COUNT - 1) / 2;
 const FAR = 60;
-const file = (index: number) => `/images/turn/${String(index).padStart(2, "0")}.webp`;
+const file = (index: number) => `/images/ml/turn/${String(index).padStart(2, "0")}.webp`;
 
 /** Turns the framed print round, by finger, mouse or keyboard. */
 export default function TurnView() {
@@ -84,7 +84,7 @@ export default function TurnView() {
       >
         Turn the frame
       </button>
-      <dialog ref={dialog} className={styles.dialog} aria-label="Turn the frame" data-testid="turn-view">
+      <dialog ref={dialog} className={`${styles.dialog} night`} aria-label="Turn the frame" data-testid="turn-view">
         <div className={styles.bar}>
           <span>{ready ? "Drag to turn it" : "Loading…"}</span>
           <button type="button" aria-label="Close" onClick={() => dialog.current?.close()}>

@@ -1,585 +1,825 @@
-/* ---------- Name, price, buy ---------- */
+/* ---------- Page progress: it stops at 63%, like the poster ---------- */
 
-.order {
-  --muted: rgb(255 255 255 / 68%);
-  --btn: #fff;
-  --btn-ink: #000;
-  --btn-line: rgb(255 255 255 / 40%);
-  --btn-hover: #ddd9d2;
-  --alert: #ffab9b;
-  position: relative;
-  isolation: isolate;
-  color: #fff;
+.progress {
+  display: none;
 }
 
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .progress {
+      position: fixed;
+      z-index: 25;
+      inset: 0 0 auto;
+      display: block;
+      height: 3px;
+      border-radius: 0;
+      box-shadow: none;
+      pointer-events: none;
+    }
+
+    .progress i {
+      inset: 0;
+      border-radius: 0;
+      clip-path: none;
+      transform-origin: 0 50%;
+      animation: scrolled linear both;
+      animation-timeline: scroll(root);
+    }
+
+    @keyframes scrolled {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(0.63);
+      }
+    }
+  }
+}
+
+/* These run edge to edge, so a link to one lands exactly under the header. */
+.craft,
+.guide,
+.rooms {
+  scroll-margin-top: -12px;
+}
+
+/* ---------- Order panel ---------- */
+
 .order h1 {
-  font-size: min(14.3vw, 84px);
-  white-space: nowrap;
-  letter-spacing: -0.05em;
-  line-height: 0.88;
+  font-size: min(7.3vw, 95px, 13svh);
+  line-height: 1.02;
 }
 
 .lead {
-  margin-top: 14px;
-  max-width: 30ch;
-}
-
-.dims {
-  color: var(--muted);
-  font-size: 15px;
+  margin-top: 22px;
+  font-size: clamp(18px, 1.55vw, 24px);
+  letter-spacing: -0.01em;
+  line-height: 1.35;
 }
 
 .sizes {
-  display: flex;
-  gap: 26px;
-  margin: 6px 0 12px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 34px;
 }
 
 .sizes button {
-  position: relative;
-  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 56px;
+  padding: 0 18px;
+  border-radius: 12px;
   color: var(--muted);
-  transition: color 180ms ease;
+  box-shadow: inset 0 0 0 1px var(--btn-line);
+  white-space: nowrap;
+  transition: box-shadow 160ms ease, color 160ms ease, transform 160ms var(--ease-out);
 }
 
-.sizes button::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 6px;
-  height: 2px;
-  background: currentColor;
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 240ms var(--ease-out);
+.sizes button strong {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
 }
 
 .sizes button[aria-pressed="true"] {
-  color: inherit;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 2.5px var(--ink);
 }
 
-.sizes button[aria-pressed="true"]::after {
-  transform: none;
+.sizes button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.sizes button:disabled {
+  cursor: default;
 }
 
 .actions {
   display: grid;
-  grid-template-columns: 1.25fr 1fr;
+  grid-template-columns: 1fr auto;
   gap: 10px;
+  margin-top: 10px;
 }
 
-.actions button {
-  padding-inline: 12px;
+.actions :global(.quiet-btn) {
+  padding-inline: 22px;
 }
 
-.delivery {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  margin-bottom: -10px;
-  color: var(--muted);
+.dims,
+.delivery,
+.notice {
   font-size: 15px;
+  line-height: 1.4;
+}
+
+.dims {
+  margin-top: 18px;
+  color: var(--muted);
 }
 
 .notice {
   margin-top: 14px;
-  font-size: 15px;
 }
 
-.pay {
-  margin-top: 14px;
-  max-width: 44ch;
-  color: var(--muted);
-  font-size: 15px;
+.delivery {
+  display: inline-block;
+  margin-top: 4px;
+  padding-block: 4px;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: 4px;
 }
 
-/* On phones the last frame puts the controls over the dark sofa, and the title makes way for the print.
-   The film paints a soft shade behind them. */
-@media (max-width: 899px) and (orientation: portrait) {
-  [data-wall="true"] .order h1,
-  [data-wall="true"] .order .lead {
-    opacity: 0;
-  }
-}
+/* ---------- The details, set like a banknote ---------- */
 
-/* ---------- Up close ---------- */
-
-/* Each photo runs off one edge of its section, and its plaster fades into the page on the others. */
 .craft {
-  overflow: hidden;
+  padding: clamp(18px, 4vw, 72px) max(12px, var(--safe-right)) clamp(18px, 4vw, 72px) max(12px, var(--safe-left));
+  background: var(--paper);
+  color: var(--green);
 }
 
-.craft h2,
-.guide h2,
-.close h2 {
-  font-size: clamp(46px, 7vw, 116px);
+.bill {
+  --edge-size: clamp(26px, 3.6vw, 50px);
+  position: relative;
+  max-width: 1500px;
+  margin-inline: auto;
+  padding: 92px 22px 96px;
+  border: var(--edge-size) solid var(--green);
+  border-image: url("/images/ml/bill-border.svg") 92 / var(--edge-size) round;
+  background: url("/images/ml/rosette.svg") 50% 46% / min(150vw, 1000px) no-repeat padding-box;
+}
+
+/* Fades the rosette back so words sit on clean paper. */
+.bill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(223 227 214 / 86%);
+}
+
+.bill > * {
+  position: relative;
+}
+
+.bill .worth {
+  position: absolute;
+  font-size: clamp(38px, 5.4vw, 88px);
+  font-weight: 800;
+  font-stretch: 125%;
   letter-spacing: -0.05em;
-  line-height: 0.92;
+  line-height: 0.8;
 }
 
-.craft h3 {
-  font-size: clamp(25px, 2.5vw, 40px);
-  letter-spacing: -0.035em;
-  line-height: 1.05;
+.worth[data-at^="t"] {
+  top: 22px;
 }
 
-.words {
-  padding-inline: var(--left) var(--right);
+.worth[data-at^="b"] {
+  bottom: 22px;
 }
 
-.words p {
-  margin-top: 10px;
-  max-width: 32ch;
-  color: var(--muted);
+.worth[data-at$="l"] {
+  left: 20px;
 }
 
-.stamp {
-  padding-top: clamp(84px, 16svh, 200px);
+.worth[data-at$="r"] {
+  right: 20px;
 }
 
-.stamp h3 {
+.bill h2 {
+  max-width: 12em;
+  font-size: clamp(25px, 3.3vw, 52px);
+}
+
+.portrait {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
   margin-top: 34px;
 }
 
-.stamp img,
-.corner img {
+.portrait picture {
+  display: block;
+  width: min(100%, 300px);
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 50%;
+  outline: 2px solid var(--green);
+  outline-offset: 7px;
+  box-shadow: 0 0 0 5px var(--green);
+}
+
+.portrait picture img {
   width: 100%;
-  height: auto;
-}
-
-/* The photos fade into the page by themselves: see scripts/build-images.mjs. */
-.stamp img {
-  margin-top: 26px;
-}
-
-.corner .words {
-  padding-top: 14px;
-}
-
-.night {
-  position: relative;
-  background: #050607;
-  color: #fff;
-}
-
-.night img {
-  width: 100%;
-  height: min(124vw, 84svh);
+  height: 100%;
   object-fit: cover;
-  object-position: 42% 50%;
+  object-position: 62% 60%;
 }
 
-.night .words {
-  --muted: rgb(255 255 255 / 70%);
-  padding-block: 28px 56px;
+.portrait :global(.text-btn) {
+  margin-top: 16px;
 }
 
-/* ---------- Both sizes, side by side ---------- */
+.facts {
+  display: grid;
+  gap: 24px;
+  margin: 30px 0 0;
+}
+
+.facts dt {
+  font-size: 20px;
+  font-weight: 700;
+  font-stretch: 112%;
+  letter-spacing: -0.02em;
+}
+
+.facts dd {
+  max-width: 34ch;
+  margin: 4px 0 0;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.fine {
+  max-width: 44ch;
+  margin-top: 34px;
+  font-size: 14px;
+}
+
+@media (min-width: 900px) {
+  .bill {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 25vw) minmax(0, 1fr);
+    gap: 0 clamp(30px, 4.6vw, 84px);
+    align-items: center;
+    padding: clamp(110px, 10vw, 170px) clamp(40px, 5.6vw, 110px) clamp(104px, 9.4vw, 160px);
+  }
+
+  .bill h2 {
+    grid-column: 1 / -1;
+    max-width: none;
+    margin-bottom: clamp(34px, 4vw, 64px);
+    text-align: center;
+  }
+
+  .bill .worth {
+    font-size: clamp(56px, 5.4vw, 96px);
+  }
+
+  .worth[data-at^="t"] {
+    top: 34px;
+  }
+
+  .worth[data-at^="b"] {
+    bottom: 34px;
+  }
+
+  .worth[data-at$="l"] {
+    left: 34px;
+  }
+
+  .worth[data-at$="r"] {
+    right: 34px;
+  }
+
+  .portrait {
+    grid-column: 2;
+    grid-row: 2 / span 2;
+    margin-top: 0;
+  }
+
+  .portrait picture {
+    width: 100%;
+  }
+
+  /* Two facts either side of the portrait. */
+  .facts {
+    display: contents;
+  }
+
+  .facts div {
+    position: relative;
+    align-self: start;
+    padding-block: 12px;
+  }
+
+  .facts div:nth-child(1) {
+    grid-area: 2 / 1;
+    align-self: end;
+  }
+
+  .facts div:nth-child(2) {
+    grid-area: 3 / 1;
+  }
+
+  .facts div:nth-child(3) {
+    grid-area: 2 / 3;
+    align-self: end;
+  }
+
+  .facts div:nth-child(4) {
+    grid-area: 3 / 3;
+  }
+
+  .facts dt {
+    font-size: clamp(22px, 1.9vw, 30px);
+  }
+
+  .facts dd {
+    font-size: clamp(17px, 1.2vw, 19px);
+  }
+
+  .fine {
+    grid-column: 1 / -1;
+    justify-self: center;
+    max-width: none;
+    margin-top: clamp(30px, 3.4vw, 54px);
+    text-align: center;
+  }
+}
+
+/* ---------- Sizes, over the same sofa ---------- */
 
 .guide {
-  padding-top: clamp(96px, 18svh, 200px);
+  position: relative;
+}
+
+.sofa {
+  position: relative;
   overflow: hidden;
 }
 
-.guide h2 {
-  padding-inline: var(--left) var(--right);
-}
-
-.pair {
-  --large: 54vw;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: 9vw;
-  margin-top: clamp(48px, 9svh, 96px);
-}
-
-.option {
-  display: grid;
-  justify-items: start;
-  gap: 26px;
-  text-align: left;
-  color: var(--muted);
-  scroll-margin-bottom: calc(var(--sticky-buy-bar) + var(--safe-bottom) + 16px);
-  transition: color 180ms ease;
-}
-
-.option[aria-pressed="true"] {
-  color: var(--ink);
+/* The whole picture, so the measuring lines stay put when a short screen trims the bottom of it. */
+.view {
+  position: relative;
+  aspect-ratio: 2400 / 1659;
 }
 
 .hung {
-  display: block;
-  width: calc(var(--large) * var(--scale));
+  /* Where the print hangs in the picture, as shares of it. */
+  --w: 14.7%;
+  --h: 29.8%;
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 320ms ease;
 }
 
-/* How much wall each picture shows around the frame, as a share of the frame's width. */
+.hung[data-size="a4"] {
+  --w: 6.2%;
+  --h: 12.8%;
+}
+
+.hung[data-on="true"] {
+  opacity: 1;
+}
+
 .hung img {
-  width: 133.33%;
-  max-width: none;
-  height: auto;
-  margin: -16.67%;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
-.option:first-child .hung img {
-  width: 168%;
-  margin: -36% -34%;
+.sofa::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#000, transparent 16%, transparent 70%, #000);
+  pointer-events: none;
 }
 
-/* On phones the pictures overlap. The small one goes on top, so its shadow stays whole. */
-.option:first-child {
-  position: relative;
+.across,
+.down {
+  position: absolute;
   z-index: 1;
+  display: grid;
+  place-items: center;
+  font-size: clamp(14px, 1.3vw, 19px);
 }
 
-.caption {
-  display: grid;
-  line-height: 1.45;
+/* Measuring lines, like the ones on a builder's drawing. */
+.across,
+.down {
   white-space: nowrap;
 }
 
-.caption strong {
-  position: relative;
-  justify-self: start;
-  margin-bottom: 8px;
-  padding-bottom: 5px;
-  font-size: 22px;
-  font-weight: 600;
-  letter-spacing: -0.03em;
+.across {
+  left: calc(50% - var(--w) / 2);
+  top: calc(33.8% - var(--h) / 2 - 3.2%);
+  width: var(--w);
+  height: 30px;
+  padding-bottom: 30px;
+  background: linear-gradient(currentColor, currentColor) 50% calc(100% - 3px) / 100% 1.5px no-repeat;
+  line-height: 0;
+  transform: translateY(-50%);
 }
 
-.caption strong::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 2px;
-  background: currentColor;
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 240ms var(--ease-out);
+.down {
+  left: calc(50% + var(--w) / 2 + 2%);
+  top: calc(33.8% - var(--h) / 2);
+  height: var(--h);
+  justify-items: start;
+  padding-left: 14px;
+  background: linear-gradient(currentColor, currentColor) 0 50% / 1.5px 100% no-repeat;
 }
 
-.option[aria-pressed="true"] .caption strong::after {
-  transform: none;
+.choose {
+  display: grid;
+  gap: 26px;
+  padding: 0 var(--right) clamp(64px, 9vw, 130px) var(--left);
 }
 
-/* Only on phones and tablets that can do it. */
+.choose h2 {
+  font-size: clamp(27px, 3.6vw, 56px);
+}
+
+.options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.options button {
+  display: grid;
+  gap: 3px;
+  padding: 18px;
+  border-radius: 12px;
+  text-align: left;
+  color: var(--muted);
+  box-shadow: inset 0 0 0 1px var(--btn-line);
+  transition: box-shadow 160ms ease, color 160ms ease, transform 160ms var(--ease-out);
+}
+
+.options strong {
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.options button[aria-pressed="true"] {
+  color: var(--ink);
+  box-shadow: inset 0 0 0 2.5px var(--ink);
+}
+
+.options button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
 .wallView {
   display: grid;
-  justify-items: center;
+  justify-items: start;
   gap: 12px;
-  margin-top: clamp(44px, 7svh, 72px);
-  padding-inline: var(--left) var(--right);
-  text-align: center;
 }
 
-.wallView p {
-  text-wrap: balance;
+.wallView p,
+.phoneCode p {
+  max-width: 34ch;
   color: var(--muted);
   font-size: 15px;
 }
 
-/* Computers have no camera to point at a wall, so they hand over to a phone. */
 .phoneCode {
   display: none;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .phoneCode {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 24px;
-    margin-top: clamp(56px, 9svh, 88px);
-    padding-inline: var(--left) var(--right);
-  }
-
-  .phoneCode svg {
-    width: 124px;
-    height: auto;
-  }
-
-  .phoneCode p {
-    max-width: 24ch;
-    color: var(--muted);
-  }
 }
 
 .more {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 0 34px;
-  margin-top: 26px;
-  padding-inline: var(--left) var(--right);
+  align-items: center;
+  gap: 0 28px;
 }
 
-.more a {
+.more > a {
   display: inline-flex;
   align-items: center;
   min-height: 48px;
   text-decoration: underline;
-  text-decoration-color: rgb(21 19 15 / 40%);
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
   text-underline-offset: 4px;
 }
 
 .guideAlert {
-  text-align: center;
+  margin: 0;
+}
+
+@media (max-width: 899px) and (orientation: portrait) {
+  .view {
+    aspect-ratio: 1100 / 1390;
+  }
+
+  .hung {
+    --w: 26.9%;
+  }
+
+  .hung[data-size="a4"] {
+    --w: 11.3%;
+  }
+}
+
+/* On wide screens the choice sits on the bare wall beside the print. */
+@media (min-width: 900px) {
+  .sofa {
+    max-height: calc(100svh - var(--header));
+  }
+
+  .sofa::after {
+    background:
+      linear-gradient(#000, transparent 14%, transparent 72%, #000),
+      linear-gradient(90deg, rgb(0 0 0 / 82%) 12%, transparent 43%, transparent 58%, rgb(0 0 0 / 74%) 92%);
+  }
+
+  .choose {
+    position: absolute;
+    inset: 0;
+    grid-template-columns: 35vw 19vw;
+    grid-template-rows: auto auto 1fr;
+    justify-content: space-between;
+    gap: 28px 0;
+    padding-block: clamp(70px, 8.4vw, 150px) 0;
+  }
+
+  .choose h2 {
+    grid-column: 1;
+    font-size: clamp(30px, 4vw, 62px);
+  }
+
+  .options {
+    grid-column: 1;
+    max-width: 440px;
+  }
+
+  .wallView,
+  .more,
+  .guideAlert {
+    grid-column: 1;
+    align-self: start;
+  }
+
+  .phoneCode {
+    grid-area: 1 / 2 / span 3;
+    align-self: start;
+  }
+}
+
+@media (min-width: 900px) and (hover: hover) {
+  .phoneCode {
+    display: grid;
+    gap: 16px;
+  }
+
+  .phoneCode svg {
+    width: 124px;
+    border-radius: 8px;
+  }
+}
+
+/* ---------- Rooms ---------- */
+
+.rooms {
+  display: grid;
+  gap: 12px;
+}
+
+.rooms figure {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+}
+
+.rooms img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.study {
+  height: min(118vw, 88svh);
+}
+
+.study picture,
+.study img {
+  height: 100%;
+}
+
+.study img {
+  object-position: 52% 50%;
+}
+
+.study figcaption {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 120px var(--right) 28px var(--left);
+  background: linear-gradient(transparent, rgb(0 0 0 / 82%));
+}
+
+.study h2 {
+  font-size: clamp(27px, 4.4vw, 72px);
+}
+
+.study p {
+  margin-top: 10px;
+  font-size: clamp(17px, 1.5vw, 21px);
+}
+
+.desk figcaption,
+.hall figcaption {
+  padding: 14px var(--right) 26px var(--left);
+  font-size: 18px;
+  font-weight: 560;
+  letter-spacing: -0.01em;
 }
 
 .note {
-  margin: clamp(56px, 9svh, 96px) auto 0;
-  max-width: 60ch;
-  padding-inline: var(--left) var(--right);
+  padding: 0 var(--right) 0 var(--left);
   color: var(--muted);
-  font-size: 15px;
-  text-align: center;
-  text-wrap: balance;
+  font-size: 14px;
 }
 
-/* ---------- Last chance to buy ---------- */
+@media (min-width: 900px) {
+  .rooms {
+    grid-template-columns: 58fr 42fr;
+    gap: 0 12px;
+  }
+
+  .study {
+    grid-column: 1 / -1;
+    height: min(64vw, 100svh - var(--header));
+    margin-bottom: 12px !important;
+  }
+
+  .desk picture,
+  .hall picture {
+    display: block;
+    height: 42vw;
+  }
+
+  .hall figcaption {
+    padding-left: 0;
+  }
+
+  .note {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---------- The end ---------- */
 
 .close {
   position: relative;
-  margin-top: clamp(96px, 18svh, 200px);
+  display: grid;
   overflow: hidden;
-  background: #000;
-  color: #fff;
-}
-
-.pour img {
-  width: 100%;
-  height: auto;
-}
-
-.close h2 {
-  max-width: 5em;
 }
 
 .closing {
   position: relative;
+  z-index: 1;
   display: grid;
-  gap: 22px;
-  padding: 8px var(--right) 72px var(--left);
+  gap: clamp(24px, 3vw, 44px);
+  padding: clamp(110px, 15vw, 210px) var(--right) 0 var(--left);
 }
 
-/* ---------- The bar that follows you ---------- */
+.closing h2 {
+  font-size: clamp(30px, 6.1vw, 112px);
+}
+
+.closing .big {
+  --thick: clamp(3px, 0.42vw, 6px);
+  height: clamp(44px, 7vw, 108px);
+  --round: clamp(12px, 1.9vw, 30px);
+}
+
+.closing .order {
+  width: min(100%, 560px);
+}
+
+.closing .sizes {
+  margin-top: 0;
+}
+
+.pile {
+  margin-top: clamp(-160px, -9vw, -40px);
+}
+
+.pile img {
+  width: 100%;
+  height: auto;
+  min-height: 46svh;
+  object-fit: cover;
+}
+
+/* ---------- Buy bar ---------- */
 
 .sticky {
-  --btn: #fff;
-  --btn-ink: #000;
-  --btn-hover: #ddd9d2;
-  --alert: #ffab9b;
   position: fixed;
-  z-index: 20;
-  inset: auto calc(var(--safe-right) + 12px) calc(var(--safe-bottom) + 12px) calc(var(--safe-left) + 12px);
-  display: grid;
-  grid-template-columns: 1fr auto;
+  z-index: 23;
+  inset: auto 0 0;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0 26px;
-  padding: 7px 7px 7px 26px;
-  border-radius: 32px;
-  background: rgb(22 21 19 / 94%);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 12%);
-  color: #fff;
-  /* Kept painted while it waits off screen, so showing it never costs a frame. `inert` keeps it out of reach. */
-  will-change: transform;
-  transform: translateY(calc(100% + 40px + var(--safe-bottom)));
-  transition: transform 260ms var(--ease-drawer);
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 10px var(--right) calc(10px + var(--safe-bottom)) var(--left);
+  background: #000;
+  box-shadow: 0 -1px 0 var(--line);
+  transform: translateY(calc(100% + 2px));
+  visibility: hidden;
+  transition: transform 260ms var(--ease-drawer), visibility 0s 260ms;
 }
 
 .sticky[data-visible="true"] {
   transform: none;
-  transition-duration: 420ms;
+  visibility: visible;
+  transition: transform 360ms var(--ease-drawer), visibility 0s;
 }
 
-.sticky > p:first-child {
-  font-weight: 500;
+.sticky p {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
-.sticky [role="alert"] {
-  grid-column: 1 / -1;
-  margin: 8px 0 6px;
-  padding-right: 18px;
+.sticky :global(.alert) {
+  flex-basis: 100%;
+  margin: 0;
 }
 
-@media (min-width: 900px), (min-width: 600px) and (orientation: landscape) {
-  .order {
-    max-width: 46vw;
+@media (min-width: 900px) {
+  .sticky {
+    inset: auto max(24px, var(--safe-right)) max(24px, var(--safe-bottom)) auto;
+    gap: 8px 26px;
+    padding: 10px 10px 10px 26px;
+    border-radius: 18px;
+    box-shadow: 0 0 0 1px var(--line), 0 18px 50px rgb(0 0 0 / 55%);
+    transform: translateY(calc(100% + 40px));
   }
 
-  /* On the wall the words turn dark. */
-  [data-wall="true"] .order {
-    --muted: #4c4841;
-    --btn: var(--ink);
-    --btn-ink: #fff;
-    --btn-line: rgb(21 19 15 / 34%);
-    --btn-hover: #3a362e;
-    --alert: #a3200f;
-    color: var(--ink);
+  .sticky :global(.alert) {
+    padding-bottom: 6px;
   }
+}
 
+/* ---------- Phones held upright: everything needed to buy fits the first screen ---------- */
+
+@media (max-width: 899px) and (orientation: portrait) {
   .order h1 {
-    /* Always two lines, so it stands beside the bar. */
-    max-width: 4.6em;
-    white-space: normal;
-    font-size: clamp(44px, min(8vw, 17svh), 168px);
+    font-size: min(7.05vw, 36px);
+    white-space: nowrap;
   }
 
   .lead {
-    margin-top: 28px;
-    font-size: 21px;
-    letter-spacing: -0.015em;
-  }
-
-  .dims {
-    margin-top: 4px;
-    font-size: 17px;
+    margin-top: 8px;
+    font-size: min(4.3vw, 19px);
   }
 
   .sizes {
-    margin: 28px 0 20px;
-    font-size: 18px;
+    margin-top: 16px;
+  }
+
+  .sizes button {
+    min-height: 50px;
+    padding-inline: 14px;
+    font-size: 16px;
   }
 
   .actions {
-    display: flex;
+    margin-top: 8px;
   }
 
-  .actions button {
-    padding-inline: 38px;
-    font-size: 18px;
+  .actions :global(.cta),
+  .actions :global(.quiet-btn) {
+    min-height: 54px;
+  }
+
+  .dims {
+    margin-top: 10px;
+    font-size: 14px;
   }
 
   .delivery {
-    margin: 12px 0 0;
-  }
-
-  .stamp {
-    display: grid;
-    grid-template-columns: 1fr 66vw;
-    align-items: end;
-    padding-top: clamp(100px, 18svh, 220px);
-  }
-
-  .stamp .words {
-    align-self: center;
-    /* The heading may run over the plaster, never over the frame. */
-    margin-right: -12vw;
-    z-index: 1;
-  }
-
-  .stamp h3 {
-    margin-top: clamp(48px, 7vw, 120px);
-  }
-
-  .stamp img {
-    margin: 0;
-  }
-
-  .night img {
-    height: min(100lvh, 75vw);
-    object-position: 50% 60%;
-  }
-
-  .night .words {
-    position: absolute;
-    inset: 0 auto auto 0;
-    padding-block: clamp(48px, 10svh, 110px) 0;
-  }
-
-  .night h3 {
-    max-width: 9em;
-  }
-
-  .corner {
-    display: grid;
-    grid-template-columns: 66vw 1fr;
-    align-items: center;
-  }
-
-  .corner .words {
-    padding: 0 var(--right) 0 0;
-  }
-
-  .pair {
-    --large: min(30vw, 52svh);
-    gap: 10vw;
-  }
-
-  .close {
-    display: grid;
-    align-items: center;
-    min-height: 100svh;
-  }
-
-  .pour {
-    position: absolute;
-    inset: 0 0 0 auto;
-    width: 56vw;
-  }
-
-  .pour img {
-    height: 100%;
-    object-fit: contain;
-    object-position: 60% 50%;
-  }
-
-  .closing {
-    padding-block: 90px;
-    max-width: 62vw;
-  }
-
-  .sticky {
-    inset: auto calc(var(--right) - 6px) 24px auto;
+    margin-top: 0;
+    font-size: 14px;
   }
 }
 
 @media (max-height: 520px) and (orientation: landscape) {
   .order h1 {
-    max-width: none;
-    font-size: min(6.4vw, 48px);
+    font-size: 28px;
   }
 
-  .order .lead {
+  .lead,
+  .sizes {
     margin-top: 8px;
-    font-size: 16px;
   }
 
-  .order .dims {
-    margin: 0;
-    font-size: 15px;
-  }
-
-  .order .sizes {
-    margin: 0 0 4px;
-    font-size: 16px;
-  }
-
-  .order .actions button {
-    min-height: 48px;
-    padding-inline: 26px;
-    font-size: 16px;
-  }
-
-  .order .delivery {
-    margin: 0;
-  }
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .sizes button:hover:enabled,
-  .delivery:hover {
-    color: inherit;
-  }
-
-  .option:hover:enabled {
-    color: var(--ink);
+  .dims {
+    margin-top: 8px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sizes button::after,
-  .caption strong::after,
+  .hung,
   .sticky,
   .sticky[data-visible="true"] {
     transition: none;

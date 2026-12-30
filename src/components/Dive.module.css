@@ -1,0 +1,297 @@
+.track {
+  /* The picture inside the frame. Its frame adds 4% each side. */
+  --pw: min(37vw, (100svh - var(--header)) * 0.55);
+  position: relative;
+  margin-top: calc(-1 * (var(--header) + var(--safe-top)));
+  background: #000;
+  color: var(--led);
+}
+
+.stage {
+  position: relative;
+  min-height: 100svh;
+  overflow: clip;
+}
+
+.scene {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100svh;
+}
+
+/* Everything on the wall is placed from the middle of the print. */
+.hang {
+  position: absolute;
+  left: 69%;
+  top: calc(50% + var(--header) / 2);
+  width: var(--pw);
+  aspect-ratio: 5 / 7;
+  transform: translate(-50%, -50%);
+}
+
+/* 3.4 m of wall behind a picture half a metre wide. */
+.wall img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 680%;
+  max-width: none;
+  height: 300%;
+  transform: translate(-50%, -50%);
+}
+
+.print,
+.print > picture:first-child img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.empty {
+  position: absolute;
+  left: 15%;
+  top: 10.8%;
+  width: 70%;
+  height: 6.2%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.empty img {
+  width: 100%;
+  height: 100%;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Keeps the header readable over a bright pile of notes. */
+.stage::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  height: 150px;
+  background: linear-gradient(rgb(0 0 0 / 78%), transparent);
+  pointer-events: none;
+}
+
+.dark {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.first {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  align-content: center;
+  height: 100svh;
+  padding: calc(var(--header) + var(--safe-top)) var(--right) 0 var(--left);
+  pointer-events: none;
+}
+
+.order {
+  width: min(43vw, 560px);
+  pointer-events: auto;
+}
+
+.captions {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.captions h2 {
+  font-size: clamp(25px, 3.6vw, 56px);
+}
+
+.captions p {
+  max-width: 34ch;
+  margin-top: 12px;
+  font-size: clamp(17px, 1.5vw, 21px);
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+/* ---------- The lamp comes on, then the bar loads to 63% ---------- */
+
+:global(html[data-lamp="off"]) .dark {
+  opacity: 0.96;
+}
+
+:global(html[data-lamp="off"]) .empty {
+  opacity: 1;
+}
+
+:global(html[data-lamp="on"]) .dark {
+  animation: lamp 900ms linear both;
+}
+
+:global(html[data-lamp="on"]) .empty {
+  animation: load 1500ms 620ms both;
+}
+
+/* Two flickers and it holds. Never more than three flashes in a second. */
+@keyframes lamp {
+  0% {
+    opacity: 0.96;
+  }
+  9% {
+    opacity: 0.35;
+  }
+  16% {
+    opacity: 0.93;
+  }
+  42% {
+    opacity: 0.9;
+  }
+  48% {
+    opacity: 0.18;
+  }
+  58% {
+    opacity: 0.62;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* The way real ones do it: a rush, a stall, a rush, and then it sticks. */
+@keyframes load {
+  0% {
+    opacity: 1;
+    clip-path: inset(0 0 0 8%);
+    animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  34% {
+    clip-path: inset(0 0 0 29%);
+  }
+  52% {
+    clip-path: inset(0 0 0 31%);
+    animation-timing-function: cubic-bezier(0.77, 0, 0.175, 1);
+  }
+  92% {
+    opacity: 1;
+    clip-path: inset(0 0 0 62%);
+  }
+  100% {
+    opacity: 0;
+    clip-path: inset(0 0 0 62%);
+  }
+}
+
+/* ---------- Flying in ---------- */
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .track {
+    height: 540lvh;
+  }
+
+  .stage {
+    position: sticky;
+    top: 0;
+    height: 100lvh;
+  }
+
+  .captions {
+    position: absolute;
+    z-index: 2;
+    inset: auto 0 0;
+    height: 100svh;
+    pointer-events: none;
+  }
+
+  .captions li {
+    position: absolute;
+    inset: auto 0 0;
+    padding: 190px var(--right) clamp(28px, 5svh, 56px) var(--left);
+    background: linear-gradient(transparent, rgb(0 0 0 / 74%) 46%, rgb(0 0 0 / 92%));
+    opacity: 0;
+    transition: opacity 260ms ease;
+  }
+
+  .captions li[data-on="true"] {
+    opacity: 1;
+  }
+
+  .captions picture {
+    display: none;
+  }
+}
+
+/* ---------- The same story, standing still ---------- */
+
+@media (scripting: none), (prefers-reduced-motion: reduce) {
+  .captions {
+    display: grid;
+    gap: 72px;
+    padding: 96px var(--right) 96px var(--left);
+  }
+
+  .captions img {
+    width: 100%;
+    height: auto;
+    max-height: 80svh;
+    object-fit: cover;
+    object-position: 50% 10%;
+    margin-bottom: 24px;
+  }
+}
+
+/* ---------- Phones held upright ---------- */
+
+@media (max-width: 899px) and (orientation: portrait) {
+  .track {
+    /* Whatever the order panel leaves, and never wider than looks right. */
+    --panel: 268px;
+    --pw: min(64vw, (100svh - var(--header) - var(--safe-top) - var(--panel) - 40px) * 0.675);
+  }
+
+  .hang {
+    left: 50%;
+    top: calc(var(--header) + var(--safe-top) + 14px + (100svh - var(--header) - var(--safe-top) - var(--panel) - 26px) / 2);
+  }
+
+  /* 1.2 m of wall, cut from the middle of the same picture. */
+  .wall img {
+    width: 240%;
+    height: 300%;
+  }
+
+  .first {
+    align-content: end;
+    padding-bottom: calc(14px + var(--safe-bottom));
+    background: linear-gradient(transparent 52%, rgb(0 0 0 / 82%) 72%, #000);
+  }
+
+  .order {
+    width: 100%;
+  }
+
+  .captions li {
+    padding-top: 150px;
+    padding-bottom: calc(var(--sticky-buy-bar) + var(--safe-bottom) + 22px);
+  }
+}
+
+/* A phone on its side has no room for the wall and the words, so they share it more tightly. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .order {
+    width: 52vw;
+  }
+
+  .hang {
+    left: 78%;
+  }
+}

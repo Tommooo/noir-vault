@@ -1,6 +1,5 @@
 import Link from "next/link";
 import BagButton from "@/components/BagButton";
-import SoundButton from "@/components/SoundButton";
 
 export default function SiteHeader() {
   return (
@@ -13,7 +12,6 @@ export default function SiteHeader() {
         <Link href="/#size-guide">Sizes</Link>
         <Link href="/#questions">Questions</Link>
       </nav>
-      <SoundButton />
       <BagButton />
     </header>
   );

@@ -6,24 +6,24 @@ import { emailReady } from "@/lib/order-email";
 import styles from "./page.module.css";
 
 export const metadata = pageMetadata({
-  title: "Free gold wallpaper for your phone",
-  description: "The melting gold bar from Liquid Assets as a free wallpaper for your phone or computer. No sign-up.",
+  title: "Free money wallpaper for your phone",
+  description: "Millionaire Loading as a free wallpaper for your phone or computer. No sign-up.",
   path: "/wallpaper",
 });
 
 export default function WallpaperPage() {
   return (
-    <GuidePage title="Take the gold with you" lead="Liquid Assets as a wallpaper. It’s free, and there’s no sign-up.">
+    <GuidePage title="Still loading, on your phone" lead="Millionaire Loading as a wallpaper. It’s free, and there’s no sign-up.">
       <div className={styles.pair}>
         <figure>
-          <img src="/images/liquid/wallpaper-phone.webp" width={600} height={1300} alt="The melting gold bar on a black phone screen" />
-          <a className="cta" href="/downloads/liquid-assets-phone.jpg" download>
+          <img src="/images/ml/wallpaper-phone.webp" width={600} height={1300} alt="The poster as a phone wallpaper, with clear black above it for the clock" />
+          <a className="cta" href="/downloads/millionaire-loading-phone.jpg" download>
             Save for your phone
           </a>
         </figure>
         <figure>
-          <img src="/images/liquid/wallpaper-computer.webp" width={1400} height={788} alt="The melting gold bar across a wide black screen" />
-          <a className="cta" href="/downloads/liquid-assets-computer.jpg" download>
+          <img src="/images/ml/wallpaper-computer.webp" width={1400} height={788} alt="The pile of notes from the poster, filling a wide screen" />
+          <a className="cta" href="/downloads/millionaire-loading-computer.jpg" download>
             Save for your computer
           </a>
         </figure>

@@ -3,7 +3,7 @@ import { pageMetadata } from "@/lib/metadata";
 
 export const metadata = pageMetadata({
   title: "Try it on your wall",
-  description: "See the Liquid Assets framed print on five wall colours, or on a photo of your own wall, at the right scale.",
+  description: "See the Millionaire Loading framed print on five wall colours, or on a photo of your own wall, at the right scale.",
   path: "/wall",
 });
 

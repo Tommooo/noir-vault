@@ -65,7 +65,7 @@
 
 .stage[data-photo="true"] .print:focus-visible {
   outline: 3px solid #fff;
-  box-shadow: 0 0 0 6px #15130f;
+  box-shadow: 0 0 0 6px #10211a;
 }
 
 .controls {

@@ -4,7 +4,7 @@ import { DEFAULT_FINISH_ID } from "@/lib/finishes";
 import { CANONICAL_SITE_URL, DELIVERY_DAYS, RETURN_DAYS, SITE_DESCRIPTION, SITE_NAME, canonicalUrl } from "@/lib/site";
 import { SIZES, formatDimensions } from "@/lib/sizes";
 
-const PRODUCT_IMAGE = `${CANONICAL_SITE_URL}/images/liquid/liquid-assets-1280.webp`;
+const PRODUCT_IMAGE = `${CANONICAL_SITE_URL}/images/ml/millionaire-loading-1280.webp`;
 const RETURNS_URL = canonicalUrl("/returns");
 
 function offerName(size: (typeof SIZES)[number]) {

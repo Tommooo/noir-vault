@@ -8,7 +8,7 @@ import { getSize } from "@/lib/sizes";
 
 export const metadata = pageMetadata({
   title: "Framed art for offices",
-  description: "Liquid Assets for offices, studios and reception walls. Framed in the UK, delivered ready to hang. Ask about five or more.",
+  description: "Millionaire Loading for offices, studios and reception walls. Framed in the UK, delivered ready to hang. Ask about five or more.",
   path: "/office",
 });
 
@@ -20,7 +20,7 @@ export default function OfficePage() {
   return (
     <GuidePage
       title="For the wall behind the desk"
-      lead="A melting gold bar in a black frame. It’s on brand for finance, and a good argument starter everywhere else."
+      lead="A loading bar stuck at 63% over a pile of cash. It says what everyone in the room is thinking."
       picture={
         <Photo name="office" width={2400} height={1800} sizes="100vw" alt="The Large print on a dark green office wall, above a steel desk with a black lamp" />
       }
@@ -28,7 +28,8 @@ export default function OfficePage() {
       <h2>Where it works</h2>
       <p>
         Behind a desk it shows up on every video call. In reception or a meeting room, the Large holds a wall by itself. It
-        sits behind clear acrylic in a black wood frame.
+        sits behind clear acrylic in a black wood frame. The print shows a handgun outline beside the cash, so check that
+        suits your visitors.
       </p>
       <h2>One to four</h2>
       <p>

@@ -54,7 +54,7 @@
 }
 
 .header h2 {
-  font-size: 36px;
+  font-size: 28px;
 }
 
 .header button,
@@ -92,7 +92,7 @@
   grid-row: span 3;
   width: 100%;
   height: auto;
-  border: 3px solid #15130f;
+  border: 3px solid #10211a;
 }
 
 .line strong {
@@ -104,7 +104,7 @@
   align-items: center;
   gap: 2px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: 10px;
   font-size: 14px;
 }
 

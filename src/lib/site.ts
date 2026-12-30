@@ -1,7 +1,7 @@
 export const SITE_NAME = "Noir Vault";
-export const SITE_TITLE = "Liquid Assets, framed gold bar art print — Noir Vault";
+export const SITE_TITLE = "Millionaire Loading, framed money art print — Noir Vault";
 export const SITE_DESCRIPTION =
-  "Liquid Assets, a framed art print of a melting gold bar in 20 mm matte black wood. Small A4 £59 or Large 50 × 70 cm £169, with free UK mainland delivery.";
+  "Millionaire Loading, a framed art print of a loading bar stuck at 63% over a pile of cash. Black wood frame. Small A4 £59 or Large 50 × 70 cm £169, with free UK mainland delivery.";
 export const PROVENANCE = "Framed to order in the UK. Free tracked UK mainland delivery.";
 export const DELIVERY_DAYS = { min: 3, max: 5 } as const;
 export const DELIVERY_TIME = `${DELIVERY_DAYS.min}–${DELIVERY_DAYS.max} working days`;
@@ -15,7 +15,7 @@ export const SELLER = {
   name: process.env.SELLER_NAME?.trim() ?? "",
   address: process.env.SELLER_ADDRESS?.trim() ?? "",
 };
-export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || "tmburningham-nbqnxx@mail.grokbot.com";
+export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || "hello@noirvault.uk";
 export const FROM_PRICE_LABEL = "From £59";
 export const OLD_SITE_URL = "https://noir-vault-cemc.onrender.com";
 

@@ -5,14 +5,14 @@ import { pageMetadata } from "@/lib/metadata";
 
 export const metadata = pageMetadata({
   title: "Shipping",
-  description: "UK shipping for the Noir Vault Liquid Assets framed print. Free UK mainland delivery.",
+  description: "UK shipping for the Noir Vault Millionaire Loading framed print. Free UK mainland delivery.",
   path: "/shipping",
 });
 
 export default function ShippingPage() {
   return (
     <LegalPage title="Shipping">
-      <p>Liquid Assets is framed to order in the UK. We currently deliver to UK mainland addresses only. If you’re not sure yours counts, <Link href="/contact">ask us</Link> before you order.</p>
+      <p>Millionaire Loading is framed to order in the UK. We currently deliver to UK mainland addresses only. If you’re not sure yours counts, <Link href="/contact">ask us</Link> before you order.</p>
       <h2>Timing</h2>
       <p>
         Allow {DELIVERY_TIME} from payment for framing and tracked courier delivery. We’ll email your tracking

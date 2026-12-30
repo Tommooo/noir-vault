@@ -1,14 +1,17 @@
 :root {
-  /* Plaster in daylight, and the ink that sits on it. */
-  --bg: #f0efec;
-  --surface: #f8f7f5;
-  --ink: #15130f;
-  --muted: #5c574e;
-  --line: rgb(21 19 15 / 16%);
+  /* Reading pages are banknote paper with green-black ink. The shop itself is a dark wall: see .night. */
+  --paper: #dfe3d6;
+  --green: #153b2c;
+  --led: #f2f5ff;
+  --bg: #e4e8dc;
+  --surface: #f0f2e9;
+  --ink: #10211a;
+  --muted: #4b5a51;
+  --line: rgb(16 33 26 / 20%);
   --btn: var(--ink);
   --btn-ink: #fff;
-  --btn-line: rgb(21 19 15 / 34%);
-  --btn-hover: #3a362e;
+  --btn-line: rgb(16 33 26 / 42%);
+  --btn-hover: #1f6b4c;
   --edge: clamp(22px, 3.4vw, 64px);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
@@ -22,6 +25,22 @@
   --right: calc(var(--edge) + var(--safe-right));
   --sticky-buy-bar: 78px;
   color-scheme: light;
+}
+
+/* Black, lit by the poster's own white. */
+.night {
+  --bg: #000;
+  --surface: #10131b;
+  --ink: var(--led);
+  --muted: #a3abbd;
+  --line: rgb(242 245 255 / 24%);
+  --btn: var(--led);
+  --btn-ink: #000;
+  --btn-line: rgb(242 245 255 / 42%);
+  --btn-hover: #fff;
+  --alert: #ff9b85;
+  background: #000;
+  color: var(--led);
 }
 
 *,
@@ -96,13 +115,23 @@ button {
   outline-offset: 4px;
 }
 
+/* The lettering on the poster itself. It only comes in one weight. */
 h1,
-h2,
+h2 {
+  font-family: var(--display), var(--sans), "Helvetica Neue", Arial, sans-serif;
+  font-weight: 400;
+  /* For the one sign borrowed from the other typeface: the poster's own "%" is hard to read. */
+  font-stretch: 125%;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
 h3 {
-  font-weight: 620;
+  font-weight: 650;
   font-stretch: 112%;
-  letter-spacing: -0.045em;
-  line-height: 0.96;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
   text-wrap: balance;
 }
 
@@ -117,8 +146,8 @@ h3 {
   justify-content: center;
   min-height: 58px;
   padding: 0 34px;
-  border-radius: 999px;
-  font-weight: 600;
+  border-radius: 12px;
+  font-weight: 650;
   white-space: nowrap;
   transition: background-color 180ms ease, border-color 180ms ease, transform 160ms var(--ease-out);
 }
@@ -132,10 +161,64 @@ h3 {
   border: 1px solid var(--btn-line);
 }
 
-.cta:disabled,
 .quiet-btn:disabled {
   opacity: 0.6;
+}
+
+.cta:disabled,
+.quiet-btn:disabled {
   cursor: default;
+}
+
+/* While checkout opens, the button is the poster's loading bar. */
+.cta[data-busy] {
+  background: linear-gradient(var(--btn), var(--btn)) 0 0 / 100% 100% no-repeat;
+  box-shadow: inset 0 0 0 2.5px var(--btn);
+}
+
+.cta[data-busy] span {
+  color: #fff;
+  mix-blend-mode: difference;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cta[data-busy] {
+    animation: fill 9s cubic-bezier(0.1, 0.72, 0.2, 1) both;
+  }
+
+  @keyframes fill {
+    from {
+      background-size: 4% 100%;
+    }
+    to {
+      background-size: 96% 100%;
+    }
+  }
+}
+
+.loadbar {
+  --thick: 3px;
+  --round: 9px;
+  position: relative;
+  display: block;
+  height: 30px;
+  box-shadow: inset 0 0 0 var(--thick) var(--led);
+  border-radius: var(--round);
+  overflow: hidden;
+}
+
+.loadbar i {
+  position: absolute;
+  inset: 0;
+  background: var(--led);
+  clip-path: inset(0 calc(100% - var(--load, 0) * 100%) 0 0 round 0 calc(var(--round) * 0.7) calc(var(--round) * 0.7) 0);
+  transition: clip-path 1500ms cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loadbar i {
+    transition: none;
+  }
 }
 
 .cta:active,
@@ -147,13 +230,13 @@ h3 {
 .legal-copy a {
   text-decoration: underline;
   text-underline-offset: 4px;
-  text-decoration-color: rgb(21 19 15 / 40%);
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
 }
 
 .text-btn {
   min-height: 48px;
   text-decoration: underline;
-  text-decoration-color: rgb(21 19 15 / 40%);
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
   text-underline-offset: 4px;
 }
 
@@ -212,30 +295,14 @@ main:focus {
   inset: 0 0 auto;
   height: calc(var(--header) + var(--safe-top));
   padding-top: var(--safe-top);
-  background: var(--bg);
+  background: #000;
+  color: var(--led);
   transition: background-color 200ms ease;
 }
 
-/* Over the film: white on black, then dark once the bright wall is behind it. */
-html[data-shot] .site-header {
+/* Over the print on its wall there is no bar at all, just the words. */
+html:not([data-past]):has([data-testid="dive"]) .site-header {
   background: transparent;
-  color: #fff;
-}
-
-/* Until the film wakes up the same bar is solid black, so nothing pale flashes over the opening. */
-html:not([data-shot]):has([data-testid="film"]:not([data-live])) .site-header {
-  background: #000;
-  color: #fff;
-}
-
-html[data-shot="wall"] .site-header {
-  mix-blend-mode: difference;
-}
-
-html[data-shot] .site-header .bag-count,
-html:has([data-testid="film"]:not([data-live])) .site-header .bag-count {
-  background: #fff;
-  color: #000;
 }
 
 /* Keeps links clear of the floating buy bar when they are reached by keyboard. */
@@ -252,26 +319,13 @@ html:has([data-testid="film"]:not([data-live])) .site-header .bag-count {
 
 .brand {
   margin-right: auto;
-  font-size: 19px;
-  font-weight: 800;
-  font-stretch: 122%;
-  letter-spacing: -0.035em;
+  font-family: var(--display), var(--sans), sans-serif;
+  font-size: 17px;
+  letter-spacing: -0.02em;
 }
 
 .site-header nav {
   display: none;
-}
-
-/* Only over the film, which is the only thing that makes a sound. */
-.sound-btn {
-  display: none;
-  min-height: 44px;
-  margin-right: 26px;
-}
-
-html[data-shot]:not([data-shot="still"]) .sound-btn {
-  display: inline-flex;
-  align-items: center;
 }
 
 .bag-btn {
@@ -288,28 +342,13 @@ html[data-shot]:not([data-shot="still"]) .sound-btn {
   height: 22px;
   padding: 0 6px;
   border-radius: 999px;
-  background: var(--ink);
-  color: #fff;
+  background: var(--led);
+  color: #000;
   font-size: 13px;
   font-weight: 600;
   line-height: 22px;
   text-align: center;
   font-variant-numeric: tabular-nums;
-}
-
-.bag-count {
-  position: relative;
-}
-
-.bag-drop {
-  position: absolute;
-  left: calc(50% - 5px);
-  top: 5px;
-  width: 10px;
-  height: 12px;
-  border-radius: 50%;
-  background: #d9a441;
-  opacity: 0;
 }
 
 .site-footer {
@@ -348,7 +387,7 @@ html[data-shot]:not([data-shot="still"]) .sound-btn {
 
 .legal-page h1,
 .confirm h1 {
-  font-size: clamp(48px, 7vw, 84px);
+  font-size: clamp(30px, 4.4vw, 56px);
 }
 
 .legal-page h1 {
@@ -363,13 +402,15 @@ html[data-shot]:not([data-shot="still"]) .sound-btn {
 }
 
 .legal-copy {
-  color: #38342c;
+  color: #24382e;
 }
 
-.legal-copy h2 {
+.legal-copy h2,
+.confirm-card h2 {
   color: var(--ink);
-  font-size: 26px;
-  letter-spacing: -0.03em;
+  font: 700 24px/1.15 var(--sans), "Helvetica Neue", Arial, sans-serif;
+  font-stretch: 108%;
+  letter-spacing: -0.025em;
   margin-top: 22px;
 }
 
@@ -390,8 +431,6 @@ html[data-shot]:not([data-shot="still"]) .sound-btn {
 
 .confirm-card h2 {
   margin-top: 28px;
-  font-size: 26px;
-  letter-spacing: -0.03em;
 }
 
 .confirm-lines {
@@ -413,17 +452,14 @@ html[data-shot]:not([data-shot="still"]) .sound-btn {
   border-top: 0;
 }
 
-/* The picture carries plaster round the frame, so crop to the frame itself. */
-.confirm-print {
-  display: block;
-  overflow: hidden;
+.confirm-print img {
+  width: 100%;
+  height: auto;
 }
 
-.confirm-print img {
-  width: 133%;
-  max-width: none;
-  height: auto;
-  margin: -16.5%;
+.confirm .loadbar {
+  --led: var(--ink);
+  margin-block: 6px 10px;
 }
 
 .confirm-lines small {
@@ -494,8 +530,7 @@ html[data-shot]:not([data-shot="still"]) .sound-btn {
 
   .site-header a:hover,
   .site-footer a:hover,
-  .bag-btn:hover,
-  .sound-btn:hover {
+  .bag-btn:hover {
     text-decoration: underline;
     text-underline-offset: 5px;
   }
@@ -530,7 +565,7 @@ html[data-shot]:not([data-shot="still"]) .sound-btn {
 }
 
 .guide-page h1 {
-  font-size: clamp(46px, 7vw, 84px);
+  font-size: clamp(30px, 4.4vw, 56px);
 }
 
 .guide-page > header p {
@@ -627,7 +662,7 @@ html[data-shot]:not([data-shot="still"]) .sound-btn {
 }
 
 .wide-page h1 {
-  font-size: clamp(46px, 7vw, 84px);
+  font-size: clamp(30px, 4.4vw, 56px);
 }
 
 .wide-page > header p {

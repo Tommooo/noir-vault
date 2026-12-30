@@ -48,8 +48,8 @@ export default function ReturnsPage() {
       <h2>Cancellation form</h2>
       <p>You don’t have to use this wording, but you can copy it into your email if it helps.</p>
       <blockquote>
-        To Noir Vault, {CONTACT_EMAIL}. I give notice that I cancel my contract of sale for the following goods: Liquid
-        Assets framed print, [size]. Ordered on [date], received on [date]. [Your name], [your address], [today’s date].
+        To Noir Vault, {CONTACT_EMAIL}. I give notice that I cancel my contract of sale for the following goods: Millionaire
+        Loading framed print, [size]. Ordered on [date], received on [date]. [Your name], [your address], [today’s date].
       </blockquote>
     </LegalPage>
   );

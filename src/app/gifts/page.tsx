@@ -10,16 +10,16 @@ import { RETURN_DAYS } from "@/lib/site";
 import { getSize } from "@/lib/sizes";
 
 export const metadata = pageMetadata({
-  title: "A framed gift that looks like money",
-  description: "Give a framed art print of a melting gold bar. £59 or £169, already framed, with free UK mainland delivery straight to them.",
+  title: "A framed gift for someone on the way up",
+  description: "Give Millionaire Loading, a framed art print of a loading bar stuck at 63%. £59 or £169, already framed, with free UK mainland delivery.",
   path: "/gifts",
 });
 
 export default function GiftsPage() {
   return (
     <GuidePage
-      title="Give them a gold bar"
-      lead="For the new flat, the new job, or the friend who talks about money. It arrives framed, so there’s nothing left for them to do but hang it."
+      title="For someone still loading"
+      lead="A new flat, a new business, or a friend who won’t stop talking about the plan. It arrives framed, so all they have to do is hang it."
       picture={
         <Photo name="bedroom" width={2400} height={1800} sizes="100vw" alt="The Large print above a double bed, on a pale wall" />
       }
@@ -45,7 +45,7 @@ export default function GiftsPage() {
         <Link href="/returns">How returns work</Link>
       </p>
       <Link className="cta" href="/">
-        See Liquid Assets
+        See Millionaire Loading
       </Link>
       <p>
         Hoping someone buys it for you? <ShareButton label="Send them the link" />

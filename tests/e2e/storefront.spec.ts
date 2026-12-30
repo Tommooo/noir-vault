@@ -1,25 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
 
-async function openGallery(page: Page) {
+async function openGallery(page: Page, still = false) {
   await page.goto("/");
-  await expect(page.getByTestId("film")).toHaveAttribute("data-live", /on|off/, { timeout: 25000 });
   await expect(page.getByTestId("buy-now")).toBeInViewport({ ratio: 1 });
+  if (!still) await expect(page.getByTestId("dive")).toHaveAttribute("data-live", "true");
 }
 
-/** With the film, the first buttons stay on screen until it ends. Without it they scroll away and the floating bar takes over. */
-const hasFilm = async (page: Page) => (await page.getByTestId("film").getAttribute("data-live")) === "on";
-
-/** The last frame of the film, where the print hangs on the wall. */
-async function scrollToWall(page: Page) {
-  await page.evaluate(() => {
-    const film = document.querySelector<HTMLElement>("[data-testid='film']")!;
-    window.scrollTo({ top: film.offsetHeight - window.innerHeight, behavior: "instant" });
-  });
-  await expect(page.getByTestId("hero-print")).toBeInViewport({ ratio: 1, timeout: 15000 });
-  await expect(page.getByTestId((await hasFilm(page)) ? "buy-now" : "buy-now-sticky")).toBeInViewport({ ratio: 1 });
-}
-
-/** Waits for the bag to slide away, as a person would. Clicking through it makes Playwright scroll the film. */
+/** Waits for the bag to slide away, as a person would. Clicking through it makes Playwright scroll the page. */
 async function closeBag(page: Page) {
   await page.getByRole("button", { name: "Close", exact: true }).click();
   await expect(page.getByTestId("bag-drawer")).toBeHidden();
@@ -48,29 +35,30 @@ async function expectStripeRedirect(page: Page, button: string, size: "a4" | "50
   const checkout = page.waitForRequest((r) => r.url().endsWith("/api/checkout") && r.method() === "POST");
   await page.getByTestId(button).click();
   expect((await checkout).postDataJSON().items).toEqual([
-    { artworkId: "liquid-assets", size, finish: "matte-black", quantity: 1 },
+    { artworkId: "millionaire-loading", size, finish: "matte-black", quantity: 1 },
   ]);
   await expect(page).toHaveURL(url);
 }
 
 test.describe("storefront", () => {
-  test("home paints Liquid Assets as the only product", async ({ page }) => {
+  test("home paints Millionaire Loading as the only product", async ({ page }) => {
     await openGallery(page);
-    await expect(page.getByRole("heading", { name: "Liquid Assets" }).first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Millionaire Loading" }).first()).toBeVisible();
     for (const words of ["Small A4", "21 × 30 cm", "£59", "Large", "50 × 70 cm", "£169"]) {
-      await expect(page.getByTestId("size-drawing")).toContainText(words);
+      await expect(page.locator("#size-guide")).toContainText(words);
     }
-    await expect(page.getByTestId("details-specs")).toContainText("20 mm wood frame");
+    await expect(page.getByTestId("details-specs")).toContainText("Matte black wood, 20 mm wide");
+    await expect(page.getByTestId("details-specs")).toContainText("It doesn’t light up");
     await expect(page.getByTestId("details-specs")).toContainText("3–5 working days");
-    await expect(page.getByTestId("hero-print")).toHaveAttribute("data-size", "50x70");
+    await expect(page.getByTestId("size-drawing")).toHaveAttribute("data-size", "50x70");
     await expect(page.getByTestId("dimension-indicator")).toContainText("50 × 70 cm");
     await expect(page.getByRole("button").and(page.getByTestId(/^size-/))).toHaveCount(2);
     const small = page.getByTestId("size-a4");
     const large = page.getByTestId("size-50x70");
     await expect(small).toHaveAttribute("aria-pressed", "false");
     await expect(large).toHaveAttribute("aria-pressed", "true");
-    await expect(small).toHaveText("Small A4, £59");
-    await expect(large).toHaveText("Large, £169");
+    await expect(small).toHaveText("Small A4 £59");
+    await expect(large).toHaveText("Large £169");
     await expect(page.getByTestId("buy-dock")).toContainText("framed in matte black");
     await expect(page.getByTestId("finish-matte-black")).toHaveCount(0);
     await expect(page.getByTestId("size-A3")).toHaveCount(0);
@@ -83,7 +71,6 @@ test.describe("storefront", () => {
       }
     }
     await expect(page.getByRole("link", { name: "NOIR VAULT" })).toBeVisible();
-    await scrollToWall(page);
     await expectNoSupplierLeak(page);
     await expectNoOverflow(page);
   });
@@ -105,7 +92,7 @@ test.describe("storefront", () => {
     await expect(page.getByTestId("size-a4")).toHaveAttribute("aria-pressed", "true");
     await expect(page.getByTestId("sticky-buy")).toContainText("Small A4, £59");
     await expect(page.getByTestId("final-size-a4")).toHaveAttribute("aria-pressed", "true");
-    await expect(page.getByTestId("hero-print")).toHaveAttribute("data-size", "a4");
+    await expect(page.getByTestId("size-drawing")).toHaveAttribute("data-size", "a4");
     await expect(page.getByTestId("dimension-indicator")).toContainText("21 × 30 cm");
 
     const buyRequest = page.waitForRequest((request) => request.url().includes("/api/checkout") && request.method() === "POST");
@@ -113,20 +100,20 @@ test.describe("storefront", () => {
     const request = await buyRequest;
     const body = request.postDataJSON() as { items: Array<Record<string, unknown>> };
     expect(body.items).toEqual([
-      { artworkId: "liquid-assets", size: "a4", finish: "matte-black", quantity: 1 },
+      { artworkId: "millionaire-loading", size: "a4", finish: "matte-black", quantity: 1 },
     ]);
     await expect(page.locator("p.alert")).toBeVisible();
 
     await page.getByTestId("add-to-bag").click();
     await expect(page.getByTestId("bag-drawer")).toBeVisible();
-    await expect(page.getByTestId("bag-line-liquid-assets-a4-matte-black")).toBeVisible();
+    await expect(page.getByTestId("bag-line-millionaire-loading-a4-matte-black")).toBeVisible();
     await closeBag(page);
 
-    await page.getByTestId("size-drawing").getByRole("button", { name: /Large/ }).click();
+    await page.locator("#size-guide").getByRole("button", { name: /Large/ }).click();
     await expect(page.getByTestId("sticky-buy")).toContainText("Large, £169");
     await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
     await page.getByTestId("add-to-bag").click();
-    await expect(page.getByTestId("bag-line-liquid-assets-50x70-matte-black")).toBeVisible();
+    await expect(page.getByTestId("bag-line-millionaire-loading-50x70-matte-black")).toBeVisible();
     await closeBag(page);
 
     const checkoutRequest = page.waitForRequest(
@@ -213,7 +200,7 @@ test.describe("storefront", () => {
 
   test("closing controls and bag share the selected size with reduced motion", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await openGallery(page);
+    await openGallery(page, true);
     await page.getByTestId("size-a4").click();
     await expect(page.getByTestId("final-size-a4")).toHaveAttribute("aria-pressed", "true");
     await page.getByTestId("final-size-50x70").click();
@@ -222,7 +209,7 @@ test.describe("storefront", () => {
     await expect(page.getByTestId("sticky-buy")).toContainText("Small A4, £59");
     await expectNoOverflow(page);
     await page.getByTestId("add-to-bag-final").click();
-    await expect(page.getByTestId("bag-line-liquid-assets-a4-matte-black")).toBeVisible();
+    await expect(page.getByTestId("bag-line-millionaire-loading-a4-matte-black")).toBeVisible();
     await closeBag(page);
     await expectStripeRedirect(page, "buy-now-final", "a4");
   });
@@ -241,8 +228,7 @@ test.describe("storefront", () => {
     await expect(floatingBuy).toBeEnabled();
     await expect(sticky).toContainText("Large, £169");
     // The two sets of buttons never compete.
-    if (await hasFilm(page)) await expect(heroBuy).toBeHidden();
-    else await expect(heroBuy).not.toBeInViewport();
+    await expect(heroBuy).toBeHidden();
 
     await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
     await expect(heroBuy).toBeInViewport();
@@ -254,13 +240,13 @@ test.describe("storefront", () => {
 
     await page.locator("#size-guide").evaluate((guide) => guide.scrollIntoView({ block: "center", behavior: "instant" }));
     await expect(page.getByTestId("size-drawing").locator("img")).toHaveCount(2);
-    await page.getByTestId("size-drawing").getByRole("button", { name: /Small A4/ }).click();
+    await page.locator("#size-guide").getByRole("button", { name: /Small A4/ }).click();
     await expect(sticky).toContainText("Small A4, £59");
     await page.locator("#craft").evaluate((craft) => craft.scrollIntoView({ block: "start", behavior: "instant" }));
     await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     await expect(sticky).toHaveAttribute("data-visible", "true");
     const bar = await sticky.boundingBox();
-    const title = await page.getByRole("heading", { name: "Look closer" }).boundingBox();
+    const title = await page.getByRole("heading", { name: "What turns up at your door" }).boundingBox();
     expect(title!.y + title!.height).toBeLessThanOrEqual(bar!.y);
     await expectStripeRedirect(page, "buy-now-sticky", "a4");
   });
@@ -297,24 +283,18 @@ test.describe("storefront", () => {
     expect(sawControls).toBe(true);
   });
 
-  test("the print itself is the enlarge button, at both sizes", async ({ page }) => {
+  test("the print itself is the enlarge button", async ({ page }) => {
     await openGallery(page);
-    await scrollToWall(page);
-    for (const id of ["size-50x70", "size-a4"]) {
-      await page.getByTestId(id).click();
-      await page.waitForTimeout(900);
-      const print = (await page.getByTestId("hero-print").boundingBox())!;
-      const enlarge = (await page.getByRole("button", { name: "Enlarge artwork" }).boundingBox())!;
-      for (const side of ["x", "y", "width", "height"] as const) expect(Math.abs(print[side] - enlarge[side])).toBeLessThan(1);
-      expect(print.width).toBeGreaterThan(44);
-    }
+    const print = (await page.locator("[data-testid='dive'] img[alt^='Millionaire Loading']").first().boundingBox())!;
+    const enlarge = (await page.getByRole("button", { name: "Enlarge artwork" }).boundingBox())!;
+    for (const side of ["x", "y", "width", "height"] as const) expect(Math.abs(print[side] - enlarge[side])).toBeLessThan(1.5);
+    expect(print.width).toBeGreaterThan(120);
   });
 
   test("the full-screen artwork zooms and closes with Escape", async ({ page }) => {
     await openGallery(page);
-    await scrollToWall(page);
     await page.getByRole("button", { name: "Enlarge artwork" }).click();
-    const viewer = page.getByRole("dialog", { name: "Liquid Assets" });
+    const viewer = page.getByRole("dialog", { name: "Millionaire Loading" });
     await expect(viewer).toBeVisible();
     await expect(viewer.locator("img")).toBeVisible();
     await viewer.getByRole("button", { name: "Zoom in" }).click();
@@ -338,14 +318,14 @@ test.describe("storefront", () => {
     await page.goto("/?size=A4");
     await expect(page.getByTestId("size-a4")).toHaveAttribute("aria-pressed", "true");
     await page.goto("/?size=poster");
-    await expect(page.getByTestId("film")).toHaveAttribute("data-live", /on|off/, { timeout: 25000 });
+    await expect(page.getByTestId("dive")).toHaveAttribute("data-live", "true");
     await expect(page.getByTestId("size-50x70")).toHaveAttribute("aria-pressed", "true");
   });
 
   test("questions open, close, and lead to the returns page", async ({ page }) => {
     await page.goto("/");
     const questions = page.getByTestId("questions");
-    await expect(questions.locator("details")).toHaveCount(7);
+    await expect(questions.locator("details")).toHaveCount(8);
     await expect(questions).toContainText("Allow 3–5 working days.");
     const answer = questions.getByText("You have 14 days from delivery to cancel for any reason.");
     await expect(answer).toBeHidden();
@@ -376,22 +356,22 @@ test.describe("storefront", () => {
     const button = page.getByTestId("wall-view");
     await button.click();
     let model = await opened();
-    expect(model.pathname).toBe("/wall/liquid-assets-large.usdz");
+    expect(model.pathname).toBe("/wall/millionaire-loading-large.usdz");
     const banner = new URLSearchParams(model.hash.slice(1));
     expect(Object.fromEntries(banner)).toEqual({
       allowsContentScaling: "0",
       callToAction: "Buy now",
-      checkoutTitle: "Liquid Assets",
+      checkoutTitle: "Millionaire Loading",
       checkoutSubtitle: "Large, 50 × 70 cm, framed",
       price: "£169",
     });
-    await page.getByTestId("size-drawing").getByRole("button", { name: /Small A4/ }).click();
+    await page.locator("#size-guide").getByRole("button", { name: /Small A4/ }).click();
     await button.click();
     model = await opened();
-    expect(model.pathname).toBe("/wall/liquid-assets-small.usdz");
+    expect(model.pathname).toBe("/wall/millionaire-loading-small.usdz");
 
     for (const [file, type] of [["large.usdz", "model/vnd.usdz+zip"], ["small.usdz", "model/vnd.usdz+zip"], ["large.glb", "model/gltf-binary"], ["small.glb", "model/gltf-binary"]]) {
-      const response = await page.request.get(`/wall/liquid-assets-${file}`);
+      const response = await page.request.get(`/wall/millionaire-loading-${file}`);
       expect(response.ok(), file).toBeTruthy();
       expect(response.headers()["content-type"], file).toContain(type);
     }
@@ -424,14 +404,14 @@ test.describe("storefront", () => {
           paid: true,
           orderId: "NV-204518",
           customer: { name: "Sam Carter", line1: "14 Mill Lane", city: "Leeds", postcode: "LS1 4AB" },
-          lines: [{ name: "Liquid Assets", sizeLabel: "50×70", finishLabel: "Matte Black", quantity: 1, linePence: 16900 }],
+          lines: [{ name: "Millionaire Loading", sizeLabel: "50×70", finishLabel: "Matte Black", quantity: 1, linePence: 16900 }],
           shippingPence: 0,
           totalPence: 16900,
         },
       }),
     );
     await page.goto("/checkout/success?session_id=cs_test_done");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("It’s yours.");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Loaded. It’s yours.");
     const main = page.getByRole("main");
     for (const words of ["Thank you, Sam.", "NV-204518", "Large 50 × 70 cm, one print", "£169", "14 Mill Lane, Leeds LS1 4AB in 3–5 working days"]) {
       await expect(main).toContainText(words);
@@ -453,7 +433,7 @@ test.describe("storefront", () => {
     await page.goto("/editions/el-capitan");
     await expect(page).toHaveURL(/\/$/);
     await openGallery(page);
-    await expect(page.getByRole("heading", { name: "Liquid Assets" }).first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Millionaire Loading" }).first()).toBeVisible();
     await page.goto("/delivery");
     await expect(page).toHaveURL(/\/shipping$/);
   });
@@ -503,7 +483,7 @@ test.describe("trust, legal, and technical pages", () => {
     expect(health.ok()).toBeTruthy();
     expect(await health.json()).toEqual({ ok: true });
 
-    const image = await page.request.get("/images/liquid/liquid-assets-640.avif");
+    const image = await page.request.get("/images/ml/millionaire-loading-640.avif");
     expect(image.ok()).toBeTruthy();
     expect(image.headers()["cache-control"]).toContain("max-age=31536000");
     expect(image.headers()["cache-control"]).toContain("immutable");

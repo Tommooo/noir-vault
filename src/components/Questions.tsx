@@ -42,8 +42,17 @@ const QUESTIONS: Array<{ q: string; a: ReactNode }> = [
     a: <>Yes. It arrives in its black wood frame, behind clear acrylic.</>,
   },
   {
-    q: "Is there real gold in it?",
-    a: <>No. It’s a printed picture of gold, made with archival pigment ink on fine-art paper.</>,
+    q: "Does it light up?",
+    a: <>No. The glow is printed, so there are no wires or batteries. A lamp above it makes the white edge stand out.</>,
+  },
+  {
+    q: "Is that real money, or a real gun?",
+    a: (
+      <>
+        Neither. It’s a printed picture. We designed the notes ourselves, and each one says it has no cash value. The gun is
+        an outline drawn for the artwork.
+      </>
+    ),
   },
   {
     q: "What if it arrives damaged?",
@@ -66,7 +75,7 @@ const QUESTIONS: Array<{ q: string; a: ReactNode }> = [
 
 export default function Questions() {
   return (
-    <section id="questions" className={styles.questions} aria-labelledby="questions-title" data-testid="questions">
+    <section id="questions" className={`${styles.questions} night`} aria-labelledby="questions-title" data-testid="questions">
       <h2 id="questions-title">Before you buy</h2>
       <div className={styles.list}>
         {QUESTIONS.map(({ q, a }, index) => (
