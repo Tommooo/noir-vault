@@ -5,8 +5,8 @@ import { CANONICAL_SITE_URL, DELIVERY_DAYS, RETURN_DAYS, SITE_DESCRIPTION, SITE_
 import { SIZES, formatDimensions } from "@/lib/sizes";
 
 /** The poster first, then the product photo and two rooms. */
-const PRODUCT_IMAGES = ["millionaire-loading-1280.webp", "order.jpg", "night-1400.webp", "office-1400.webp"].map(
-  (file) => `${CANONICAL_SITE_URL}/images/real/${file}`,
+const PRODUCT_IMAGES = ["millionaire-loading-1280.webp", "order.jpg", "desk-1400.webp", "bed-1400.webp"].map(
+  (file) => `${CANONICAL_SITE_URL}/images/stack/${file}`,
 );
 const RETURNS_URL = canonicalUrl("/returns");
 

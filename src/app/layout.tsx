@@ -11,18 +11,9 @@ import "./globals.css";
 /** Mona Sans, cut down to the weights and letters used here by scripts/build-font.py. */
 const text = localFont({
   src: "../fonts/vault-sans.woff2",
-  weight: "400 800",
+  weight: "400 900",
   declarations: [{ prop: "font-stretch", value: "100% 125%" }],
   variable: "--sans",
-  adjustFontFallback: "Arial",
-  display: "swap",
-});
-
-/** The lettering on the poster, cut down to the letters the shop uses. */
-const michroma = localFont({
-  src: "../fonts/michroma.woff2",
-  weight: "400",
-  variable: "--display",
   adjustFontFallback: "Arial",
   display: "swap",
 });
@@ -46,10 +37,10 @@ export const metadata: Metadata = {
     description: SITE_DESCRIPTION,
     images: [
       {
-        url: "/images/real/og.jpg",
+        url: "/images/stack/og.jpg",
         width: 1200,
         height: 630,
-        alt: "Millionaire Loading, framed, on a dark concrete wall",
+        alt: "Millionaire Loading, framed, on a dark wall under one lamp",
       },
     ],
   },
@@ -57,7 +48,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    images: ["/images/real/og.jpg"],
+    images: ["/images/stack/og.jpg"],
   },
 };
 
@@ -65,13 +56,12 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#000000",
+  themeColor: "#f0ede4",
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    // The home page marks this tag before React sees it, to start with the lamp off.
-    <html className={`${text.variable} ${michroma.variable} night`} lang="en-GB" suppressHydrationWarning>
+    <html className={text.variable} lang="en-GB">
       <body>
         <BagProvider>
           <a className="skip" href="#main">

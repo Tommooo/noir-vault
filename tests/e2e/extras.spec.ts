@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 const axe = readFileSync(createRequire(__filename).resolve("axe-core/axe.min.js"), "utf8");
 
@@ -41,49 +41,25 @@ test("the first screen stays under its weight limit", async ({ browser, browserN
   await context.close();
 });
 
-/** Scrolls to a share of the way through the flight and waits for the picture to catch up. */
-async function flyTo(page: Page, share: number) {
-  await page.evaluate((at) => {
-    const track = document.querySelector<HTMLElement>("[data-testid='dive']")!;
-    window.scrollTo({ top: (track.offsetHeight - window.innerHeight) * at, behavior: "instant" });
-  }, share);
-}
-
-test("scrolling flies through the poster, one caption at a time, and back out", async ({ page }) => {
+test("the cash drops into the bar once, and stays there", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByTestId("dive")).toHaveAttribute("data-live", "true");
-  const canvas = page.locator("[data-testid='dive'] canvas");
-  await expect(canvas).toBeHidden();
-  const showing = page.getByTestId("dive-captions").locator("li[data-on='true'] h2");
-  for (const [share, words] of [[0.2, "Stuck at 63%"], [0.36, "Three straps of ten"], [0.5, "A key and a bar"], [0.65, "And the gun"], [0.8, "271 loose notes"], [1, "Read the small print"]] as const) {
-    await flyTo(page, share);
-    await expect(showing).toHaveText(words);
-    await expect(canvas).toBeVisible();
-  }
-  await expect(page.getByTestId("buy-now")).toBeHidden();
-  await flyTo(page, 0);
-  await expect(canvas).toBeHidden();
-  await expect(page.getByTestId("buy-now")).toBeInViewport({ ratio: 1 });
+  const bar = page.getByTestId("stack");
+  await expect(bar).toHaveAttribute("data-state", "empty");
+  await bar.evaluate((node) => node.scrollIntoView({ block: "center", behavior: "instant" }));
+  await expect(bar).toHaveAttribute("data-state", "filling");
+  await expect.poll(() => bar.evaluate((node) => node.getAnimations({ subtree: true }).filter((one) => one.playState === "running").length)).toBe(0);
+  await expect(bar.locator("g[style]").first()).toBeVisible();
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+  await expect(bar).toHaveAttribute("data-state", "filling");
 });
 
-test("scrolling the instant the page wakes up never freezes the flight", async ({ page }) => {
-  const errors: string[] = [];
-  page.on("pageerror", (error) => errors.push(error.message));
-  // Scrolls in the same moment the flight is ready, before the browser has reported any sizes.
-  await page.addInitScript(() => {
-    new MutationObserver((_, watcher) => {
-      if (!document.querySelector("[data-testid='dive'][data-live]")) return;
-      watcher.disconnect();
-      window.scrollTo({ top: window.innerHeight * 0.4, behavior: "instant" });
-    }).observe(document, { subtree: true, childList: true, attributes: true });
-  });
-  for (let visit = 0; visit < 4; visit++) {
-    await page.goto("/");
-    await expect(page.getByTestId("dive")).toHaveAttribute("data-live", "true");
-    await flyTo(page, 0.36);
-    await expect(page.getByTestId("dive-captions").locator("li[data-on='true'] h2")).toHaveText("Three straps of ten");
-  }
-  expect(errors).toEqual([]);
+test("asking for less movement shows the bar already filled", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const bar = page.getByTestId("stack");
+  await bar.scrollIntoViewIfNeeded();
+  await expect(bar).not.toHaveAttribute("data-state", /.*/);
+  await expect(bar.locator("g[style]")).toHaveCount(9);
 });
 
 test("nothing keeps running while the page is still", async ({ page }) => {
@@ -96,8 +72,7 @@ test("nothing keeps running while the page is still", async ({ page }) => {
     };
   });
   await page.goto("/");
-  await expect(page.getByTestId("dive")).toHaveAttribute("data-live", "true");
-  await flyTo(page, 0.5);
+  await page.getByTestId("stack").scrollIntoViewIfNeeded();
   const asked = () => page.evaluate(() => (window as unknown as { asked: number }).asked);
   await expect
     .poll(async () => {
@@ -106,44 +81,6 @@ test("nothing keeps running while the page is still", async ({ page }) => {
       return (await asked()) - before;
     }, { timeout: 25000 })
     .toBe(0);
-});
-
-test("the lamp comes on once a visit, and never in the way of buying", async ({ page }) => {
-  await page.goto("/");
-  const html = page.locator("html");
-  await expect(page.getByTestId("buy-now")).toBeInViewport({ ratio: 1 });
-  await expect(html).toHaveAttribute("data-lamp", "on");
-  await page.reload();
-  await expect(page.getByTestId("dive")).toHaveAttribute("data-live", "true");
-  await expect(html).not.toHaveAttribute("data-lamp", /.*/);
-});
-
-test("asking for less movement gives the same story as still pictures", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
-  await expect(page.locator("html")).not.toHaveAttribute("data-lamp", /.*/);
-  await expect(page.getByTestId("dive-captions").getByRole("listitem")).toHaveCount(6);
-  for (const words of ["Stuck at 63%", "Read the small print"]) {
-    const title = page.getByRole("heading", { name: words });
-    await title.scrollIntoViewIfNeeded();
-    await expect(title).toBeInViewport();
-  }
-  await expect(page.locator("[data-testid='dive'] canvas")).toBeHidden();
-});
-
-test("the frame turns with the slider, and Escape puts it away", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
-  await page.getByTestId("turn-open").focus();
-  await page.keyboard.press("Enter");
-  const slider = page.getByTestId("turn-view").getByRole("slider");
-  await expect(slider).toBeEnabled({ timeout: 15000 });
-  await expect(slider).toHaveAttribute("aria-valuetext", "Front");
-  await slider.press("ArrowRight");
-  await expect(slider).toHaveAttribute("aria-valuetext", /degrees right/);
-  await page.keyboard.press("Escape");
-  await expect(page.getByTestId("turn-view")).toBeHidden();
-  await expect(page.getByTestId("turn-open")).toBeFocused();
 });
 
 test("the print can be tried on a paint colour and a photo, then bought", async ({ page }) => {
@@ -156,7 +93,7 @@ test("the print can be tried on a paint colour and a photo, then bought", async 
   await page.getByRole("button", { name: /Small A4/ }).click();
   await expect.poll(async () => (await print.boundingBox())!.width).toBeLessThan(large * 0.6);
 
-  await page.getByTestId("wall-photo").setInputFiles("public/images/real/hallway-800.webp");
+  await page.getByTestId("wall-photo").setInputFiles("public/images/stack/bed-800.webp");
   await expect(page.getByTestId("wall-stage")).toHaveAttribute("data-photo", "true");
   const before = (await print.boundingBox())!.x;
   await print.focus();
@@ -187,7 +124,7 @@ test("a page that doesn't exist says so and leads back to the print", async ({ p
 test("the product feed and downloads are there", async ({ page }) => {
   const feed = await page.request.get("/feed.xml");
   expect(await feed.text()).toContain("169.00 GBP");
-  for (const file of ["/downloads/millionaire-loading-phone.jpg", "/downloads/millionaire-loading-computer.jpg", "/images/real/order.jpg", "/images/real/og.jpg"]) {
+  for (const file of ["/downloads/millionaire-loading-phone.jpg", "/downloads/millionaire-loading-computer.jpg", "/images/stack/order.jpg", "/images/stack/og.jpg"]) {
     expect((await page.request.get(file)).ok(), file).toBeTruthy();
   }
   // Without the email keys the sign-up stays off instead of losing people's addresses.

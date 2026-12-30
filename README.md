@@ -1,6 +1,6 @@
 # NOIR VAULT
 
-Millionaire Loading: a framed art print of a loading bar stuck at 63% over a pile of cash, in 20 mm matte-black wood.
+Millionaire Loading: a framed art print of a loading bar filled to 63% with cash, in 20 mm matte-black wood.
 
 Sizes: Small A4 (21 × 30 cm) £59, Large 50 × 70 cm £169. Large is the default. Framed to order with free tracked UK mainland delivery in 3–5 working days.
 
@@ -14,33 +14,31 @@ npm start
 
 Open [http://localhost:3000](http://localhost:3000). Development uses `npm run dev`. `npm start` needs a Unix shell; on Windows use `npx next start --port 3000`.
 
-Responsive AVIF and WebP files live in `public/images/real/`. To rebuild them from the artwork next to this folder:
+Responsive AVIF and WebP files live in `public/images/stack/`. To rebuild them from the artwork next to this folder:
 
 ```bash
-node scripts/build-pictures.mjs          # everything, or name jobs: poster rooms sofa turn fronts order pairs details wallpapers
-python pack.py film tall                 # run in ../artwork/real: the flight itself (data, film wide|tall, stops wide|tall)
+node scripts/build-pictures.mjs          # everything, or name jobs: poster rooms sofa fronts shared wallpapers
 node scripts/build-preview.mjs           # link preview, taken from the running shop
 python scripts/build-font.py             # the text typeface, cut to the letters used here
 ```
 
 ## The shop page
 
-The print hangs on a dark wall. The lamp flicks on, the bar loads and sticks at 63%. Scrolling flies through the glass, past the cash, key, gold and gun, and lands on the small print of one note. Below that: what turns up at the door, four close-ups, both sizes over one sofa, three rooms, questions, and a loading bar that only an order fills.
+The site copies the poster: off-white paper, thick black outlines, heavy wide lettering, and red only where you buy. The print on its dark wall sits beside the order. Below that: the poster's bar filling with cash, a bedroom, what turns up at the door, both sizes over one sofa, questions, and a bar that only an order fills.
 
-- The flight is a real 3D scene, filmed once for wide screens and once for phones. `src/lib/flight.ts` works out where the camera is at any scroll position, from the numbers in `flight-data.json`. `src/lib/film.ts` redraws the two nearest pictures from exactly that spot, using a small map of how far away things are, so the motion never steps. `src/components/Dive.tsx` ties it to the scroll. No 3D or animation library.
-- Every eighth picture is fetched once the page is quiet or the mouse moves. The rest only come for people who scroll, a little ahead of them. Data saver gets a quarter of them.
+- The poster is drawn by `../artwork/stack/poster.py` as shapes, so it prints sharp at any size. The same script writes `src/components/stack-art.json`, the bar that `Stack.tsx` fills. The rooms come from `../artwork/stack/rooms.sh`.
+- `Stack.tsx` drops the cash in once, the first time it is scrolled to. With Reduce Motion or no JavaScript the bar is simply full.
 - Restart the shop after adding pictures: Next.js only serves files that were there when it started.
-- The first screen is ordinary HTML and pictures, so it is there before any script runs. With Reduce Motion or no JavaScript the flight becomes six still pictures.
-- `LoadBar.tsx` is the bar from the poster. Every bar on the site stops at 63%, except when someone buys.
-- Colours: the whole site is black, lit by the print's own white. The colours are at the top of `globals.css`; `.night` paints a section black.
-- Headings use Michroma, the lettering on the poster. Text is Mona Sans, cut down. Both licences are in `src/fonts`.
+- `LoadBar.tsx` is a small bar. It stops at 63%, except when someone buys.
+- Colours are at the top of `globals.css`; `.night` turns them round for a dark section.
+- All lettering is Mona Sans, cut down. Its licence is in `src/fonts`.
+- No longer used, and safe to remove: `Dive.tsx`, `TurnView.tsx`, `film.ts`, `flight.ts`, `flight-data.json`, `michroma.woff2` and `public/images/real`.
 - `src/components/WallView.tsx` opens the phone's camera and shows the print on the visitor's wall at true size. Its files in `public/wall` come from `../artwork/ml/wall_view.py`.
 - `SELLER_NAME` and `SELLER_ADDRESS` fill in Contact, Terms and the order email. Set them before the shop sells. They are read when the site is built.
 
 ## Shop pages and helpers
 
 - `/wall` tries the print on paint colours or the visitor's own photo, which never leaves their device. `/hanging`, `/what-size-art-above-a-sofa`, `/gifts`, `/office`, `/wallpaper` and `/orders` are plain pages.
-- `TurnView.tsx` turns the frame using 37 pictures rendered from `../artwork/real`.
 - `/feed.xml` is the Google Shopping feed.
 - `Counters.tsx` posts anonymous steps (view, wall, size, buy, paid) and page speed to `/api/step`, which writes one log line each. No cookies, and it stays quiet when the browser sends Global Privacy Control.
 

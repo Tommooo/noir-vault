@@ -8,7 +8,7 @@ export default function PhoneCode({ path }: { path: string }) {
   return (
     <svg viewBox={`0 0 ${size} ${size}`} role="img" aria-label="Code that opens this page on your phone" shapeRendering="crispEdges">
       <path fill="#fff" d={`M0 0h${size}v${size}h-${size}z`} />
-      <path fill="#10211a" d={shape} />
+      <path fill="#0b0b0b" d={shape} />
     </svg>
   );
 }

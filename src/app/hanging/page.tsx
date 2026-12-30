@@ -16,7 +16,7 @@ export default function HangingPage() {
       title="How to hang it"
       lead="Ten minutes, a pencil, a tape measure and a level. The one in your phone is fine."
       picture={
-        <Photo name="hallway" width={2400} height={1800} sizes="100vw" alt="The Large print above a slim black table in a hallway" />
+        <Photo name="bed" tall width={2400} height={1323} sizes="100vw" alt="The Large print hung over a bed, with a small lamp above it" />
       }
     >
       <h2>How high</h2>

@@ -20,16 +20,15 @@ export default function OfficePage() {
   return (
     <GuidePage
       title="For the wall behind the desk"
-      lead="A loading bar stuck at 63% over a pile of cash. It says what everyone in the room is thinking."
+      lead="A loading bar, 63% full of cash. It says what everyone in the room is thinking."
       picture={
-        <Photo name="office" width={2400} height={1800} sizes="100vw" alt="The Large print on a dark green office wall, above a steel desk with a black lamp" />
+        <Photo name="desk" width={2400} height={2000} sizes="100vw" alt="The Large print on a dark wall above a desk, with books and a black lamp" />
       }
     >
       <h2>Where it works</h2>
       <p>
         Behind a desk it shows up on every video call. In reception or a meeting room, the Large holds a wall by itself. It
-        sits behind clear acrylic in a black wood frame. The print shows a handgun beside the cash, so check that
-        suits your visitors.
+        sits behind clear acrylic in a black wood frame.
       </p>
       <h2>One to four</h2>
       <p>

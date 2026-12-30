@@ -23,7 +23,7 @@ export const PRODUCT = {
   orientation: "portrait",
   width: ART_WIDTH,
   height: ART_HEIGHT,
-  alt: "Millionaire Loading: a white loading bar stuck at 63%, over banded cash, a car key, a gold bar and a gun, above a deep pile of hundred-dollar-style notes",
+  alt: "Millionaire Loading: a tall loading bar on off-white paper, filled to 63% with banded cash, and one more strap falling in. Heavy black lettering, red bands.",
   sizes: ["a4", "50x70"],
 } as const satisfies Artwork;
 
@@ -44,7 +44,7 @@ function fileWidth(width: number) {
 }
 
 export function artworkFile(slug: string, width: number, format: "avif" | "webp") {
-  return `/images/real/${slug}-${fileWidth(width)}.${format}`;
+  return `/images/stack/${slug}-${fileWidth(width)}.${format}`;
 }
 
 export function artworkSrcSet(slug: string, format: "avif" | "webp") {
@@ -52,7 +52,7 @@ export function artworkSrcSet(slug: string, format: "avif" | "webp") {
 }
 
 export function heroPosterSrcSet() {
-  return HERO_POSTER_WIDTHS.map((width) => `/images/real/${PRODUCT.slug}-${width}.webp ${width}w`).join(", ");
+  return HERO_POSTER_WIDTHS.map((width) => `/images/stack/${PRODUCT.slug}-${width}.webp ${width}w`).join(", ");
 }
 
 export function artworkSrc(slug: string, size: "full" | "sm" = "full") {

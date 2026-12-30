@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Page not found", robots: { index: fa
 
 export default function NotFound() {
   return (
-    <main id="main" tabIndex={-1} className={`${styles.lost} night`}>
+    <main id="main" tabIndex={-1} className={styles.lost}>
       <div>
         <LoadBar className={styles.bar} value={0.63} />
         <h1>This one won’t load</h1>

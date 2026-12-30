@@ -21,7 +21,7 @@ export default function GiftsPage() {
       title="For someone still loading"
       lead="A new flat, a new business, or a friend who won’t stop talking about the plan. It arrives framed, so all they have to do is hang it."
       picture={
-        <Photo name="bedroom" width={2400} height={1800} sizes="100vw" alt="The Large print above a double bed, on a pale wall" />
+        <Photo name="bed" tall width={2400} height={1323} sizes="100vw" alt="The Large print over a bed at night, with a small lamp above it" />
       }
     >
       <h2>Which size to give</h2>

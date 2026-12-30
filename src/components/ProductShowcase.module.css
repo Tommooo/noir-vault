@@ -1,345 +1,240 @@
-/* ---------- Page progress: it stops at 63%, like the poster ---------- */
+/* ---------- First screen: the print on its wall, and the order beside it ---------- */
 
-.progress {
-  display: none;
+.hero {
+  display: grid;
+  grid-template-rows: minmax(240px, 1fr) auto;
+  min-height: calc(100svh - var(--header) - var(--safe-top));
 }
 
-@supports (animation-timeline: scroll()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .progress {
-      position: fixed;
-      z-index: 25;
-      inset: 0 0 auto;
-      display: block;
-      height: 2px;
-      overflow: visible;
-      border-radius: 0;
-      box-shadow: none;
-      pointer-events: none;
-    }
-
-    .progress i {
-      inset: 0;
-      border-radius: 0;
-      clip-path: none;
-      box-shadow: 0 0 12px 1px rgb(214 226 255 / 65%);
-      transform-origin: 0 50%;
-      animation: scrolled linear both;
-      animation-timeline: scroll(root);
-    }
-
-    @keyframes scrolled {
-      from {
-        transform: scaleX(0);
-      }
-      to {
-        transform: scaleX(0.63);
-      }
-    }
-  }
+.wall {
+  position: relative;
+  overflow: hidden;
+  background: #0d0c0a;
 }
 
-/* These run edge to edge, so a link to one lands exactly under the header. */
-.craft,
-.guide,
-.rooms {
-  scroll-margin-top: -12px;
+.wall > picture img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
 }
 
-/* ---------- Order panel ---------- */
+.order {
+  display: grid;
+  align-content: center;
+  padding: 20px var(--right) calc(18px + var(--safe-bottom)) var(--left);
+}
 
 .order h1 {
-  font-size: min(7.3vw, 95px, 13svh);
-  line-height: 1.02;
+  font-size: clamp(22px, 6.9vw, 60px);
 }
 
 .lead {
-  margin-top: 22px;
-  font-size: clamp(18px, 1.55vw, 24px);
-  letter-spacing: -0.01em;
-  line-height: 1.35;
+  margin-top: 6px;
+  font-size: 17px;
 }
+
+/* ---------- Choosing and buying ---------- */
 
 .sizes {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
-  margin-top: 34px;
+  margin-top: 16px;
+}
+
+.sizes button,
+.options button {
+  border-radius: var(--round);
+  box-shadow: inset 0 0 0 var(--thick) var(--ink);
+  transition: background-color 160ms ease, color 160ms ease, transform 160ms var(--ease-out);
 }
 
 .sizes button {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
   min-height: 56px;
-  padding: 0 18px;
-  border-radius: 12px;
-  color: var(--muted);
-  box-shadow: inset 0 0 0 1px var(--btn-line);
-  white-space: nowrap;
-  transition: box-shadow 160ms ease, color 160ms ease, transform 160ms var(--ease-out);
+  padding: 0 16px;
+  font-weight: 600;
 }
 
-.sizes button strong {
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
+.sizes strong,
+.options strong {
+  font-weight: 800;
+  font-stretch: 112%;
 }
 
-.sizes button[aria-pressed="true"] {
-  color: var(--ink);
-  box-shadow: inset 0 0 0 2.5px var(--ink);
+.sizes button[aria-pressed="true"],
+.options button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--bg);
 }
 
-.sizes button:active:not(:disabled) {
+.sizes button:active,
+.options button:active {
   transform: scale(0.98);
-}
-
-.sizes button:disabled {
-  cursor: default;
 }
 
 .actions {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: 1.5fr 1fr;
   gap: 10px;
   margin-top: 10px;
 }
 
-.actions :global(.quiet-btn) {
-  padding-inline: 22px;
+.actions button {
+  padding-inline: 12px;
 }
 
-.dims,
-.delivery,
 .notice {
-  font-size: 15px;
-  line-height: 1.4;
+  margin-top: 12px;
+  font-weight: 600;
 }
 
 .dims {
-  margin-top: 18px;
-  color: var(--muted);
-}
-
-.notice {
   margin-top: 14px;
+  font-size: 15px;
 }
 
 .delivery {
-  display: inline-block;
-  margin-top: 4px;
-  padding-block: 4px;
+  justify-self: start;
+  padding-block: 3px;
+  font-size: 15px;
   text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
   text-underline-offset: 4px;
 }
 
-/* ---------- What arrives, beside the corner of a real frame ---------- */
+/* ---------- The bar from the poster, filling up ---------- */
 
-.craft {
-  position: relative;
-  overflow: hidden;
+.stuck {
+  display: grid;
+  gap: 44px;
+  padding: clamp(80px, 13vw, 200px) var(--right) clamp(80px, 11vw, 170px) var(--left);
 }
 
-.corner img {
+.stuck h2 {
+  font-size: clamp(64px, 20.5vw, 210px);
+  letter-spacing: -0.045em;
+  line-height: 0.86;
+  text-wrap: wrap;
+}
+
+.stuck p {
+  max-width: 27ch;
+  margin-top: 28px;
+  font-size: clamp(20px, 1.9vw, 29px);
+  line-height: 1.32;
+  letter-spacing: -0.012em;
+}
+
+.stuck svg {
+  justify-self: center;
+  width: auto;
+  height: min(128vw, 78svh);
+  max-width: 100%;
+}
+
+/* ---------- A room, edge to edge ---------- */
+
+.room {
+  margin: 0;
+}
+
+.room img,
+.craft img {
+  display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 4 / 5;
+}
+
+.room img {
+  max-height: 94svh;
   object-fit: cover;
 }
 
-/* Every picture on this page rises out of the black and sinks back into it. */
-.corner::after,
-.pile::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(#000, transparent 18%);
-  pointer-events: none;
+.room figcaption {
+  padding: 18px var(--right) 0 var(--left);
+  font-size: clamp(18px, 1.5vw, 23px);
 }
 
-.corner {
-  position: relative;
+/* ---------- What arrives ---------- */
+
+.craft {
+  display: grid;
+  gap: 40px;
+  padding-top: clamp(80px, 11vw, 170px);
 }
 
-.corner::after {
-  background: linear-gradient(#000, transparent 16%, transparent 52%, #000);
+.craft img {
+  aspect-ratio: 5 / 4;
+  object-fit: cover;
+  object-position: 34% 50%;
 }
 
-.door {
-  position: relative;
-  margin-top: -58px;
-  padding: 0 var(--right) 0 var(--left);
+.craft > div {
+  padding-inline: var(--left) var(--right);
 }
 
-.door h2,
-.details h2 {
-  font-size: clamp(27px, 3.6vw, 56px);
+.craft h2,
+.choose h2 {
+  font-size: clamp(34px, 4.4vw, 72px);
 }
 
 .facts {
   display: grid;
-  gap: 26px;
-  margin: 30px 0 14px;
+  gap: 24px 48px;
+  margin: 36px 0 0;
 }
 
 .facts dt {
-  font-size: 20px;
-  font-weight: 650;
+  font-weight: 800;
   font-stretch: 112%;
+  font-size: 19px;
   letter-spacing: -0.02em;
 }
 
 .facts dd {
-  max-width: 36ch;
-  margin: 5px 0 0;
-  color: var(--muted);
-  line-height: 1.45;
-  text-wrap: pretty;
+  margin: 4px 0 0;
+  max-width: 40ch;
 }
 
-/* ---------- Close-ups: a strip to swipe on phones, a wall of them on computers ---------- */
-
-.details {
-  padding-top: clamp(72px, 9vw, 150px);
+.whole {
+  white-space: nowrap;
 }
 
-.details header {
-  padding: 0 var(--right) 0 var(--left);
-}
-
-.details header p {
-  max-width: 44ch;
-  margin-top: 14px;
-  color: var(--muted);
-  font-size: clamp(17px, 1.4vw, 21px);
-  text-wrap: pretty;
-}
-
-.shots {
-  display: flex;
-  gap: 12px;
-  margin: 28px 0 0;
-  padding: 0 var(--right) 0 var(--left);
-  list-style: none;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  scroll-padding-inline: var(--left);
-  scrollbar-width: none;
-}
-
-.shots::-webkit-scrollbar {
-  display: none;
-}
-
-.shots li {
-  flex: 0 0 min(82vw, 520px);
-  scroll-snap-align: start;
-}
-
-.shots figure {
-  margin: 0;
-}
-
-.shots img {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 4 / 5;
-  object-fit: cover;
-  border-radius: 14px;
-}
-
-.shots figcaption {
-  padding-top: 12px;
-  font-weight: 560;
-  letter-spacing: -0.01em;
-}
-
-@media (min-width: 900px) {
-  .corner img {
-    aspect-ratio: 16 / 9;
-    max-height: 100svh;
-  }
-
-  .corner::after {
-    background:
-      linear-gradient(#000, transparent 18%, transparent 78%, #000),
-      linear-gradient(90deg, rgb(0 0 0 / 88%) 22%, transparent 62%);
-  }
-
-  .door {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    align-content: center;
-    justify-items: start;
-    margin: 0;
-  }
-
-  /* Stays on the bare wall, clear of the bright notes. */
-  .door h2 {
-    max-width: 37vw;
-    text-wrap: balance;
-  }
-
-  .facts {
-    grid-template-columns: repeat(2, minmax(0, 17vw));
-    gap: clamp(22px, 2.6vw, 44px) clamp(28px, 3vw, 56px);
-    margin: clamp(28px, 3.4vw, 60px) 0 clamp(14px, 1.8vw, 30px);
-  }
-
-  .facts dt {
-    font-size: clamp(19px, 1.5vw, 25px);
-  }
-
-  .facts dd {
-    font-size: clamp(16px, 1.15vw, 19px);
-  }
-
-  .shots {
-    display: grid;
-    grid-template-columns: 7fr 5fr;
-    gap: clamp(26px, 2.6vw, 44px) 14px;
-    overflow: visible;
-  }
-
-  .shots img {
-    height: 36vw;
-    aspect-ratio: auto;
-  }
-
-  .shots li:nth-child(3) {
-    order: 4;
-  }
-
-  .shots li:nth-child(4) {
-    order: 3;
-  }
+.facts a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 /* ---------- Sizes, over the same sofa ---------- */
 
 .guide {
-  position: relative;
-  padding-top: clamp(64px, 8vw, 130px);
+  display: grid;
+  gap: 34px;
+  padding-top: clamp(80px, 11vw, 170px);
 }
 
 .sofa {
   position: relative;
   overflow: hidden;
+  color: #fff;
 }
 
 /* The whole picture, so the measuring lines stay put when a short screen trims the bottom of it. */
 .view {
   position: relative;
-  aspect-ratio: 2400 / 1659;
+  aspect-ratio: 1100 / 1390;
 }
 
 .hung {
   /* Where the print hangs in the picture, as shares of it. */
-  --w: 14.7%;
+  --w: 26.9%;
   --h: 29.8%;
   position: absolute;
   inset: 0;
@@ -348,7 +243,7 @@
 }
 
 .hung[data-size="a4"] {
-  --w: 6.2%;
+  --w: 11.3%;
   --h: 12.8%;
 }
 
@@ -362,36 +257,23 @@
   object-fit: cover;
 }
 
-.sofa::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(#000, transparent 16%, transparent 80%, #000);
-  pointer-events: none;
-}
-
 .across,
 .down {
   position: absolute;
   z-index: 1;
   display: grid;
   place-items: center;
-  font-size: clamp(14px, 1.3vw, 19px);
-}
-
-/* Measuring lines, like the ones on a builder's drawing. */
-.across,
-.down {
+  font-size: clamp(14px, 1.2vw, 18px);
   white-space: nowrap;
 }
 
-/* A dark plate, because the lamp makes this part of the wall bright. */
 .across b,
 .down b {
   padding: 3px 9px;
   border-radius: 6px;
-  background: rgb(0 0 0 / 92%);
-  font-weight: 550;
+  background: var(--bg);
+  color: var(--ink);
+  font-weight: 700;
   line-height: 1.3;
 }
 
@@ -401,7 +283,7 @@
   width: var(--w);
   height: 42px;
   padding-bottom: 12px;
-  background: linear-gradient(currentColor, currentColor) 50% calc(100% - 3px) / 100% 1.5px no-repeat;
+  background: linear-gradient(currentColor, currentColor) 50% calc(100% - 3px) / 100% 2px no-repeat;
   transform: translateY(-62%);
 }
 
@@ -411,86 +293,83 @@
   height: var(--h);
   justify-items: start;
   padding-left: 10px;
-  background: linear-gradient(currentColor, currentColor) 0 50% / 1.5px 100% no-repeat;
+  background: linear-gradient(currentColor, currentColor) 0 50% / 2px 100% no-repeat;
 }
 
 .choose {
   display: grid;
-  gap: 26px;
-  padding: 0 var(--right) clamp(64px, 9vw, 130px) var(--left);
-}
-
-.choose h2 {
-  font-size: clamp(27px, 3.6vw, 56px);
+  gap: 22px;
+  align-content: center;
+  padding-inline: var(--left) var(--right);
 }
 
 .options {
   display: grid;
-  grid-template-columns: 1fr 1fr;
   gap: 10px;
 }
 
 .options button {
   display: grid;
-  gap: 3px;
-  padding: 18px;
-  border-radius: 12px;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0 16px;
+  min-height: 74px;
+  padding: 10px 20px;
   text-align: left;
-  color: var(--muted);
-  box-shadow: inset 0 0 0 1px var(--btn-line);
-  transition: box-shadow 160ms ease, color 160ms ease, transform 160ms var(--ease-out);
 }
 
 .options strong {
-  font-size: 20px;
-  font-weight: 650;
-  letter-spacing: -0.02em;
+  font-size: 19px;
 }
 
-.options button[aria-pressed="true"] {
-  color: var(--ink);
-  box-shadow: inset 0 0 0 2.5px var(--ink);
-}
-
-.options button:active:not(:disabled) {
-  transform: scale(0.98);
-}
-
-.wallView {
-  display: grid;
-  justify-items: start;
-  gap: 12px;
+.options span:last-child {
+  grid-area: 1 / 2 / 3 / 3;
+  font-size: 22px;
+  font-weight: 800;
+  font-stretch: 112%;
 }
 
 .wallView p,
-.phoneCode p {
-  max-width: 34ch;
+.phoneCode p,
+.note {
   color: var(--muted);
   font-size: 15px;
 }
 
-.phoneCode {
-  display: none;
+.wallView p {
+  margin-top: 10px;
 }
 
-/* It sits on the lit part of the wall, so it needs the brighter white */
+.phoneCode {
+  display: none;
+  align-items: center;
+  gap: 18px;
+}
+
+.phoneCode svg {
+  flex: none;
+  width: 104px;
+  height: 104px;
+}
+
 .phoneCode p {
-  color: var(--ink);
+  max-width: 30ch;
 }
 
 .more {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0 28px;
+  gap: 4px 26px;
 }
 
-.more > a {
+.more a,
+.more button {
   display: inline-flex;
   align-items: center;
   min-height: 48px;
   text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
   text-underline-offset: 4px;
 }
 
@@ -498,359 +377,214 @@
   margin: 0;
 }
 
-@media (max-width: 899px) and (orientation: portrait) {
-  .view {
-    aspect-ratio: 1100 / 1390;
-  }
-
-  .hung {
-    --w: 26.9%;
-  }
-
-  .hung[data-size="a4"] {
-    --w: 11.3%;
-  }
-}
-
-/* On wide screens the choice sits on the bare wall beside the print. */
-@media (min-width: 900px) {
-  .sofa {
-    max-height: calc(100svh - var(--header));
-  }
-
-  .sofa::after {
-    background:
-      linear-gradient(#000, transparent 14%, transparent 84%, #000),
-      linear-gradient(90deg, rgb(0 0 0 / 70%) 8%, transparent 40%, transparent 62%, rgb(0 0 0 / 60%) 94%);
-  }
-
-  .choose {
-    position: absolute;
-    inset: 0;
-    grid-template-columns: 35vw 19vw;
-    grid-template-rows: auto auto 1fr;
-    justify-content: space-between;
-    gap: 28px 0;
-    padding-block: clamp(70px, 8.4vw, 150px) 0;
-  }
-
-  .choose h2 {
-    grid-column: 1;
-    font-size: clamp(30px, 4vw, 62px);
-  }
-
-  .options {
-    grid-column: 1;
-    max-width: 440px;
-  }
-
-  .wallView,
-  .more,
-  .guideAlert {
-    grid-column: 1;
-    align-self: start;
-  }
-
-  .phoneCode {
-    grid-area: 1 / 2 / span 3;
-    align-self: start;
-  }
-}
-
-@media (min-width: 900px) and (hover: hover) {
-  .phoneCode {
-    display: grid;
-    gap: 16px;
-  }
-
-  .phoneCode svg {
-    width: 124px;
-    border-radius: 8px;
-  }
-}
-
-/* ---------- Rooms ---------- */
-
-.rooms {
-  display: grid;
-  gap: 12px;
-}
-
-.rooms figure {
-  position: relative;
-  margin: 0;
-  overflow: hidden;
-}
-
-.rooms img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.study {
-  height: min(118vw, 88svh);
-}
-
-.study picture,
-.study img {
-  height: 100%;
-}
-
-.study img {
-  object-position: 52% 50%;
-}
-
-.study::before {
-  content: "";
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-  background: linear-gradient(#000, transparent 24%);
-  pointer-events: none;
-}
-
-.study figcaption {
-  position: absolute;
-  inset: auto 0 0;
-  padding: 120px var(--right) 28px var(--left);
-  background: linear-gradient(transparent, rgb(0 0 0 / 82%));
-}
-
-.study h2 {
-  font-size: clamp(27px, 4.4vw, 72px);
-}
-
-.study p {
-  margin-top: 10px;
-  font-size: clamp(17px, 1.5vw, 21px);
-}
-
-.desk figcaption,
-.hall figcaption {
-  padding: 14px var(--right) 26px var(--left);
-  font-size: 18px;
-  font-weight: 560;
-  letter-spacing: -0.01em;
-}
-
-.note {
-  padding: 0 var(--right) 0 var(--left);
-  color: var(--muted);
-  font-size: 14px;
-}
-
-@media (min-width: 900px) {
-  .rooms {
-    grid-template-columns: 58fr 42fr;
-    gap: 0 12px;
-  }
-
-  .study {
-    grid-column: 1 / -1;
-    height: min(64vw, 100svh - var(--header));
-    margin-bottom: 12px !important;
-  }
-
-  .desk picture,
-  .hall picture {
-    display: block;
-    height: 42vw;
-  }
-
-  .hall figcaption {
-    padding-left: 0;
-  }
-
-  .note {
-    grid-column: 1 / -1;
-  }
-}
-
-/* ---------- The end: the bar hangs in the dark over the money, and the page's last words sit in the same picture ---------- */
+/* ---------- The end of the page ---------- */
 
 .close {
-  position: relative;
-  display: grid;
-  margin-bottom: calc(-1 * var(--foot, 0px));
-  overflow: hidden;
+  margin-top: clamp(90px, 12vw, 180px);
+  padding: clamp(72px, 10vw, 150px) var(--right) clamp(48px, 6vw, 90px) var(--left);
 }
 
 .closing {
-  position: relative;
-  z-index: 1;
   display: grid;
-  gap: clamp(24px, 3vw, 44px);
-  padding: clamp(96px, 12vw, 190px) var(--right) 0 var(--left);
 }
 
-.closing h2 {
-  font-size: clamp(30px, 6.1vw, 112px);
+.close h2 {
+  font-size: clamp(42px, 8.4vw, 128px);
+  line-height: 0.92;
 }
 
-.closing .big {
-  --thick: clamp(3px, 0.42vw, 6px);
-  height: clamp(44px, 7vw, 108px);
-  --round: clamp(12px, 1.9vw, 30px);
-  overflow: visible;
-  box-shadow:
-    inset 0 0 0 var(--thick) var(--led),
-    0 0 clamp(26px, 4vw, 70px) rgb(206 220 255 / 26%);
+.big {
+  max-width: 1240px;
+  height: clamp(54px, 7vw, 100px);
+  margin-top: clamp(30px, 4vw, 56px);
 }
 
-.closing .big i {
-  border-radius: var(--round);
-}
-
-/* Light from the full part of the bar, spilling on to the dark above and below it. */
-.closing .big::before {
-  content: "";
-  position: absolute;
-  inset: -130% -6% -170% -8%;
-  background: radial-gradient(closest-side, rgb(206 220 255 / 26%), transparent);
-  transform: scaleX(0.7);
-  transform-origin: 0 50%;
-  pointer-events: none;
-}
-
-.closing .order {
-  position: relative;
+.close .order {
   width: min(100%, 560px);
+  padding: 14px 0 0;
 }
 
-.closing .sizes {
-  margin-top: 0;
-}
-
-.pile {
-  position: relative;
-  margin-top: clamp(-100px, -6vw, -56px);
-}
-
-.pile img {
-  width: 100%;
-  height: auto;
-  min-height: 62svh;
-  object-fit: cover;
-}
-
-.pile::after {
-  background:
-    linear-gradient(transparent calc(100% - var(--foot, 0px) - 220px), rgb(0 0 0 / 88%) calc(100% - var(--foot, 0px)), #000),
-    linear-gradient(#000, transparent 34%);
-}
-
-/* ---------- Buy bar ---------- */
+/* ---------- The bar that follows you down ---------- */
 
 .sticky {
   position: fixed;
-  z-index: 23;
+  z-index: 20;
   inset: auto 0 0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 16px;
+  gap: 0 18px;
+  min-height: var(--sticky-buy-bar);
   padding: 10px var(--right) calc(10px + var(--safe-bottom)) var(--left);
-  background: linear-gradient(rgb(26 30 39), rgb(6 7 10));
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 22%), 0 -22px 40px rgb(0 0 0 / 45%);
-  /* Parked off the screen but already drawn, because drawing it for the first time mid-scroll cost a tenth of a second. `inert` keeps it out of reach. */
-  transform: translateY(calc(100% + 160px));
-  transition: transform 260ms var(--ease-drawer);
+  border-top: var(--thick) solid var(--ink);
+  background: var(--bg);
+  transform: translateY(101%);
+  visibility: hidden;
+  transition: transform 260ms var(--ease-out), visibility 0s 260ms;
 }
 
 .sticky[data-visible="true"] {
   transform: none;
-  transition: transform 360ms var(--ease-drawer);
+  visibility: visible;
+  transition: transform 320ms var(--ease-out), visibility 0s;
 }
 
-.sticky p {
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
+.sticky > p:first-child {
+  font-weight: 800;
+  font-stretch: 112%;
+  letter-spacing: -0.02em;
+}
+
+.sticky :global(.cta) {
+  min-height: 52px;
 }
 
 .sticky :global(.alert) {
   flex-basis: 100%;
-  margin: 0;
+  margin: 8px 0 0;
+}
+
+@media (min-width: 700px) {
+  .facts {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Sideways phones: the picture and the order share the short screen. */
+@media (max-width: 899px) and (orientation: landscape) {
+  .hero {
+    grid-template: 1fr / 1fr 1.1fr;
+  }
+
+  .order h1 {
+    font-size: 4.2vw;
+  }
+
+  .view {
+    aspect-ratio: 2400 / 1659;
+  }
+
+  .hung {
+    --w: 14.7%;
+  }
+
+  .hung[data-size="a4"] {
+    --w: 6.2%;
+  }
 }
 
 @media (min-width: 900px) {
-  .sticky {
-    inset: auto max(24px, var(--safe-right)) max(24px, var(--safe-bottom)) auto;
-    gap: 8px 26px;
-    padding: 10px 10px 10px 26px;
-    border-radius: 18px;
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 26%), inset 0 0 0 1px rgb(255 255 255 / 12%), 0 18px 50px rgb(0 0 0 / 55%);
-    transform: translateY(calc(100% + 80px));
+  .hero {
+    grid-template: 1fr / minmax(0, 1fr) clamp(420px, 36vw, 720px);
+    min-height: min(calc(100svh - var(--header)), 62vw);
   }
 
-  .sticky :global(.alert) {
-    padding-bottom: 6px;
+  .wall > picture img {
+    object-position: 50% 30%;
   }
-}
 
-/* ---------- Phones held upright: everything needed to buy fits the first screen ---------- */
+  .order {
+    padding: 32px var(--right) 32px clamp(32px, 3.4vw, 64px);
+  }
 
-@media (max-width: 899px) and (orientation: portrait) {
   .order h1 {
-    font-size: min(7.05vw, 36px);
-    white-space: nowrap;
+    font-size: clamp(42px, 4.35vw, 88px);
+    line-height: 0.94;
   }
 
   .lead {
-    margin-top: 8px;
-    font-size: min(4.3vw, 19px);
+    margin-top: 18px;
+    font-size: clamp(18px, 1.4vw, 23px);
   }
 
-  .sizes {
-    margin-top: 16px;
-  }
-
-  .sizes button {
-    min-height: 50px;
-    padding-inline: 14px;
-    font-size: 16px;
-  }
-
-  .actions {
-    margin-top: 8px;
-  }
-
-  .actions :global(.cta),
-  .actions :global(.quiet-btn) {
-    min-height: 54px;
+  .hero .sizes {
+    margin-top: clamp(28px, 4.4vh, 56px);
   }
 
   .dims {
-    margin-top: 10px;
-    font-size: 14px;
+    margin-top: 20px;
   }
 
-  .delivery {
-    margin-top: 0;
-    font-size: 14px;
+  .stuck {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 5vw;
+  }
+
+  .stuck h2 {
+    font-size: clamp(80px, 12.4vw, 260px);
+  }
+
+  .stuck svg {
+    height: min(80svh, 58vw);
+    margin-right: 5vw;
+  }
+
+  .craft {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 0;
+  }
+
+  .craft > div {
+    padding-left: clamp(40px, 5vw, 96px);
+  }
+
+  .guide {
+    grid-template-columns: minmax(0, 1fr) clamp(400px, 34vw, 640px);
+    align-items: center;
+    gap: 0;
+  }
+
+  .view {
+    aspect-ratio: 1.12;
+  }
+
+  /* The picture is cropped at the sides here, so the print takes a bigger share of the width. */
+  .hung {
+    --w: 19%;
+  }
+
+  .hung[data-size="a4"] {
+    --w: 8%;
+  }
+
+  .choose {
+    padding-left: clamp(36px, 4vw, 76px);
+  }
+
+  .sticky {
+    justify-content: flex-end;
+    gap: 0 28px;
   }
 }
 
-@media (max-height: 520px) and (orientation: landscape) {
-  .order h1 {
-    font-size: 28px;
+/* Only where there is a phone to point at the screen. */
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+  .phoneCode {
+    display: flex;
   }
+}
 
-  .lead,
-  .sizes {
-    margin-top: 8px;
-  }
-
-  .dims {
-    margin-top: 8px;
+@media (hover: hover) and (pointer: fine) {
+  .sizes button[aria-pressed="false"]:hover,
+  .options button[aria-pressed="false"]:hover {
+    background: var(--surface);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .hung,
   .sticky,
-  .sticky[data-visible="true"] {
+  .sticky[data-visible="true"],
+  .sizes button,
+  .options button {
     transition: none;
+  }
+
+  .sizes button:active,
+  .options button:active {
+    transform: none;
   }
 }

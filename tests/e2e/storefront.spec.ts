@@ -1,10 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
-import { cameraAt, project, REELS } from "../../src/lib/flight";
 
-async function openGallery(page: Page, still = false) {
+async function openGallery(page: Page) {
   await page.goto("/");
   await expect(page.getByTestId("buy-now")).toBeInViewport({ ratio: 1 });
-  if (!still) await expect(page.getByTestId("dive")).toHaveAttribute("data-live", "true");
 }
 
 /** Waits for the bag to slide away, as a person would. Clicking through it makes Playwright scroll the page. */
@@ -49,7 +47,6 @@ test.describe("storefront", () => {
       await expect(page.locator("#size-guide")).toContainText(words);
     }
     await expect(page.getByTestId("details-specs")).toContainText("Matte black wood, 20 mm wide");
-    await expect(page.getByTestId("details-specs")).toContainText("It doesn’t light up");
     await expect(page.getByTestId("details-specs")).toContainText("3–5 working days");
     await expect(page.getByTestId("size-drawing")).toHaveAttribute("data-size", "50x70");
     await expect(page.getByTestId("dimension-indicator")).toContainText("50 × 70 cm");
@@ -201,7 +198,7 @@ test.describe("storefront", () => {
 
   test("closing controls and bag share the selected size with reduced motion", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await openGallery(page, true);
+    await openGallery(page);
     await page.getByTestId("size-a4").click();
     await expect(page.getByTestId("final-size-a4")).toHaveAttribute("aria-pressed", "true");
     await page.getByTestId("final-size-50x70").click();
@@ -224,12 +221,12 @@ test.describe("storefront", () => {
     await expect(heroBuy).toBeInViewport();
     await expect(sticky).not.toBeInViewport();
 
-    await page.evaluate(() => scrollTo({ top: innerHeight * 0.9, behavior: "instant" }));
+    await page.evaluate(() => scrollTo({ top: innerHeight * 1.1, behavior: "instant" }));
     await expect(sticky).toBeInViewport({ ratio: 1 });
     await expect(floatingBuy).toBeEnabled();
     await expect(sticky).toContainText("Large, £169");
     // The two sets of buttons never compete.
-    await expect(heroBuy).toBeHidden();
+    await expect(heroBuy).not.toBeInViewport();
 
     await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
     await expect(heroBuy).toBeInViewport();
@@ -298,18 +295,11 @@ test.describe("storefront", () => {
 
   test("the print itself is the enlarge button", async ({ page }) => {
     await openGallery(page);
-    // Where the renderer's own camera sees the glass, laid over the first picture.
-    const wall = (await page.locator("[data-testid='dive'] img[alt^='Millionaire Loading']").first().boundingBox())!;
-    const cut = wall.width > wall.height ? "wide" : "tall";
-    const [from, till] = ([[-1.5, -0.655, 4.2293], [1.5, -0.655, 0]] as [number, number, number][]).map((point) => project(cameraAt(cut, 0), point, REELS[cut].aspect));
-    const glass = { x: wall.x + from.x * wall.width, y: wall.y + from.y * wall.height, right: wall.x + till.x * wall.width, bottom: wall.y + till.y * wall.height };
+    const wall = (await page.getByTestId("product-hero").locator("img").first().boundingBox())!;
     const enlarge = (await page.getByRole("button", { name: "Enlarge artwork" }).boundingBox())!;
-    const spare = [glass.x - enlarge.x, glass.y - enlarge.y, enlarge.x + enlarge.width - glass.right, enlarge.y + enlarge.height - glass.bottom];
-    for (const gap of spare) {
-      expect(gap).toBeGreaterThan(0);
-      expect(gap).toBeLessThan(enlarge.width * 0.09);
-    }
-    expect(glass.right - glass.x).toBeGreaterThan(120);
+    expect(enlarge).toEqual(wall);
+    expect(wall.width).toBeGreaterThan(300);
+    expect(wall.height).toBeGreaterThan(230);
   });
 
   test("the full-screen artwork zooms and closes with Escape", async ({ page }) => {
@@ -339,14 +329,13 @@ test.describe("storefront", () => {
     await page.goto("/?size=A4");
     await expect(page.getByTestId("size-a4")).toHaveAttribute("aria-pressed", "true");
     await page.goto("/?size=poster");
-    await expect(page.getByTestId("dive")).toHaveAttribute("data-live", "true");
     await expect(page.getByTestId("size-50x70")).toHaveAttribute("aria-pressed", "true");
   });
 
   test("questions open, close, and lead to the returns page", async ({ page }) => {
     await page.goto("/");
     const questions = page.getByTestId("questions");
-    await expect(questions.locator("details")).toHaveCount(9);
+    await expect(questions.locator("details")).toHaveCount(6);
     await expect(questions).toContainText("Allow 3–5 working days.");
     const answer = questions.getByText("You have 14 days from delivery to cancel for any reason.");
     await expect(answer).toBeHidden();
@@ -504,7 +493,7 @@ test.describe("trust, legal, and technical pages", () => {
     expect(health.ok()).toBeTruthy();
     expect(await health.json()).toEqual({ ok: true });
 
-    const image = await page.request.get("/images/real/millionaire-loading-640.avif");
+    const image = await page.request.get("/images/stack/millionaire-loading-640.avif");
     expect(image.ok()).toBeTruthy();
     expect(image.headers()["cache-control"]).toContain("max-age=31536000");
     expect(image.headers()["cache-control"]).toContain("immutable");

@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, canonicalUrl, isSearchIndexable } from "@/lib/site";
 
 const OG_IMAGE = {
-  url: "/images/real/og.jpg",
+  url: "/images/stack/og.jpg",
   width: 1200,
   height: 630,
-  alt: "Millionaire Loading, framed, on a dark concrete wall",
+  alt: "Millionaire Loading, framed, on a dark wall under one lamp",
 };
 
 export function pageMetadata({
@@ -38,7 +38,7 @@ export function pageMetadata({
       card: "summary_large_image",
       title: fullTitle,
       description,
-      images: ["/images/real/og.jpg"],
+      images: ["/images/stack/og.jpg"],
     },
   };
 }

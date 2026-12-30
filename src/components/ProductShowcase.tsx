@@ -3,32 +3,25 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ReactNode, type Ref } from "react";
 import ArrivalDate from "@/components/ArrivalDate";
+import ArtworkViewer from "@/components/ArtworkViewer";
 import { useBag } from "@/components/BagProvider";
-import Dive from "@/components/Dive";
 import LoadBar from "@/components/LoadBar";
 import Photo from "@/components/Photo";
 import ShareButton from "@/components/ShareButton";
-import TurnView from "@/components/TurnView";
+import Stack from "@/components/Stack";
 import WallView from "@/components/WallView";
 import { PRODUCT } from "@/lib/artworks";
 import { checkout } from "@/lib/client-checkout";
 import { DEFAULT_FINISH_ID } from "@/lib/finishes";
 import { haptic } from "@/lib/haptics";
 import { formatGBP } from "@/lib/pricing";
-import { DELIVERY_TIME } from "@/lib/site";
+import { DELIVERY_TIME, RETURN_DAYS } from "@/lib/site";
 import { noteStep } from "@/lib/steps";
 import { DEFAULT_SIZE_ID, formatDimensions, getSize, isSizeId, normalizeSizeId, SIZES, type SizeId } from "@/lib/sizes";
 import styles from "./ProductShowcase.module.css";
 
 type BuySource = "hero" | "guide" | "sticky" | "final";
 
-const DETAIL_WIDTHS = [900, 1800];
-const DETAILS = [
-  { name: "detail-gold", caption: "Sand-blasted gold with a mirror rim", alt: "The gold bar up close, its raised lettering polished bright" },
-  { name: "detail-slide", caption: "Our name, engraved in the slide", alt: "The pistol’s black steel slide with Noir Vault engraved along it" },
-  { name: "detail-notes", caption: "Every note creased its own way", alt: "Loose hundred-dollar-style notes heaped up, their corners curling" },
-  { name: "detail-bar", caption: "The exact spot it gets stuck", alt: "The end of the white loading bar at 63%, glowing over black honeycomb" },
-] as const;
 const SIZE_NAMES: Record<SizeId, string> = { a4: "Small A4", "50x70": "Large" };
 type Controls = {
   sizeId: SizeId;
@@ -110,7 +103,6 @@ function PurchaseControls({
 export default function ProductShowcase({ questions, phoneCode }: { questions: ReactNode; phoneCode: ReactNode }) {
   const [sizeId, setSizeId] = useState<SizeId>(DEFAULT_SIZE_ID);
   const [buying, setBuying] = useState(false);
-  const [orderGone, setOrderGone] = useState(false);
   const [pastHero, setPastHero] = useState(false);
   const [nearClose, setNearClose] = useState(false);
   const [atEnd, setAtEnd] = useState(false);
@@ -196,84 +188,93 @@ export default function ProductShowcase({ questions, phoneCode }: { questions: R
     };
   }, []);
 
-  const sticky = (pastHero || orderGone) && !nearClose;
+  const sticky = pastHero && !nearClose;
 
   return (
     <>
-      <LoadBar className={styles.progress} />
-      <section id="product" aria-labelledby="print-title" data-testid="product-hero">
-        <Dive onHidden={setOrderGone}>
-          <div className={styles.order} data-testid="buy-dock">
-            <h1 id="print-title">{PRODUCT.name}</h1>
-            <p className={styles.lead}>The bar stops at 63%. The rest is on you.</p>
-            <PurchaseControls
-              {...controls}
-              buyRef={heroBuy}
-              error={error?.source === "hero" ? error.message : undefined}
-              notice={cancelled ? "Checkout closed. You haven’t been charged." : undefined}
-            >
-              <span data-testid="dimension-indicator">{formatDimensions(size, PRODUCT.orientation)}</span> art print, framed in
-              matte black wood
-            </PurchaseControls>
-          </div>
-        </Dive>
+      <section id="product" className={styles.hero} aria-labelledby="print-title" data-testid="product-hero">
+        <div className={styles.wall}>
+          <Photo
+            name="desk"
+            priority
+            width={2400}
+            height={2000}
+            sizes="(max-width: 899px) 100vw, 64vw"
+            alt={`${PRODUCT.alt} It hangs in a black frame on a dark wall, under one lamp.`}
+          />
+          <ArtworkViewer />
+        </div>
+        <div className={styles.order} data-testid="buy-dock">
+          <h1 id="print-title">{PRODUCT.name}</h1>
+          <p className={styles.lead}>The bar stops at 63%. The rest is on you.</p>
+          <PurchaseControls
+            {...controls}
+            buyRef={heroBuy}
+            error={error?.source === "hero" ? error.message : undefined}
+            notice={cancelled ? "Checkout closed. You haven’t been charged." : undefined}
+          >
+            <span data-testid="dimension-indicator">{formatDimensions(size, PRODUCT.orientation)}</span> art print, framed in
+            matte black wood
+          </PurchaseControls>
+        </div>
       </section>
 
-      <section id="craft" className={`${styles.craft} night`} data-testid="details-specs" aria-labelledby="craft-title">
-        <div className={styles.corner}>
-          <Photo
-            name="corner"
-            tall
-            width={2400}
-            height={1350}
-            sizes="100vw"
-            alt="A corner of the frame up close: brushed black wood, with the printed notes sharp behind clear acrylic"
-          />
+      <section className={styles.stuck} aria-labelledby="stuck-title">
+        <div>
+          <h2 id="stuck-title">Stuck at 63%</h2>
+          <p>Eight straps in, one still falling. It’s a picture of being nearly there, for people who mean to finish.</p>
         </div>
-        <div className={styles.door}>
+        <Stack />
+      </section>
+
+      <figure className={styles.room}>
+        <Photo
+          name="bed"
+          tall
+          width={2400}
+          height={1323}
+          sizes="100vw"
+          alt="The print over a bed at night, in blue light, with a small brass lamp above it"
+        />
+        <figcaption>One small lamp, and it runs the room.</figcaption>
+      </figure>
+
+      <section id="craft" className={styles.craft} data-testid="details-specs" aria-labelledby="craft-title">
+        <Photo
+          name="corner"
+          width={2400}
+          height={1350}
+          sizes="(max-width: 899px) 100vw, 50vw"
+          alt="A corner of the frame up close: black wood, clear acrylic, and the heavy black lettering behind it"
+        />
+        <div>
           <h2 id="craft-title">What turns up at your door</h2>
           <dl className={styles.facts}>
             <div>
               <dt>The print</dt>
-              <dd>Archival pigment ink on fine-art paper. It’s flat: all the depth is in the picture.</dd>
+              <dd>Our own design in black, red and off-white. Archival pigment ink on fine-art paper.</dd>
             </div>
             <div>
               <dt>The frame</dt>
               <dd>Matte black wood, 20&nbsp;mm wide, with a clear acrylic front. It arrives ready to hang.</dd>
             </div>
             <div>
-              <dt>The glow</dt>
-              <dd>Printed, not wired. It doesn’t light up, so there’s nothing to plug in.</dd>
-            </div>
-            <div>
               <dt>The wait</dt>
               <dd>
-                Framed to order in the UK. Allow {DELIVERY_TIME}, tracked, and free to the UK mainland.
+                Framed to order in the UK. Allow <span className={styles.whole}>{DELIVERY_TIME}</span>, tracked, and free to the UK mainland.
+              </dd>
+            </div>
+            <div>
+              <dt>The way back</dt>
+              <dd>
+                You have {RETURN_DAYS} days from delivery to change your mind. <Link href="/returns">How returns work</Link>
               </dd>
             </div>
           </dl>
-          <TurnView />
         </div>
       </section>
 
-      <section className={`${styles.details} night`} aria-labelledby="details-title">
-        <header>
-          <h2 id="details-title">Get closer</h2>
-          <p>We built and lit the whole scene in 3D. The print itself is flat, and these are details from it.</p>
-        </header>
-        <ul className={styles.shots} tabIndex={0} aria-label="Close-ups of the artwork">
-          {DETAILS.map(({ name, alt, caption }) => (
-            <li key={name}>
-              <figure>
-                <Photo name={name} width={1800} height={1440} widths={DETAIL_WIDTHS} sizes="(max-width: 899px) 82vw, 56vw" alt={alt} />
-                <figcaption>{caption}</figcaption>
-              </figure>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section id="size-guide" className={`${styles.guide} night`} aria-labelledby="size-title">
+      <section id="size-guide" className={styles.guide} aria-labelledby="size-title">
         <div className={styles.sofa} data-testid="size-drawing" data-size={sizeId}>
           <div className={styles.view}>
             {(["50x70", "a4"] as const).map((id) => (
@@ -284,7 +285,7 @@ export default function ProductShowcase({ questions, phoneCode }: { questions: R
                   width={2400}
                   height={1659}
                   widths={[1400, 2400]}
-                  sizes="100vw"
+                  sizes="(max-width: 899px) 100vw, 64vw"
                   alt={`The ${SIZE_NAMES[id]} print on a concrete wall above a black leather sofa, shown to scale`}
                 />
                 <span className={styles.across} aria-hidden="true">
@@ -323,49 +324,13 @@ export default function ProductShowcase({ questions, phoneCode }: { questions: R
             <Link href="/wall">Try it on a coloured wall</Link>
             <ShareButton />
           </p>
+          <p className={styles.note}>The room pictures are computer renders, with the print at its true size.</p>
           {error?.source === "guide" ? (
             <p role="alert" className={`alert ${styles.guideAlert}`}>
               {error.message}
             </p>
           ) : null}
         </div>
-      </section>
-
-      <section className={`${styles.rooms} night`} aria-label="The print in three rooms">
-        <figure className={styles.study}>
-          <Photo
-            name="night"
-            width={2400}
-            height={1800}
-            sizes="(max-width: 899px) 150vw, 100vw"
-            alt="The print in a dark study at night, over a slatted walnut cabinet with a lamp"
-          />
-          <figcaption>
-            <h2>Made for dark rooms</h2>
-            <p>Give it one lamp and it does the rest.</p>
-          </figcaption>
-        </figure>
-        <figure className={styles.desk}>
-          <Photo
-            name="office"
-            width={2400}
-            height={1800}
-            sizes="(max-width: 899px) 100vw, 58vw"
-            alt="The print on a dark green wall behind a steel desk with a black lamp"
-          />
-          <figcaption>Behind a desk, it’s in every video call.</figcaption>
-        </figure>
-        <figure className={styles.hall}>
-          <Photo
-            name="hallway"
-            width={2400}
-            height={1800}
-            sizes="(max-width: 899px) 100vw, 42vw"
-            alt="The print in a bright hallway above a slim black table"
-          />
-          <figcaption>In a hallway, it’s the first thing people see.</figcaption>
-        </figure>
-        <p className={styles.note}>The room pictures are computer renders, with the print at its true size.</p>
       </section>
 
       {questions}
@@ -380,12 +345,9 @@ export default function ProductShowcase({ questions, phoneCode }: { questions: R
             </PurchaseControls>
           </div>
         </div>
-        <div className={styles.pile} aria-hidden="true">
-          <Photo name="pile" tall width={2400} height={1350} sizes="100vw" alt="" />
-        </div>
       </section>
 
-      <div className={`${styles.sticky} night`} data-testid="sticky-buy" data-visible={sticky} inert={!sticky}>
+      <div className={styles.sticky} data-testid="sticky-buy" data-visible={sticky} inert={!sticky}>
         <p>
           {SIZE_NAMES[sizeId]}, {formatGBP(size.pricePence)}
         </p>

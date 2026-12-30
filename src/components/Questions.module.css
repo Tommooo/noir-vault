@@ -1,20 +1,20 @@
 .questions {
   display: grid;
   gap: clamp(36px, 6svh, 64px);
-  padding: clamp(96px, 18svh, 200px) var(--right) 0 var(--left);
+  padding: clamp(80px, 11vw, 170px) var(--right) 0 var(--left);
 }
 
 .questions h2 {
-  font-size: clamp(27px, 3.6vw, 56px);
+  font-size: clamp(34px, 4.4vw, 72px);
 }
 
 .list {
   interpolate-size: allow-keywords;
-  border-bottom: 1px solid var(--line);
+  border-bottom: var(--thick) solid var(--ink);
 }
 
 .list details {
-  border-top: 1px solid var(--line);
+  border-top: var(--thick) solid var(--ink);
 }
 
 /* Slides open where the browser can, and simply opens where it can't. */

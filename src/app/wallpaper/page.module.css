@@ -13,6 +13,10 @@
 .pair figure:first-child img {
   max-width: 240px;
   border-radius: 30px;
+}
+
+/* The pictures are the colour of the page. */
+.pair img {
   outline: 1px solid var(--line);
 }
 

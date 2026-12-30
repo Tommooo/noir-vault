@@ -4,19 +4,14 @@ import { describe, expect, it } from "vitest";
 
 const root = path.resolve(__dirname, "../..");
 const read = (file: string) => readFileSync(path.join(root, file), "utf8");
-const styles = ["Dive", "ProductShowcase", "CartDrawer", "ArtworkViewer"].map((name) => read(`src/components/${name}.module.css`));
+const styles = ["Stack", "ProductShowcase", "CartDrawer", "ArtworkViewer"].map((name) => read(`src/components/${name}.module.css`));
 const css = [read("src/app/globals.css"), ...styles].join("\n");
 
 describe("page motion", () => {
   it("keeps scrolling native, without wheel or touch hijacking", () => {
-    const flight = read("src/components/Dive.tsx");
-    expect(flight).not.toMatch(/"wheel"|"touchmove"|"touchstart"|scrollTo|scrollBy|preventDefault/);
-    expect(flight).toMatch(/"scroll", onScroll, \{ passive: true \}/);
-  });
-
-  it("pins with CSS alone, so the page cannot jitter behind a script", () => {
-    expect(styles[0]).toMatch(/position:\s*sticky/);
-    expect(styles[0]).toMatch(/100lvh/);
+    for (const file of ["Stack", "ProductShowcase"]) {
+      expect(read(`src/components/${file}.tsx`)).not.toMatch(/"wheel"|"touchmove"|"touchstart"|"scroll"|scrollTo|scrollBy|preventDefault/);
+    }
   });
 
   it("moves only what the graphics chip can move cheaply", () => {
@@ -27,7 +22,7 @@ describe("page motion", () => {
 
   it("respects reduced motion everywhere it animates", () => {
     for (const sheet of styles) expect(sheet).toMatch(/prefers-reduced-motion/);
-    expect(read("src/components/Dive.tsx")).toMatch(/prefers-reduced-motion: reduce/);
+    expect(read("src/components/Stack.tsx")).toMatch(/prefers-reduced-motion: reduce/);
   });
 
   it("allows for iPhone toolbars and safe areas", () => {

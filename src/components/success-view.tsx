@@ -95,7 +95,7 @@ export function SuccessView() {
             {order.lines.map((line) => (
               <li key={`${line.name}-${line.sizeLabel}-${line.finishLabel ?? ""}`}>
                 <span className="confirm-print">
-                  <img src="/images/real/front-sm.webp" alt="" width={72} height={99} />
+                  <img src="/images/stack/front-sm.webp" alt="" width={72} height={99} />
                 </span>
                 <span>
                   {line.name}

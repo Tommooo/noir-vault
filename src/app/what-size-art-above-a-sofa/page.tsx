@@ -47,8 +47,8 @@ export default function SofaGuidePage() {
       <h2>Above a bed</h2>
       <p>The same rule works, with the width of the headboard in place of the sofa.</p>
       <figure>
-        <Photo name="bedroom" width={2400} height={1800} sizes="(max-width: 760px) 100vw, 672px" alt="The Large print above a double bed with a padded headboard" />
-        <figcaption>The Large over a 180 cm bed.</figcaption>
+        <Photo name="bed" width={2400} height={1323} sizes="(max-width: 760px) 100vw, 672px" alt="The Large print over a bed at night, with a small lamp above it" />
+        <figcaption>The Large, hung on its own over a bed.</figcaption>
       </figure>
       <h2>Above a desk or in a hallway</h2>
       <p>

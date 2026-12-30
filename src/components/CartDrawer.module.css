@@ -36,8 +36,8 @@
   padding: 16px calc(var(--pad) + var(--safe-right)) max(24px, var(--safe-bottom)) calc(var(--pad) + var(--safe-left));
   overflow-y: auto;
   overscroll-behavior: contain;
-  border-radius: 18px 18px 0 0;
-  background: var(--surface);
+  border-radius: 22px 22px 0 0;
+  background: var(--bg);
   font-variant-numeric: tabular-nums;
 }
 
@@ -92,7 +92,7 @@
   grid-row: span 3;
   width: 100%;
   height: auto;
-  border: 3px solid #23272f;
+  border: 3px solid var(--ink);
 }
 
 .line strong {

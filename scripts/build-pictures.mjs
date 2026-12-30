@@ -1,117 +1,91 @@
-// Turns the poster, its close-ups and the room renders into the files the shop serves.
-// Sources live next to the site in ../artwork/real, or wherever NV_ARTWORK points.  node scripts/build-pictures.mjs [job ...]
+// Turns the poster and the room renders into the files the shop serves.
+// Sources live next to the site in ../artwork/stack, or wherever NV_ARTWORK points.  node scripts/build-pictures.mjs [job ...]
 import { mkdir, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const from = (file) => path.join(process.env.NV_ARTWORK ?? path.join(root, "../artwork"), "real", file);
+const from = (file) => path.join(process.env.NV_ARTWORK ?? path.join(root, "../artwork"), "stack", file);
 const to = (file) => path.join(root, "public", file);
 const only = process.argv.slice(2);
+const PAPER = "#f0ede4";
 sharp.concurrency(4);
 sharp.cache(false);
-const big = (file) => sharp(from(file), { limitInputPixels: false }).removeAlpha();
-const LARGE = "print/visible-large.png";
+const open = (file) => sharp(from(file), { limitInputPixels: false }).removeAlpha();
 const kb = async (file) => Math.round((await stat(to(file))).size / 1024);
 
-async function both(image, name, { avif = 56, webp = 80, full = false } = {}) {
+async function both(image, name, { avif = 54, webp = 80, full = false } = {}) {
   const chromaSubsampling = full ? "4:4:4" : "4:2:0";
   await Promise.all([
-    image.clone().avif({ quality: avif, effort: 6, chromaSubsampling }).toFile(to(`images/real/${name}.avif`)),
-    image.clone().webp({ quality: webp, effort: 5, smartSubsample: true }).toFile(to(`images/real/${name}.webp`)),
+    image.clone().avif({ quality: avif, effort: 6, chromaSubsampling }).toFile(to(`images/stack/${name}.avif`)),
+    image.clone().webp({ quality: webp, effort: 5, smartSubsample: true }).toFile(to(`images/stack/${name}.webp`)),
   ]);
-  console.log(name, await kb(`images/real/${name}.avif`), "/", await kb(`images/real/${name}.webp`), "KB");
-}
-
-/** Black that thickens towards an edge, baked in so the page never has to mask a picture. */
-function edges(width, height, sides) {
-  const line = { top: "0 0 0 1", bottom: "0 1 0 0", left: "0 0 1 0", right: "1 0 0 0" };
-  const parts = Object.entries(sides).map(([side, share]) => {
-    const [x1, y1, x2, y2] = line[side].split(" ");
-    const stops = Array.from({ length: 9 }, (_, i) => `<stop offset="${(i / 8) * share}" stop-opacity="${1 - (i / 8) ** 2 * (3 - i / 4)}"/>`).join("");
-    return `<linearGradient id="${side}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${stops}</linearGradient><rect width="100%" height="100%" fill="url(#${side})"/>`;
-  });
-  return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">${parts.join("")}</svg>`);
+  console.log(name, await kb(`images/stack/${name}.avif`), "/", await kb(`images/stack/${name}.webp`), "KB");
 }
 
 const jobs = {
   async poster() {
-    for (const width of [640, 800, 960, 1280, 1636, 2454]) {
-      await both(big(LARGE).resize({ width, kernel: "lanczos3" }), `millionaire-loading-${width}`, { avif: width > 1300 ? 50 : 56, webp: 58, full: width < 1300 });
-    }
+    for (const width of [640, 800, 960, 1280, 1636, 2454]) await both(open("art-lg.png").resize({ width, kernel: "lanczos3" }), `millionaire-loading-${width}`, { avif: 60, webp: 82, full: true });
   },
   async rooms() {
-    for (const name of ["night", "office", "bedroom", "hallway"]) {
-      for (const width of [800, 1400, 2400]) await both(big(`out/${name}.png`).resize({ width, kernel: "lanczos3" }), `${name}-${width}`, { avif: 54, webp: 80 });
+    // The light strip along the ceiling only just shows, so it is trimmed off.
+    const below = async (file, share) => {
+      const { width, height } = await open(file).metadata();
+      const top = Math.round(height * share);
+      return open(file).extract({ left: 0, top, width, height: height - top });
+    };
+    for (const [image, name] of [[open("out/hero-wide/050.png"), "desk"], [await below("out/bed-wide/050.png", 0.02), "bed"], [open("out/corner.png"), "corner"]]) {
+      for (const width of [800, 1400, 2400]) await both(image.clone().resize({ width, kernel: "lanczos3" }), `${name}-${width}`, { avif: 68, webp: 88, full: true });
     }
+    await both((await below("out/bed-tall/050.png", 0.03)).resize({ width: 1200 }), "bed-tall", { avif: 68, webp: 88, full: true });
   },
   /** Both sizes over the same sofa, wide for computers and cropped upright for phones. */
   async sofa() {
     for (const name of ["sofa-large", "sofa-small"]) {
-      for (const width of [1400, 2400]) await both(big(`out/${name}.png`).resize({ width, kernel: "lanczos3" }), `${name}-${width}`, { avif: 52, webp: 78 });
-      const { width, height } = await big(`out/${name}.png`).metadata();
+      for (const width of [1400, 2400]) await both(open(`out/${name}.png`).resize({ width, kernel: "lanczos3" }), `${name}-${width}`, { avif: 40, webp: 70 });
+      const { width, height } = await open(`out/${name}.png`).metadata();
       const across = Math.round((1.86 / 3.4) * width);
-      await both(big(`out/${name}.png`).extract({ left: Math.round((width - across) / 2), top: 0, width: across, height }).resize({ width: 1100 }), `${name}-tall`, { avif: 52, webp: 78 });
+      await both(open(`out/${name}.png`).extract({ left: Math.round((width - across) / 2), top: 0, width: across, height }).resize({ width: 1100 }), `${name}-tall`, { avif: 40, webp: 70 });
     }
   },
-  /** The frame from every angle, on black. */
-  async turn() {
-    let total = 0;
-    await mkdir(to("images/real/turn"), { recursive: true });
-    for (let i = 0; i < 37; i++) {
-      const name = String(i).padStart(2, "0");
-      await sharp(from(`out/turn/${name}.png`)).resize({ width: 800, height: 1000 }).flatten({ background: "#000" }).webp({ quality: 78, effort: 5 }).toFile(to(`images/real/turn/${name}.webp`));
-      total += await kb(`images/real/turn/${name}.webp`);
-    }
-    console.log("turn, all 37:", total, "KB");
-  },
-  /** The framed print by itself, cut out to its edges. */
+  /** The framed print by itself, straight on, for the wall tool and the order page. Millimetres, then scaled. */
   async fronts() {
-    for (const [source, name, width] of [["out/turn/18.png", "front-lg", 900], ["out/turn-small/01.png", "front-sm", 640]]) {
-      const cut = await sharp(from(source)).trim({ threshold: 40 }).png().toBuffer();
-      await sharp(cut).flatten({ background: "#0b0b0b" }).resize({ width }).webp({ quality: 86 }).toFile(to(`images/real/${name}.webp`));
-      console.log(name, await kb(`images/real/${name}.webp`), "KB");
+    for (const [art, name, w, h, width] of [["art-lg.png", "front-lg", 500, 700, 900], ["art-sm.jpg", "front-sm", 210, 297, 640]]) {
+      const k = width / (w + 40);
+      const px = (mm) => Math.round(mm * k);
+      const [W, H, f] = [width, px(h + 40), px(20)];
+      const print = await open(art).resize(W - 2 * f, H - 2 * f, { fit: "fill" }).png().toBuffer();
+      const frame = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><defs><linearGradient id="t" x2="0" y2="1"><stop stop-opacity=".34"/><stop offset="1" stop-opacity="0"/></linearGradient><linearGradient id="l"><stop stop-opacity=".2"/><stop offset="1" stop-opacity="0"/></linearGradient></defs>
+        <path fill="#1b1a19" d="M0 0H${W}L${W - f} ${f}H${f}Z"/><path fill="#121110" d="M0 0L${f} ${f}V${H - f}L0 ${H}Z"/><path fill="#161514" d="M${W} 0L${W - f} ${f}V${H - f}L${W} ${H}Z"/><path fill="#0d0c0c" d="M0 ${H}L${f} ${H - f}H${W - f}L${W} ${H}Z"/>
+        <rect x="${f}" y="${f}" width="${W - 2 * f}" height="${px(9)}" fill="url(#t)"/><rect x="${f}" y="${f}" width="${px(6)}" height="${H - 2 * f}" fill="url(#l)"/></svg>`;
+      await sharp({ create: { width: W, height: H, channels: 3, background: "#111" } })
+        .composite([{ input: print, left: f, top: f }, { input: Buffer.from(frame) }])
+        .webp({ quality: 88, smartSubsample: true })
+        .toFile(to(`images/stack/${name}.webp`));
+      console.log(name, await kb(`images/stack/${name}.webp`), "KB");
     }
   },
-  /** What Stripe and the order email show: the framed print on its wall, square. */
-  async order() {
-    const { width, height } = await big("out/hero-wide.png").metadata();
-    await big("out/hero-wide.png").extract({ left: Math.round(width * 0.69 - height / 2), top: 0, width: height, height }).resize({ width: 1000, kernel: "lanczos3" }).jpeg({ quality: 88, mozjpeg: true }).toFile(to("images/real/order.jpg"));
-    console.log("order", await kb("images/real/order.jpg"), "KB");
+  /** What shared links, Stripe and the order email show: the framed print on its wall. */
+  async shared() {
+    const wall = await open("out/hero-wide/050.png").toBuffer();
+    await sharp(wall).extract({ left: 0, top: 165, width: 2400, height: 1260 }).resize({ width: 1200 }).jpeg({ quality: 88, mozjpeg: true }).toFile(to("images/stack/og.jpg"));
+    await sharp(wall).extract({ left: 430, top: 40, width: 1540, height: 1540 }).resize({ width: 1000 }).jpeg({ quality: 88, mozjpeg: true }).toFile(to("images/stack/order.jpg"));
+    console.log("shared", await kb("images/stack/og.jpg"), await kb("images/stack/order.jpg"), "KB");
   },
-  /** Pictures that have their own upright version for phones: the frame's corner, and the money at the end of the page. */
-  async pairs() {
-    for (const name of ["corner", "pile"]) {
-      for (const width of [800, 1400, 2400]) await both(big(`out/${name}.png`).resize({ width, kernel: "lanczos3" }), `${name}-${width}`, { avif: 52, webp: 78 });
-      await both(big(`out/${name}-tall.png`).resize({ width: 1100, kernel: "lanczos3" }), `${name}-tall`, { avif: 50, webp: 76 });
-    }
-  },
-  async details() {
-    for (const name of ["gold", "slide", "notes", "bar"]) {
-      for (const width of [900, 1800]) await both(big(`out/detail-${name}.png`).resize({ width, kernel: "lanczos3" }), `detail-${name}-${width}`, { avif: 52, webp: 78 });
-    }
-  },
+  /** The paper carries on past the poster's edges, so both are the poster with more room round it. */
   async wallpapers() {
-    const { width, height } = await big(LARGE).metadata();
-    // Phones: the clock sits on the honeycomb above the title, so the art drops down and black fills the top.
-    const across = Math.round(width * 0.96);
-    const down = Math.round(height * 0.96);
-    const crop = await big(LARGE).extract({ left: Math.round((width - across) / 2), top: Math.round(height * 0.02), width: across, height: down }).png({ compressionLevel: 1 }).toBuffer();
-    const tall = Math.round((across * 2796) / 1290);
-    const art = await sharp(crop, { limitInputPixels: false }).composite([{ input: edges(across, down, { top: 0.1 }) }]).png({ compressionLevel: 1 }).toBuffer();
-    const phone = await sharp(art, { limitInputPixels: false }).extend({ top: tall - down, background: "#000" }).png().toBuffer();
-    await sharp(phone, { limitInputPixels: false }).resize({ width: 1290, height: 2796 }).jpeg({ quality: 88, mozjpeg: true }).toFile(to("downloads/millionaire-loading-phone.jpg"));
-    // Computers: the pile, edge to edge.
-    const wide = Math.round(width * 0.95);
-    const deep = Math.round((wide * 9) / 16);
-    await big(LARGE).extract({ left: Math.round((width - wide) / 2), top: height - deep - Math.round(height * 0.1), width: wide, height: deep }).resize({ width: 3840, height: 2160 }).jpeg({ quality: 84, mozjpeg: true }).toFile(to("downloads/millionaire-loading-computer.jpg"));
-    await sharp(to("downloads/millionaire-loading-phone.jpg")).resize({ width: 600 }).webp({ quality: 82 }).toFile(to("images/real/wallpaper-phone.webp"));
-    await sharp(to("downloads/millionaire-loading-computer.jpg")).resize({ width: 1400 }).webp({ quality: 80 }).toFile(to("images/real/wallpaper-computer.webp"));
-    console.log("wallpapers", await kb("downloads/millionaire-loading-phone.jpg"), await kb("downloads/millionaire-loading-computer.jpg"), "KB");
+    for (const [name, width, height, tall, down, small] of [["phone", 1290, 2796, 1819, 760, 600], ["computer", 3840, 2160, 2160, 0, 1400]]) {
+      const art = await open("art-lg.png").resize({ height: tall }).toBuffer({ resolveWithObject: true });
+      const file = `downloads/millionaire-loading-${name}.jpg`;
+      const page = await sharp({ create: { width, height, channels: 3, background: PAPER } }).composite([{ input: art.data, left: Math.round((width - art.info.width) / 2), top: down }]).png().toBuffer();
+      await sharp(page).jpeg({ quality: 92, mozjpeg: true, chromaSubsampling: "4:4:4" }).toFile(to(file));
+      await sharp(page).resize({ width: small }).webp({ quality: 84, smartSubsample: true }).toFile(to(`images/stack/wallpaper-${name}.webp`));
+      console.log(file, await kb(file), "KB");
+    }
   },
 };
 
-await mkdir(to("images/real"), { recursive: true });
+await mkdir(to("images/stack"), { recursive: true });
 await mkdir(to("downloads"), { recursive: true });
 await Promise.all(Object.entries(jobs).filter(([name]) => !only.length || only.includes(name)).map(([, job]) => job()));

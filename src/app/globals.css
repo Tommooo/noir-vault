@@ -1,16 +1,15 @@
 :root {
-  /* Black, lit by the poster's own white. */
-  --led: #f2f5ff;
-  --bg: #000;
-  --surface: #10131b;
-  --ink: var(--led);
-  --muted: #a3abbd;
-  --line: rgb(242 245 255 / 24%);
-  --btn: var(--led);
-  --btn-ink: #000;
-  --btn-line: rgb(242 245 255 / 42%);
-  --btn-hover: #fff;
-  --alert: #ff9b85;
+  /* The poster's own three colours. Red is for buying, and nothing else. */
+  --bg: #f0ede4;
+  --ink: #0b0b0b;
+  --red: #df1b1f;
+  --surface: #e4e0d4;
+  --muted: #57534a;
+  --line: rgb(11 11 11 / 22%);
+  --alert: #b01015;
+  /* The thick outline round the poster's bar, and its corners. */
+  --thick: 3px;
+  --round: 14px;
   --edge: clamp(22px, 3.4vw, 64px);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
@@ -23,12 +22,19 @@
   --left: calc(var(--edge) + var(--safe-left));
   --right: calc(var(--edge) + var(--safe-right));
   --sticky-buy-bar: 78px;
-  color-scheme: dark;
+  color-scheme: light;
 }
 
+/* The same three colours turned round. */
 .night {
-  background: #000;
-  color: var(--led);
+  --bg: #0b0b0b;
+  --ink: #f0ede4;
+  --surface: #211f1b;
+  --muted: #b9b4a7;
+  --line: rgb(240 237 228 / 26%);
+  --alert: #ff8d86;
+  background: var(--bg);
+  color: var(--ink);
 }
 
 *,
@@ -38,8 +44,7 @@
 }
 
 html {
-  /* Pulling past either end of the page shows more of the black. */
-  background: #000;
+  background: var(--bg);
   color: var(--ink);
   font: 400 17px/1.5 var(--sans), "Helvetica Neue", Arial, sans-serif;
   -webkit-text-size-adjust: 100%;
@@ -69,7 +74,6 @@ body {
   display: flex;
   flex-direction: column;
   min-height: 100svh;
-  padding-top: calc(var(--header) + var(--safe-top));
   background: var(--bg);
 }
 
@@ -103,15 +107,13 @@ button {
   outline-offset: 4px;
 }
 
-/* The lettering on the poster itself. It only comes in one weight. */
+/* The lettering on the poster itself. */
 h1,
 h2 {
-  font-family: var(--display), var(--sans), "Helvetica Neue", Arial, sans-serif;
-  font-weight: 400;
-  /* For the one sign borrowed from the other typeface: the poster's own "%" is hard to read. */
+  font-weight: 900;
   font-stretch: 125%;
   letter-spacing: -0.035em;
-  line-height: 1.1;
+  line-height: 0.98;
   text-wrap: balance;
 }
 
@@ -133,35 +135,26 @@ h3 {
   align-items: center;
   justify-content: center;
   min-height: 58px;
-  padding: 0 34px;
-  border-radius: 12px;
-  font-weight: 650;
+  padding: 0 32px;
+  border-radius: var(--round);
+  font-weight: 800;
+  font-stretch: 112%;
+  letter-spacing: -0.01em;
   white-space: nowrap;
-  transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 160ms var(--ease-out);
+  transition: background-color 180ms ease, transform 160ms var(--ease-out);
 }
 
 .cta {
-  background: var(--btn);
-  color: var(--btn-ink);
+  background-color: var(--red);
+  color: #fff;
 }
 
 .quiet-btn {
-  border: 1px solid var(--btn-line);
+  box-shadow: inset 0 0 0 var(--thick) var(--ink);
 }
 
 .quiet-btn:disabled {
   opacity: 0.6;
-}
-
-/* A button is lit like the print's own edge. */
-.night .cta {
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 80%), 0 0 30px rgb(206 220 255 / 24%);
-}
-
-.night .quiet-btn {
-  border-color: transparent;
-  background: rgb(8 10 15 / 55%);
-  box-shadow: inset 0 0 0 1px rgb(242 245 255 / 34%), inset 0 1px 0 rgb(255 255 255 / 40%);
 }
 
 .cta:disabled,
@@ -171,13 +164,7 @@ h3 {
 
 /* While checkout opens, the button is the poster's loading bar. */
 .cta[data-busy] {
-  background: linear-gradient(var(--btn), var(--btn)) 0 0 / 100% 100% no-repeat;
-  box-shadow: inset 0 0 0 2.5px var(--btn);
-}
-
-.cta[data-busy] span {
-  color: #fff;
-  mix-blend-mode: difference;
+  background: linear-gradient(var(--red), var(--red)) 0 0 / 100% 100% no-repeat #0b0b0b;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -196,21 +183,19 @@ h3 {
 }
 
 .loadbar {
-  --thick: 3px;
-  --round: 9px;
   position: relative;
   display: block;
-  height: 30px;
-  box-shadow: inset 0 0 0 var(--thick) var(--led);
+  height: 40px;
+  box-shadow: inset 0 0 0 6px var(--ink);
   border-radius: var(--round);
   overflow: hidden;
 }
 
 .loadbar i {
   position: absolute;
-  inset: 0;
-  background: var(--led);
-  clip-path: inset(0 calc(100% - var(--load, 0) * 100%) 0 0 round 0 calc(var(--round) * 0.7) calc(var(--round) * 0.7) 0);
+  inset: 11px;
+  background: var(--red);
+  clip-path: inset(0 calc(100% - var(--load, 0) * 100%) 0 0 round 5px);
   transition: clip-path 1500ms cubic-bezier(0.77, 0, 0.175, 1);
 }
 
@@ -268,7 +253,7 @@ h3 {
   padding: 10px 18px;
   border-radius: 999px;
   background: var(--ink);
-  color: #fff;
+  color: var(--bg);
 }
 
 .skip:not(:focus) {
@@ -289,33 +274,12 @@ main:focus {
 }
 
 .site-header {
-  position: fixed;
+  position: sticky;
   z-index: 24;
-  inset: 0 0 auto;
+  top: 0;
   height: calc(var(--header) + var(--safe-top));
   padding-top: var(--safe-top);
-  color: var(--led);
-  pointer-events: none;
-}
-
-.site-header > * {
-  pointer-events: auto;
-}
-
-/* The page sinks into the dark behind the words, with no hard edge. */
-.site-header::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0 0 -46%;
-  background: linear-gradient(rgb(0 0 0 / 98%) 50%, rgb(0 0 0 / 72%) 72%, transparent);
-  pointer-events: none;
-  transition: opacity 200ms ease;
-}
-
-/* Over the print on its wall there is no bar at all, just the words. */
-html:not([data-past]):has([data-testid="dive"]) .site-header::before {
-  opacity: 0;
+  background: var(--bg);
 }
 
 /* Keeps links clear of the floating buy bar when they are reached by keyboard. */
@@ -332,9 +296,10 @@ html:not([data-past]):has([data-testid="dive"]) .site-header::before {
 
 .brand {
   margin-right: auto;
-  font-family: var(--display), var(--sans), sans-serif;
-  font-size: 17px;
-  letter-spacing: -0.02em;
+  font-size: 20px;
+  font-weight: 900;
+  font-stretch: 125%;
+  letter-spacing: -0.04em;
 }
 
 .site-header nav {
@@ -355,8 +320,8 @@ html:not([data-past]):has([data-testid="dive"]) .site-header::before {
   height: 22px;
   padding: 0 6px;
   border-radius: 999px;
-  background: var(--led);
-  color: #000;
+  background: var(--red);
+  color: #fff;
   font-size: 13px;
   font-weight: 600;
   line-height: 22px;
@@ -364,24 +329,13 @@ html:not([data-past]):has([data-testid="dive"]) .site-header::before {
   font-variant-numeric: tabular-nums;
 }
 
-/* On the shop page the last words sit on the pile itself. */
-html:has([data-testid="dive"]) {
-  --foot: 250px;
-}
-
-html:has([data-testid="dive"]) .site-footer {
-  position: relative;
-  z-index: 1;
-  background: none;
-}
-
 .site-footer {
   flex-direction: column;
   gap: 10px;
   margin-top: auto;
   padding-block: 28px calc(32px + var(--safe-bottom));
-  background: #000;
-  color: rgb(255 255 255 / 62%);
+  background: #0b0b0b;
+  color: #b9b4a7;
   font-size: 15px;
 }
 
@@ -390,7 +344,7 @@ html:has([data-testid="dive"]) .site-footer {
   flex-wrap: wrap;
   justify-content: center;
   gap: 0 24px;
-  color: #fff;
+  color: #f0ede4;
 }
 
 .site-footer nav ~ nav {
@@ -423,10 +377,6 @@ html:has([data-testid="dive"]) .site-footer {
   display: grid;
   gap: 16px;
   line-height: 1.65;
-}
-
-.legal-copy {
-  color: #c8cedb;
 }
 
 .legal-copy h2,
@@ -482,7 +432,6 @@ html:has([data-testid="dive"]) .site-footer {
 }
 
 .confirm .loadbar {
-  --led: var(--ink);
   margin-block: 6px 10px;
 }
 
@@ -516,10 +465,6 @@ html:has([data-testid="dive"]) .site-footer {
     --header: 76px;
   }
 
-  html:has([data-testid="dive"]) {
-    --foot: 170px;
-  }
-
   .site-header nav {
     display: flex;
     gap: 34px;
@@ -549,20 +494,11 @@ html:has([data-testid="dive"]) .site-footer {
 
 @media (hover: hover) and (pointer: fine) {
   .cta:hover {
-    background-color: var(--btn-hover);
+    background-color: #bd1216;
   }
 
   .quiet-btn:hover {
-    border-color: currentColor;
-  }
-
-  .night .cta:hover {
-    box-shadow: 0 0 0 1px #fff, 0 0 44px rgb(206 220 255 / 46%);
-  }
-
-  .night .quiet-btn:hover {
-    border-color: transparent;
-    box-shadow: inset 0 0 0 1px rgb(242 245 255 / 80%);
+    background-color: var(--surface);
   }
 
   .site-header a:hover,
@@ -621,6 +557,7 @@ html:has([data-testid="dive"]) .site-footer {
   height: auto;
   max-height: 88svh;
   object-fit: cover;
+  object-position: 50% 24%;
 }
 
 .legal-copy ol,
@@ -677,9 +614,9 @@ html:has([data-testid="dive"]) .site-footer {
   width: 100%;
   min-height: 54px;
   padding: 0 16px;
-  border: 1px solid var(--btn-line);
+  border: 2px solid var(--ink);
   border-radius: 10px;
-  background: var(--surface);
+  background: transparent;
   color: var(--ink);
   font: inherit;
   font-weight: 400;
