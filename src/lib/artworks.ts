@@ -44,7 +44,7 @@ function fileWidth(width: number) {
 }
 
 export function artworkFile(slug: string, width: number, format: "avif" | "webp") {
-  return `/images/ml/${slug}-${fileWidth(width)}.${format}`;
+  return `/images/real/${slug}-${fileWidth(width)}.${format}`;
 }
 
 export function artworkSrcSet(slug: string, format: "avif" | "webp") {
@@ -52,7 +52,7 @@ export function artworkSrcSet(slug: string, format: "avif" | "webp") {
 }
 
 export function heroPosterSrcSet() {
-  return HERO_POSTER_WIDTHS.map((width) => `/images/ml/${PRODUCT.slug}-${width}.webp ${width}w`).join(", ");
+  return HERO_POSTER_WIDTHS.map((width) => `/images/real/${PRODUCT.slug}-${width}.webp ${width}w`).join(", ");
 }
 
 export function artworkSrc(slug: string, size: "full" | "sm" = "full") {

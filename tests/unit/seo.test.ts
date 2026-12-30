@@ -12,26 +12,26 @@ describe("hero poster variants", () => {
     expect(HERO_POSTER_WIDTHS).toEqual([640, 800, 960, 1280]);
     expect(IMAGE_WIDTHS).toContain(960);
     expect(heroPosterSrcSet()).toBe(
-      "/images/ml/millionaire-loading-640.webp 640w, /images/ml/millionaire-loading-800.webp 800w, /images/ml/millionaire-loading-960.webp 960w, /images/ml/millionaire-loading-1280.webp 1280w",
+      "/images/real/millionaire-loading-640.webp 640w, /images/real/millionaire-loading-800.webp 800w, /images/real/millionaire-loading-960.webp 960w, /images/real/millionaire-loading-1280.webp 1280w",
     );
     expect(artworkSrcSet("millionaire-loading", "webp")).toContain("millionaire-loading-960.webp 960w");
     expect(artworkSrcSet("millionaire-loading", "avif")).toContain("millionaire-loading-960.avif 960w");
 
     for (const width of HERO_POSTER_WIDTHS) {
-      const file = path.join(root, `public/images/ml/millionaire-loading-${width}.webp`);
+      const file = path.join(root, `public/images/real/millionaire-loading-${width}.webp`);
       expect(existsSync(file), file).toBe(true);
     }
 
-    const poster1280 = statSync(path.join(root, "public/images/ml/millionaire-loading-1280.webp")).size;
-    const poster960 = statSync(path.join(root, "public/images/ml/millionaire-loading-960.webp")).size;
-    const poster640 = statSync(path.join(root, "public/images/ml/millionaire-loading-640.webp")).size;
+    const poster1280 = statSync(path.join(root, "public/images/real/millionaire-loading-1280.webp")).size;
+    const poster960 = statSync(path.join(root, "public/images/real/millionaire-loading-960.webp")).size;
+    const poster640 = statSync(path.join(root, "public/images/real/millionaire-loading-640.webp")).size;
     // WebP is only the spare for old browsers. The poster is far more detailed than the last one, so it gets more room.
     expect(poster1280).toBeLessThan(300_000);
     expect(poster960).toBeLessThan(poster1280);
     expect(poster640).toBeLessThan(poster960);
     // These are the ones a modern iPhone loads first.
-    expect(statSync(path.join(root, "public/images/ml/millionaire-loading-800.avif")).size).toBeLessThan(115_000);
-    expect(statSync(path.join(root, "public/images/ml/millionaire-loading-960.avif")).size).toBeLessThan(150_000);
+    expect(statSync(path.join(root, "public/images/real/millionaire-loading-800.avif")).size).toBeLessThan(115_000);
+    expect(statSync(path.join(root, "public/images/real/millionaire-loading-960.avif")).size).toBeLessThan(150_000);
   });
 });
 
@@ -70,7 +70,7 @@ describe("product JSON-LD", () => {
     expect(schema["@type"]).toBe("Product");
     expect(schema.name).toBe("Millionaire Loading");
     expect(schema.brand).toEqual({ "@type": "Brand", name: "Noir Vault" });
-    expect(schema.image[0]).toBe("https://noir-vault-cemc.onrender.com/images/ml/millionaire-loading-1280.webp");
+    expect(schema.image[0]).toBe("https://noir-vault-cemc.onrender.com/images/real/millionaire-loading-1280.webp");
     for (const image of schema.image) expect(existsSync(path.join(root, "public", new URL(image).pathname)), image).toBe(true);
     expect(schema.offers).toHaveLength(2);
     expect(schema.offers.map((offer) => [offer.name, offer.price, offer.priceCurrency, offer.availability])).toEqual([

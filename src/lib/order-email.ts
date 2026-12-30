@@ -52,7 +52,7 @@ export function buyerEmail(order: PaidOrder): Email {
 <p style="margin:0 0 28px;font-size:19px;font-weight:800;letter-spacing:-0.03em">Noir Vault</p>
 <h1 style="margin:0 0 20px;font-size:46px;line-height:1;letter-spacing:-0.045em">It’s yours.</h1>
 ${parts.map((part) => `<p style="margin:0 0 14px">${esc(part)}</p>`).join("\n")}
-<img src="${canonicalUrl("/images/ml/order.jpg")}" width="560" alt="Millionaire Loading in its matte black frame" style="display:block;width:100%;height:auto;margin:26px 0">
+<img src="${canonicalUrl("/images/real/order.jpg")}" width="560" alt="Millionaire Loading in its matte black frame" style="display:block;width:100%;height:auto;margin:26px 0">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
 ${order.lines.map((line) => row(esc(lineText(line)), formatGBP(line.linePence))).join("\n")}
 ${row("Tracked UK delivery", order.shippingPence ? formatGBP(order.shippingPence) : "Free")}

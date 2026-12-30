@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { cameraAt, project, REELS } from "../../src/lib/flight";
 
 async function openGallery(page: Page, still = false) {
   await page.goto("/");
@@ -281,14 +282,34 @@ test.describe("storefront", () => {
     }
     expect(covered).toEqual([]);
     expect(sawControls).toBe(true);
+
+    // Jumping there in one go, like the End key does, must not leave it sitting on the footer links.
+    const jump = (top: number) => page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), top);
+    await jump(0);
+    await expect(sticky).toHaveAttribute("data-visible", "false");
+    await jump(range.start);
+    await expect(sticky).toHaveAttribute("data-visible", "true");
+    await jump(0);
+    await expect(sticky).toHaveAttribute("data-visible", "false");
+    await jump(range.end);
+    await page.waitForTimeout(400);
+    await expect(sticky).toHaveAttribute("data-visible", "false");
   });
 
   test("the print itself is the enlarge button", async ({ page }) => {
     await openGallery(page);
-    const print = (await page.locator("[data-testid='dive'] img[alt^='Millionaire Loading']").first().boundingBox())!;
+    // Where the renderer's own camera sees the glass, laid over the first picture.
+    const wall = (await page.locator("[data-testid='dive'] img[alt^='Millionaire Loading']").first().boundingBox())!;
+    const cut = wall.width > wall.height ? "wide" : "tall";
+    const [from, till] = ([[-1.5, -0.655, 4.2293], [1.5, -0.655, 0]] as [number, number, number][]).map((point) => project(cameraAt(cut, 0), point, REELS[cut].aspect));
+    const glass = { x: wall.x + from.x * wall.width, y: wall.y + from.y * wall.height, right: wall.x + till.x * wall.width, bottom: wall.y + till.y * wall.height };
     const enlarge = (await page.getByRole("button", { name: "Enlarge artwork" }).boundingBox())!;
-    for (const side of ["x", "y", "width", "height"] as const) expect(Math.abs(print[side] - enlarge[side])).toBeLessThan(1.5);
-    expect(print.width).toBeGreaterThan(120);
+    const spare = [glass.x - enlarge.x, glass.y - enlarge.y, enlarge.x + enlarge.width - glass.right, enlarge.y + enlarge.height - glass.bottom];
+    for (const gap of spare) {
+      expect(gap).toBeGreaterThan(0);
+      expect(gap).toBeLessThan(enlarge.width * 0.09);
+    }
+    expect(glass.right - glass.x).toBeGreaterThan(120);
   });
 
   test("the full-screen artwork zooms and closes with Escape", async ({ page }) => {
@@ -325,7 +346,7 @@ test.describe("storefront", () => {
   test("questions open, close, and lead to the returns page", async ({ page }) => {
     await page.goto("/");
     const questions = page.getByTestId("questions");
-    await expect(questions.locator("details")).toHaveCount(8);
+    await expect(questions.locator("details")).toHaveCount(9);
     await expect(questions).toContainText("Allow 3–5 working days.");
     const answer = questions.getByText("You have 14 days from delivery to cancel for any reason.");
     await expect(answer).toBeHidden();
@@ -483,7 +504,7 @@ test.describe("trust, legal, and technical pages", () => {
     expect(health.ok()).toBeTruthy();
     expect(await health.json()).toEqual({ ok: true });
 
-    const image = await page.request.get("/images/ml/millionaire-loading-640.avif");
+    const image = await page.request.get("/images/real/millionaire-loading-640.avif");
     expect(image.ok()).toBeTruthy();
     expect(image.headers()["cache-control"]).toContain("max-age=31536000");
     expect(image.headers()["cache-control"]).toContain("immutable");

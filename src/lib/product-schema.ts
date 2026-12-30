@@ -6,7 +6,7 @@ import { SIZES, formatDimensions } from "@/lib/sizes";
 
 /** The poster first, then the product photo and two rooms. */
 const PRODUCT_IMAGES = ["millionaire-loading-1280.webp", "order.jpg", "night-1400.webp", "office-1400.webp"].map(
-  (file) => `${CANONICAL_SITE_URL}/images/ml/${file}`,
+  (file) => `${CANONICAL_SITE_URL}/images/real/${file}`,
 );
 const RETURNS_URL = canonicalUrl("/returns");
 

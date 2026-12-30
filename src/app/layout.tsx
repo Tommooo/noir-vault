@@ -46,7 +46,7 @@ export const metadata: Metadata = {
     description: SITE_DESCRIPTION,
     images: [
       {
-        url: "/images/ml/og.jpg",
+        url: "/images/real/og.jpg",
         width: 1200,
         height: 630,
         alt: "Millionaire Loading, framed, on a dark concrete wall",
@@ -57,7 +57,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    images: ["/images/ml/og.jpg"],
+    images: ["/images/real/og.jpg"],
   },
 };
 

@@ -28,7 +28,7 @@ export default function OfficePage() {
       <h2>Where it works</h2>
       <p>
         Behind a desk it shows up on every video call. In reception or a meeting room, the Large holds a wall by itself. It
-        sits behind clear acrylic in a black wood frame. The print shows a handgun outline beside the cash, so check that
+        sits behind clear acrylic in a black wood frame. The print shows a handgun beside the cash, so check that
         suits your visitors.
       </p>
       <h2>One to four</h2>

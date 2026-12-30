@@ -18,7 +18,7 @@ export function GET() {
       title: `${PRODUCT.name} framed art print, loading bar and cash, ${dimensions}`,
       description: `A framed art print of a loading bar stuck at 63% over banded cash, a car key, a gold bar, a gun and a pile of notes. Archival pigment print on fine-art paper, ${dimensions}, in a 20 mm matte black wood frame behind clear acrylic. Framed to order in the UK. It is a printed picture and does not light up.`,
       link: canonicalUrl(`/?size=${size.id}&from=google-shopping`),
-      image_link: canonicalUrl("/images/ml/order.jpg"),
+      image_link: canonicalUrl("/images/real/order.jpg"),
       availability: "in_stock",
       price: `${(size.pricePence / 100).toFixed(2)} GBP`,
       brand: SITE_NAME,
@@ -29,7 +29,7 @@ export function GET() {
       material: "Wood",
       google_product_category: "Home & Garden > Decor > Artwork > Posters, Prints, & Visual Artwork",
     };
-    const more = ["night-1400.webp", "office-1400.webp", "corner-1400.webp"].map((file) => `<g:additional_image_link>${esc(canonicalUrl(`/images/ml/${file}`))}</g:additional_image_link>`).join("");
+    const more = ["night-1400.webp", "office-1400.webp", "corner-1400.webp"].map((file) => `<g:additional_image_link>${esc(canonicalUrl(`/images/real/${file}`))}</g:additional_image_link>`).join("");
     const tags = Object.entries(fields).map(([name, value]) => `<g:${name}>${esc(value)}</g:${name}>`);
     return `<item>${tags.join("")}${more}<g:shipping><g:country>GB</g:country><g:price>0.00 GBP</g:price></g:shipping></item>`;
   });

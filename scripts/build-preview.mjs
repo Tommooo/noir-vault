@@ -16,9 +16,9 @@ await page.addStyleTag({
     [data-testid="buy-dock"] h1 { font-size: 88px !important }
     [data-testid="buy-dock"] h1 + p { font-size: 27px !important }`,
 });
-await page.evaluate(() => Promise.all([document.fonts.ready, ...[...document.images].slice(0, 3).map((image) => image.decode())]));
+await page.evaluate(() => Promise.all([document.fonts.ready, ...[...document.images].filter((image) => image.loading !== "lazy").map((image) => image.decode())]));
 const shot = await page.screenshot();
 await browser.close();
-const og = path.join(root, "public/images/ml/og.jpg");
+const og = path.join(root, "public/images/real/og.jpg");
 await sharp(shot).resize({ width: 1200 }).jpeg({ quality: 84, mozjpeg: true }).toFile(og);
 for (const name of ["opengraph-image", "twitter-image"]) await copyFile(og, path.join(root, `src/app/${name}.jpg`));

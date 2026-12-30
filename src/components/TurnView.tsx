@@ -7,7 +7,7 @@ import styles from "./TurnView.module.css";
 const COUNT = 37;
 const FRONT = (COUNT - 1) / 2;
 const FAR = 60;
-const file = (index: number) => `/images/ml/turn/${String(index).padStart(2, "0")}.webp`;
+const file = (index: number) => `/images/real/turn/${String(index).padStart(2, "0")}.webp`;
 
 /** Turns the framed print round, by finger, mouse or keyboard. */
 export default function TurnView() {

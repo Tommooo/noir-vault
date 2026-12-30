@@ -159,7 +159,7 @@ h3 {
   border-radius: 12px;
   font-weight: 650;
   white-space: nowrap;
-  transition: background-color 180ms ease, border-color 180ms ease, transform 160ms var(--ease-out);
+  transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 160ms var(--ease-out);
 }
 
 .cta {
@@ -173,6 +173,17 @@ h3 {
 
 .quiet-btn:disabled {
   opacity: 0.6;
+}
+
+/* On the dark pages a button is lit like the print's own edge. */
+.night .cta {
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 80%), 0 0 30px rgb(206 220 255 / 24%);
+}
+
+.night .quiet-btn {
+  border-color: transparent;
+  background: rgb(8 10 15 / 55%);
+  box-shadow: inset 0 0 0 1px rgb(242 245 255 / 34%), inset 0 1px 0 rgb(255 255 255 / 40%);
 }
 
 .cta:disabled,
@@ -305,14 +316,28 @@ main:focus {
   inset: 0 0 auto;
   height: calc(var(--header) + var(--safe-top));
   padding-top: var(--safe-top);
-  background: #000;
   color: var(--led);
-  transition: background-color 200ms ease;
+  pointer-events: none;
+}
+
+.site-header > * {
+  pointer-events: auto;
+}
+
+/* The page sinks into the dark behind the words, with no hard edge. */
+.site-header::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 -46%;
+  background: linear-gradient(rgb(0 0 0 / 98%) 50%, rgb(0 0 0 / 72%) 72%, transparent);
+  pointer-events: none;
+  transition: opacity 200ms ease;
 }
 
 /* Over the print on its wall there is no bar at all, just the words. */
-html:not([data-past]):has([data-testid="dive"]) .site-header {
-  background: transparent;
+html:not([data-past]):has([data-testid="dive"]) .site-header::before {
+  opacity: 0;
 }
 
 /* Keeps links clear of the floating buy bar when they are reached by keyboard. */
@@ -359,6 +384,17 @@ html:not([data-past]):has([data-testid="dive"]) .site-header {
   line-height: 22px;
   text-align: center;
   font-variant-numeric: tabular-nums;
+}
+
+/* On the shop page the last words sit on the pile itself. */
+html:has([data-testid="dive"]) {
+  --foot: 250px;
+}
+
+html:has([data-testid="dive"]) .site-footer {
+  position: relative;
+  z-index: 1;
+  background: none;
 }
 
 .site-footer {
@@ -502,6 +538,10 @@ html:not([data-past]):has([data-testid="dive"]) .site-header {
     --header: 76px;
   }
 
+  html:has([data-testid="dive"]) {
+    --foot: 170px;
+  }
+
   .site-header nav {
     display: flex;
     gap: 34px;
@@ -536,6 +576,15 @@ html:not([data-past]):has([data-testid="dive"]) .site-header {
 
   .quiet-btn:hover {
     border-color: currentColor;
+  }
+
+  .night .cta:hover {
+    box-shadow: 0 0 0 1px #fff, 0 0 44px rgb(206 220 255 / 46%);
+  }
+
+  .night .quiet-btn:hover {
+    border-color: transparent;
+    box-shadow: inset 0 0 0 1px rgb(242 245 255 / 80%);
   }
 
   .site-header a:hover,

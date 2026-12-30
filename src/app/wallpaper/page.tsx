@@ -16,13 +16,13 @@ export default function WallpaperPage() {
     <GuidePage title="Still loading, on your phone" lead="Millionaire Loading as a wallpaper. It’s free, and there’s no sign-up.">
       <div className={styles.pair}>
         <figure>
-          <img src="/images/ml/wallpaper-phone.webp" width={600} height={1300} alt="The poster as a phone wallpaper, with clear black above it for the clock" />
+          <img src="/images/real/wallpaper-phone.webp" width={600} height={1300} alt="The poster as a phone wallpaper, with clear black above it for the clock" />
           <a className="cta" href="/downloads/millionaire-loading-phone.jpg" download>
             Save for your phone
           </a>
         </figure>
         <figure>
-          <img src="/images/ml/wallpaper-computer.webp" width={1400} height={788} alt="The pile of notes from the poster, filling a wide screen" />
+          <img src="/images/real/wallpaper-computer.webp" width={1400} height={788} alt="The pile of notes from the poster, filling a wide screen" />
           <a className="cta" href="/downloads/millionaire-loading-computer.jpg" download>
             Save for your computer
           </a>

@@ -22,6 +22,13 @@ import styles from "./ProductShowcase.module.css";
 
 type BuySource = "hero" | "guide" | "sticky" | "final";
 
+const DETAIL_WIDTHS = [900, 1800];
+const DETAILS = [
+  { name: "detail-gold", caption: "Sand-blasted gold with a mirror rim", alt: "The gold bar up close, its raised lettering polished bright" },
+  { name: "detail-slide", caption: "Our name, engraved in the slide", alt: "The pistol’s black steel slide with Noir Vault engraved along it" },
+  { name: "detail-notes", caption: "Every note creased its own way", alt: "Loose hundred-dollar-style notes heaped up, their corners curling" },
+  { name: "detail-bar", caption: "The exact spot it gets stuck", alt: "The end of the white loading bar at 63%, glowing over black honeycomb" },
+] as const;
 const SIZE_NAMES: Record<SizeId, string> = { a4: "Small A4", "50x70": "Large" };
 type Controls = {
   sizeId: SizeId;
@@ -174,19 +181,19 @@ export default function ProductShowcase({ questions, phoneCode }: { questions: R
     const first = heroBuy.current;
     const last = closeOrder.current;
     if (!first || !last) return;
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (entry.target === first) setPastHero(!entry.isIntersecting && entry.boundingClientRect.top < 76);
-        if (entry.target === last) {
-          setNearClose(entry.isIntersecting || entry.boundingClientRect.top < 0);
-          if (entry.isIntersecting) setAtEnd(true);
-        }
-      }
-      // Buttons behind the header count as gone.
-    }, { rootMargin: "-76px 0px 0px" });
-    observer.observe(first);
-    observer.observe(last);
-    return () => observer.disconnect();
+    // The far margins make a jump straight past the buttons count, not only a slow scroll. Buttons behind the header count as gone.
+    const above = new IntersectionObserver((entries) => setPastHero(!entries.at(-1)!.isIntersecting), { rootMargin: "-76px 0px 99999px" });
+    const below = new IntersectionObserver((entries) => {
+      const reached = entries.at(-1)!.isIntersecting;
+      setNearClose(reached);
+      if (reached) setAtEnd(true);
+    }, { rootMargin: "99999px 0px 0px" });
+    above.observe(first);
+    below.observe(last);
+    return () => {
+      above.disconnect();
+      below.disconnect();
+    };
   }, []);
 
   const sticky = (pastHero || orderGone) && !nearClose;
@@ -212,32 +219,27 @@ export default function ProductShowcase({ questions, phoneCode }: { questions: R
         </Dive>
       </section>
 
-      <section id="craft" className={styles.craft} data-testid="details-specs" aria-labelledby="craft-title">
-        <div className={styles.bill}>
-          {["tl", "tr", "bl", "br"].map((corner) => (
-            <span key={corner} className={styles.worth} data-at={corner} aria-hidden="true">
-              63
-            </span>
-          ))}
+      <section id="craft" className={`${styles.craft} night`} data-testid="details-specs" aria-labelledby="craft-title">
+        <div className={styles.corner}>
+          <Photo
+            name="corner"
+            tall
+            width={2400}
+            height={1350}
+            sizes="100vw"
+            alt="A corner of the frame up close: brushed black wood, with the printed notes sharp behind clear acrylic"
+          />
+        </div>
+        <div className={styles.door}>
           <h2 id="craft-title">What turns up at your door</h2>
-          <div className={styles.portrait}>
-            <Photo
-              name="corner"
-              width={2400}
-              height={1800}
-              sizes="(max-width: 899px) 90vw, 560px"
-              alt="A corner of the frame up close: brushed black wood, with the notes sharp behind the acrylic"
-            />
-            <TurnView />
-          </div>
           <dl className={styles.facts}>
             <div>
               <dt>The print</dt>
-              <dd>Archival pigment ink on fine-art paper, behind clear acrylic.</dd>
+              <dd>Archival pigment ink on fine-art paper. It’s flat: all the depth is in the picture.</dd>
             </div>
             <div>
               <dt>The frame</dt>
-              <dd>Matte black wood, 20&nbsp;mm wide. It arrives ready to hang.</dd>
+              <dd>Matte black wood, 20&nbsp;mm wide, with a clear acrylic front. It arrives ready to hang.</dd>
             </div>
             <div>
               <dt>The glow</dt>
@@ -250,10 +252,25 @@ export default function ProductShowcase({ questions, phoneCode }: { questions: R
               </dd>
             </div>
           </dl>
-          <p className={styles.fine}>
-            The Large is made from a file 5,906 dots across and 8,268 down. That’s 300 to the inch.
-          </p>
+          <TurnView />
         </div>
+      </section>
+
+      <section className={`${styles.details} night`} aria-labelledby="details-title">
+        <header>
+          <h2 id="details-title">Get closer</h2>
+          <p>We built and lit the whole scene in 3D. The print itself is flat, and these are details from it.</p>
+        </header>
+        <ul className={styles.shots} tabIndex={0} aria-label="Close-ups of the artwork">
+          {DETAILS.map(({ name, alt, caption }) => (
+            <li key={name}>
+              <figure>
+                <Photo name={name} width={1800} height={1440} widths={DETAIL_WIDTHS} sizes="(max-width: 899px) 82vw, 56vw" alt={alt} />
+                <figcaption>{caption}</figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section id="size-guide" className={`${styles.guide} night`} aria-labelledby="size-title">
@@ -364,7 +381,7 @@ export default function ProductShowcase({ questions, phoneCode }: { questions: R
           </div>
         </div>
         <div className={styles.pile} aria-hidden="true">
-          <Photo name="pile" width={2400} height={1512} sizes="100vw" alt="" />
+          <Photo name="pile" tall width={2400} height={1350} sizes="100vw" alt="" />
         </div>
       </section>
 

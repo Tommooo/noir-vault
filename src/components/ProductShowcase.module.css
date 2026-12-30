@@ -11,7 +11,8 @@
       z-index: 25;
       inset: 0 0 auto;
       display: block;
-      height: 3px;
+      height: 2px;
+      overflow: visible;
       border-radius: 0;
       box-shadow: none;
       pointer-events: none;
@@ -21,6 +22,7 @@
       inset: 0;
       border-radius: 0;
       clip-path: none;
+      box-shadow: 0 0 12px 1px rgb(214 226 255 / 65%);
       transform-origin: 0 50%;
       animation: scrolled linear both;
       animation-timeline: scroll(root);
@@ -133,211 +135,187 @@
   text-underline-offset: 4px;
 }
 
-/* ---------- The details, set like a banknote ---------- */
+/* ---------- What arrives, beside the corner of a real frame ---------- */
 
 .craft {
-  padding: clamp(18px, 4vw, 72px) max(12px, var(--safe-right)) clamp(18px, 4vw, 72px) max(12px, var(--safe-left));
-  background: var(--paper);
-  color: var(--green);
-}
-
-.bill {
-  --edge-size: clamp(26px, 3.6vw, 50px);
   position: relative;
-  max-width: 1500px;
-  margin-inline: auto;
-  padding: 92px 22px 96px;
-  border: var(--edge-size) solid var(--green);
-  border-image: url("/images/ml/bill-border.svg") 92 / var(--edge-size) round;
-  background: url("/images/ml/rosette.svg") 50% 46% / min(150vw, 1000px) no-repeat padding-box;
+  overflow: hidden;
 }
 
-/* Fades the rosette back so words sit on clean paper. */
-.bill::before {
+.corner img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+
+/* Every picture on this page rises out of the black and sinks back into it. */
+.corner::after,
+.pile::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: rgb(223 227 214 / 86%);
+  background: linear-gradient(#000, transparent 18%);
+  pointer-events: none;
 }
 
-.bill > * {
+.corner {
   position: relative;
 }
 
-.bill .worth {
-  position: absolute;
-  font-size: clamp(38px, 5.4vw, 88px);
-  font-weight: 800;
-  font-stretch: 125%;
-  letter-spacing: -0.05em;
-  line-height: 0.8;
+.corner::after {
+  background: linear-gradient(#000, transparent 16%, transparent 52%, #000);
 }
 
-.worth[data-at^="t"] {
-  top: 22px;
+.door {
+  position: relative;
+  margin-top: -58px;
+  padding: 0 var(--right) 0 var(--left);
 }
 
-.worth[data-at^="b"] {
-  bottom: 22px;
-}
-
-.worth[data-at$="l"] {
-  left: 20px;
-}
-
-.worth[data-at$="r"] {
-  right: 20px;
-}
-
-.bill h2 {
-  max-width: 12em;
-  font-size: clamp(25px, 3.3vw, 52px);
-}
-
-.portrait {
-  display: grid;
-  justify-items: center;
-  gap: 10px;
-  margin-top: 34px;
-}
-
-.portrait picture {
-  display: block;
-  width: min(100%, 300px);
-  aspect-ratio: 4 / 5;
-  overflow: hidden;
-  border-radius: 50%;
-  outline: 2px solid var(--green);
-  outline-offset: 7px;
-  box-shadow: 0 0 0 5px var(--green);
-}
-
-.portrait picture img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 62% 60%;
-}
-
-.portrait :global(.text-btn) {
-  margin-top: 16px;
+.door h2,
+.details h2 {
+  font-size: clamp(27px, 3.6vw, 56px);
 }
 
 .facts {
   display: grid;
-  gap: 24px;
-  margin: 30px 0 0;
+  gap: 26px;
+  margin: 30px 0 14px;
 }
 
 .facts dt {
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 650;
   font-stretch: 112%;
   letter-spacing: -0.02em;
 }
 
 .facts dd {
-  max-width: 34ch;
-  margin: 4px 0 0;
+  max-width: 36ch;
+  margin: 5px 0 0;
+  color: var(--muted);
   line-height: 1.45;
   text-wrap: pretty;
 }
 
-.fine {
+/* ---------- Close-ups: a strip to swipe on phones, a wall of them on computers ---------- */
+
+.details {
+  padding-top: clamp(72px, 9vw, 150px);
+}
+
+.details header {
+  padding: 0 var(--right) 0 var(--left);
+}
+
+.details header p {
   max-width: 44ch;
-  margin-top: 34px;
-  font-size: 14px;
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: clamp(17px, 1.4vw, 21px);
+  text-wrap: pretty;
+}
+
+.shots {
+  display: flex;
+  gap: 12px;
+  margin: 28px 0 0;
+  padding: 0 var(--right) 0 var(--left);
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--left);
+  scrollbar-width: none;
+}
+
+.shots::-webkit-scrollbar {
+  display: none;
+}
+
+.shots li {
+  flex: 0 0 min(82vw, 520px);
+  scroll-snap-align: start;
+}
+
+.shots figure {
+  margin: 0;
+}
+
+.shots img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: 14px;
+}
+
+.shots figcaption {
+  padding-top: 12px;
+  font-weight: 560;
+  letter-spacing: -0.01em;
 }
 
 @media (min-width: 900px) {
-  .bill {
+  .corner img {
+    aspect-ratio: 16 / 9;
+    max-height: 100svh;
+  }
+
+  .corner::after {
+    background:
+      linear-gradient(#000, transparent 18%, transparent 78%, #000),
+      linear-gradient(90deg, rgb(0 0 0 / 88%) 22%, transparent 62%);
+  }
+
+  .door {
+    position: absolute;
+    inset: 0;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(280px, 25vw) minmax(0, 1fr);
-    gap: 0 clamp(30px, 4.6vw, 84px);
-    align-items: center;
-    padding: clamp(110px, 10vw, 170px) clamp(40px, 5.6vw, 110px) clamp(104px, 9.4vw, 160px);
+    align-content: center;
+    justify-items: start;
+    margin: 0;
   }
 
-  .bill h2 {
-    grid-column: 1 / -1;
-    max-width: none;
-    margin-bottom: clamp(34px, 4vw, 64px);
-    text-align: center;
+  /* Stays on the bare wall, clear of the bright notes. */
+  .door h2 {
+    max-width: 37vw;
+    text-wrap: balance;
   }
 
-  .bill .worth {
-    font-size: clamp(56px, 5.4vw, 96px);
-  }
-
-  .worth[data-at^="t"] {
-    top: 34px;
-  }
-
-  .worth[data-at^="b"] {
-    bottom: 34px;
-  }
-
-  .worth[data-at$="l"] {
-    left: 34px;
-  }
-
-  .worth[data-at$="r"] {
-    right: 34px;
-  }
-
-  .portrait {
-    grid-column: 2;
-    grid-row: 2 / span 2;
-    margin-top: 0;
-  }
-
-  .portrait picture {
-    width: 100%;
-  }
-
-  /* Two facts either side of the portrait. */
   .facts {
-    display: contents;
-  }
-
-  .facts div {
-    position: relative;
-    align-self: start;
-    padding-block: 12px;
-  }
-
-  .facts div:nth-child(1) {
-    grid-area: 2 / 1;
-    align-self: end;
-  }
-
-  .facts div:nth-child(2) {
-    grid-area: 3 / 1;
-  }
-
-  .facts div:nth-child(3) {
-    grid-area: 2 / 3;
-    align-self: end;
-  }
-
-  .facts div:nth-child(4) {
-    grid-area: 3 / 3;
+    grid-template-columns: repeat(2, minmax(0, 17vw));
+    gap: clamp(22px, 2.6vw, 44px) clamp(28px, 3vw, 56px);
+    margin: clamp(28px, 3.4vw, 60px) 0 clamp(14px, 1.8vw, 30px);
   }
 
   .facts dt {
-    font-size: clamp(22px, 1.9vw, 30px);
+    font-size: clamp(19px, 1.5vw, 25px);
   }
 
   .facts dd {
-    font-size: clamp(17px, 1.2vw, 19px);
+    font-size: clamp(16px, 1.15vw, 19px);
   }
 
-  .fine {
-    grid-column: 1 / -1;
-    justify-self: center;
-    max-width: none;
-    margin-top: clamp(30px, 3.4vw, 54px);
-    text-align: center;
+  .shots {
+    display: grid;
+    grid-template-columns: 7fr 5fr;
+    gap: clamp(26px, 2.6vw, 44px) 14px;
+    overflow: visible;
+  }
+
+  .shots img {
+    height: 36vw;
+    aspect-ratio: auto;
+  }
+
+  .shots li:nth-child(3) {
+    order: 4;
+  }
+
+  .shots li:nth-child(4) {
+    order: 3;
   }
 }
 
@@ -345,6 +323,7 @@
 
 .guide {
   position: relative;
+  padding-top: clamp(64px, 8vw, 130px);
 }
 
 .sofa {
@@ -387,7 +366,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(#000, transparent 16%, transparent 70%, #000);
+  background: linear-gradient(#000, transparent 16%, transparent 80%, #000);
   pointer-events: none;
 }
 
@@ -411,7 +390,7 @@
 .down b {
   padding: 3px 9px;
   border-radius: 6px;
-  background: rgb(0 0 0 / 76%);
+  background: rgb(0 0 0 / 92%);
   font-weight: 550;
   line-height: 1.3;
 }
@@ -494,6 +473,11 @@
   display: none;
 }
 
+/* It sits on the lit part of the wall, so it needs the brighter white */
+.phoneCode p {
+  color: var(--ink);
+}
+
 .more {
   display: flex;
   flex-wrap: wrap;
@@ -536,8 +520,8 @@
 
   .sofa::after {
     background:
-      linear-gradient(#000, transparent 14%, transparent 72%, #000),
-      linear-gradient(90deg, rgb(0 0 0 / 82%) 12%, transparent 43%, transparent 58%, rgb(0 0 0 / 74%) 92%);
+      linear-gradient(#000, transparent 14%, transparent 84%, #000),
+      linear-gradient(90deg, rgb(0 0 0 / 70%) 8%, transparent 40%, transparent 62%, rgb(0 0 0 / 60%) 94%);
   }
 
   .choose {
@@ -617,6 +601,15 @@
   object-position: 52% 50%;
 }
 
+.study::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: linear-gradient(#000, transparent 24%);
+  pointer-events: none;
+}
+
 .study figcaption {
   position: absolute;
   inset: auto 0 0;
@@ -674,11 +667,12 @@
   }
 }
 
-/* ---------- The end ---------- */
+/* ---------- The end: the bar hangs in the dark over the money, and the page's last words sit in the same picture ---------- */
 
 .close {
   position: relative;
   display: grid;
+  margin-bottom: calc(-1 * var(--foot, 0px));
   overflow: hidden;
 }
 
@@ -687,7 +681,7 @@
   z-index: 1;
   display: grid;
   gap: clamp(24px, 3vw, 44px);
-  padding: clamp(110px, 15vw, 210px) var(--right) 0 var(--left);
+  padding: clamp(96px, 12vw, 190px) var(--right) 0 var(--left);
 }
 
 .closing h2 {
@@ -698,9 +692,29 @@
   --thick: clamp(3px, 0.42vw, 6px);
   height: clamp(44px, 7vw, 108px);
   --round: clamp(12px, 1.9vw, 30px);
+  overflow: visible;
+  box-shadow:
+    inset 0 0 0 var(--thick) var(--led),
+    0 0 clamp(26px, 4vw, 70px) rgb(206 220 255 / 26%);
+}
+
+.closing .big i {
+  border-radius: var(--round);
+}
+
+/* Light from the full part of the bar, spilling on to the dark above and below it. */
+.closing .big::before {
+  content: "";
+  position: absolute;
+  inset: -130% -6% -170% -8%;
+  background: radial-gradient(closest-side, rgb(206 220 255 / 26%), transparent);
+  transform: scaleX(0.7);
+  transform-origin: 0 50%;
+  pointer-events: none;
 }
 
 .closing .order {
+  position: relative;
   width: min(100%, 560px);
 }
 
@@ -709,14 +723,21 @@
 }
 
 .pile {
-  margin-top: clamp(-160px, -9vw, -40px);
+  position: relative;
+  margin-top: clamp(-100px, -6vw, -56px);
 }
 
 .pile img {
   width: 100%;
   height: auto;
-  min-height: 46svh;
+  min-height: 62svh;
   object-fit: cover;
+}
+
+.pile::after {
+  background:
+    linear-gradient(transparent calc(100% - var(--foot, 0px) - 220px), rgb(0 0 0 / 88%) calc(100% - var(--foot, 0px)), #000),
+    linear-gradient(#000, transparent 34%);
 }
 
 /* ---------- Buy bar ---------- */
@@ -731,17 +752,16 @@
   justify-content: space-between;
   gap: 8px 16px;
   padding: 10px var(--right) calc(10px + var(--safe-bottom)) var(--left);
-  background: #000;
-  box-shadow: 0 -1px 0 var(--line);
-  transform: translateY(calc(100% + 2px));
-  visibility: hidden;
-  transition: transform 260ms var(--ease-drawer), visibility 0s 260ms;
+  background: linear-gradient(rgb(26 30 39), rgb(6 7 10));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 22%), 0 -22px 40px rgb(0 0 0 / 45%);
+  /* Parked off the screen but already drawn, because drawing it for the first time mid-scroll cost a tenth of a second. `inert` keeps it out of reach. */
+  transform: translateY(calc(100% + 160px));
+  transition: transform 260ms var(--ease-drawer);
 }
 
 .sticky[data-visible="true"] {
   transform: none;
-  visibility: visible;
-  transition: transform 360ms var(--ease-drawer), visibility 0s;
+  transition: transform 360ms var(--ease-drawer);
 }
 
 .sticky p {
@@ -760,8 +780,8 @@
     gap: 8px 26px;
     padding: 10px 10px 10px 26px;
     border-radius: 18px;
-    box-shadow: 0 0 0 1px var(--line), 0 18px 50px rgb(0 0 0 / 55%);
-    transform: translateY(calc(100% + 40px));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 26%), inset 0 0 0 1px rgb(255 255 255 / 12%), 0 18px 50px rgb(0 0 0 / 55%);
+    transform: translateY(calc(100% + 80px));
   }
 
   .sticky :global(.alert) {

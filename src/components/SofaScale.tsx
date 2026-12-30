@@ -34,7 +34,7 @@ export default function SofaScale() {
           <g key={i} transform={`translate(${left + i * (FRAME.wide + GAP)} ${top})`}>
             <rect width={FRAME.wide} height={FRAME.high} fill="#10211a" />
             <image
-              href="/images/ml/millionaire-loading-640.webp"
+              href="/images/real/millionaire-loading-640.webp"
               x={FRAME_FACE_MM / 10}
               y={FRAME_FACE_MM / 10}
               width={FRAME.wide - FRAME_FACE_MM / 5}

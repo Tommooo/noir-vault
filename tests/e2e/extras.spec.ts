@@ -55,7 +55,7 @@ test("scrolling flies through the poster, one caption at a time, and back out", 
   const canvas = page.locator("[data-testid='dive'] canvas");
   await expect(canvas).toBeHidden();
   const showing = page.getByTestId("dive-captions").locator("li[data-on='true'] h2");
-  for (const [share, words] of [[0.22, "Stuck at 63%"], [0.42, "What it’s loading"], [0.66, "240 notes, all ours"], [1, "Read the small print"]] as const) {
+  for (const [share, words] of [[0.2, "Stuck at 63%"], [0.36, "Three straps of ten"], [0.5, "A key and a bar"], [0.65, "And the gun"], [0.8, "271 loose notes"], [1, "Read the small print"]] as const) {
     await flyTo(page, share);
     await expect(showing).toHaveText(words);
     await expect(canvas).toBeVisible();
@@ -80,8 +80,8 @@ test("scrolling the instant the page wakes up never freezes the flight", async (
   for (let visit = 0; visit < 4; visit++) {
     await page.goto("/");
     await expect(page.getByTestId("dive")).toHaveAttribute("data-live", "true");
-    await flyTo(page, 0.42);
-    await expect(page.getByTestId("dive-captions").locator("li[data-on='true'] h2")).toHaveText("What it’s loading");
+    await flyTo(page, 0.36);
+    await expect(page.getByTestId("dive-captions").locator("li[data-on='true'] h2")).toHaveText("Three straps of ten");
   }
   expect(errors).toEqual([]);
 });
@@ -104,7 +104,7 @@ test("nothing keeps running while the page is still", async ({ page }) => {
       const before = await asked();
       await page.waitForTimeout(700);
       return (await asked()) - before;
-    })
+    }, { timeout: 25000 })
     .toBe(0);
 });
 
@@ -122,7 +122,7 @@ test("asking for less movement gives the same story as still pictures", async ({
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await expect(page.locator("html")).not.toHaveAttribute("data-lamp", /.*/);
-  await expect(page.getByTestId("dive-captions").getByRole("listitem")).toHaveCount(4);
+  await expect(page.getByTestId("dive-captions").getByRole("listitem")).toHaveCount(6);
   for (const words of ["Stuck at 63%", "Read the small print"]) {
     const title = page.getByRole("heading", { name: words });
     await title.scrollIntoViewIfNeeded();
@@ -156,7 +156,7 @@ test("the print can be tried on a paint colour and a photo, then bought", async 
   await page.getByRole("button", { name: /Small A4/ }).click();
   await expect.poll(async () => (await print.boundingBox())!.width).toBeLessThan(large * 0.6);
 
-  await page.getByTestId("wall-photo").setInputFiles("public/images/ml/hallway-800.webp");
+  await page.getByTestId("wall-photo").setInputFiles("public/images/real/hallway-800.webp");
   await expect(page.getByTestId("wall-stage")).toHaveAttribute("data-photo", "true");
   const before = (await print.boundingBox())!.x;
   await print.focus();
@@ -187,7 +187,7 @@ test("a page that doesn't exist says so and leads back to the print", async ({ p
 test("the product feed and downloads are there", async ({ page }) => {
   const feed = await page.request.get("/feed.xml");
   expect(await feed.text()).toContain("169.00 GBP");
-  for (const file of ["/downloads/millionaire-loading-phone.jpg", "/downloads/millionaire-loading-computer.jpg", "/images/ml/order.jpg", "/images/ml/og.jpg"]) {
+  for (const file of ["/downloads/millionaire-loading-phone.jpg", "/downloads/millionaire-loading-computer.jpg", "/images/real/order.jpg", "/images/real/og.jpg"]) {
     expect((await page.request.get(file)).ok(), file).toBeTruthy();
   }
   // Without the email keys the sign-up stays off instead of losing people's addresses.

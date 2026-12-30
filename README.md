@@ -14,20 +14,23 @@ npm start
 
 Open [http://localhost:3000](http://localhost:3000). Development uses `npm run dev`. `npm start` needs a Unix shell; on Windows use `npx next start --port 3000`.
 
-Responsive AVIF and WebP files live in `public/images/ml/`. To rebuild them from the artwork next to this folder:
+Responsive AVIF and WebP files live in `public/images/real/`. To rebuild them from the artwork next to this folder:
 
 ```bash
-node scripts/build-pictures.mjs          # everything, or name jobs: poster wall rooms zoom ...
+node scripts/build-pictures.mjs          # everything, or name jobs: poster rooms sofa turn fronts order pairs details wallpapers
+python pack.py film tall                 # run in ../artwork/real: the flight itself (data, film wide|tall, stops wide|tall)
 node scripts/build-preview.mjs           # link preview, taken from the running shop
 python scripts/build-font.py             # the text typeface, cut to the letters used here
 ```
 
 ## The shop page
 
-The print hangs on a dark wall. The lamp flicks on, the bar loads and sticks at 63%. Scrolling flies through the glass, over the shelf and into the notes, down to the small print on one of them. Below that: the details set like a banknote, both sizes over one sofa, three rooms, questions, and a loading bar that only an order fills.
+The print hangs on a dark wall. The lamp flicks on, the bar loads and sticks at 63%. Scrolling flies through the glass, past the cash, key, gold and gun, and lands on the small print of one note. Below that: what turns up at the door, four close-ups, both sizes over one sofa, three rooms, questions, and a loading bar that only an order fills.
 
-- `src/lib/dive.ts` holds the whole flight in numbers: every scroll position is a pure function. `src/components/Dive.tsx` draws it on a plain 2D canvas, starting from exactly what the still first screen shows. There is no 3D and no animation library.
-- The first screen is ordinary HTML and pictures, so it is there before any script runs. With Reduce Motion or no JavaScript the flight becomes four still pictures.
+- The flight is a real 3D scene, filmed once for wide screens and once for phones. `src/lib/flight.ts` works out where the camera is at any scroll position, from the numbers in `flight-data.json`. `src/lib/film.ts` redraws the two nearest pictures from exactly that spot, using a small map of how far away things are, so the motion never steps. `src/components/Dive.tsx` ties it to the scroll. No 3D or animation library.
+- Every eighth picture is fetched once the page is quiet or the mouse moves. The rest only come for people who scroll, a little ahead of them. Data saver gets a quarter of them.
+- Restart the shop after adding pictures: Next.js only serves files that were there when it started.
+- The first screen is ordinary HTML and pictures, so it is there before any script runs. With Reduce Motion or no JavaScript the flight becomes six still pictures.
 - `LoadBar.tsx` is the bar from the poster. Every bar on the site stops at 63%, except when someone buys.
 - Colours: `.night` in `globals.css` is the dark shop. Reading pages are banknote paper with green-black ink.
 - Headings use Michroma, the lettering on the poster. Text is Mona Sans, cut down. Both licences are in `src/fonts`.
@@ -37,7 +40,7 @@ The print hangs on a dark wall. The lamp flicks on, the bar loads and sticks at 
 ## Shop pages and helpers
 
 - `/wall` tries the print on paint colours or the visitor's own photo, which never leaves their device. `/hanging`, `/what-size-art-above-a-sofa`, `/gifts`, `/office`, `/wallpaper` and `/orders` are plain pages.
-- `TurnView.tsx` turns the frame using 37 pictures rendered from `../artwork/ml`.
+- `TurnView.tsx` turns the frame using 37 pictures rendered from `../artwork/real`.
 - `/feed.xml` is the Google Shopping feed.
 - `Counters.tsx` posts anonymous steps (view, wall, size, buy, paid) and page speed to `/api/step`, which writes one log line each. No cookies, and it stays quiet when the browser sends Global Privacy Control.
 

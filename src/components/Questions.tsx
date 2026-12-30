@@ -50,9 +50,13 @@ const QUESTIONS: Array<{ q: string; a: ReactNode }> = [
     a: (
       <>
         Neither. It’s a printed picture. We designed the notes ourselves, and each one says it has no cash value. The gun is
-        an outline drawn for the artwork.
+        a 3D model we made for the artwork.
       </>
     ),
+  },
+  {
+    q: "Is it flat, or a box with things inside?",
+    a: <>It’s a flat print on paper. We built the scene in 3D before printing it, which is why it looks so deep.</>,
   },
   {
     q: "What if it arrives damaged?",
