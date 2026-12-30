@@ -24,7 +24,7 @@ python scripts/build-font.py             # the text typeface, cut to the letters
 
 ## The shop page
 
-The print hangs on a dark wall. The lamp flicks on, the bar loads and sticks at 63%. Scrolling flies through the glass, over the shelf and into the notes, down to the small print on one of them. Below that: the details set like a banknote, both sizes over one sofa, four rooms, questions, and a loading bar that only an order fills.
+The print hangs on a dark wall. The lamp flicks on, the bar loads and sticks at 63%. Scrolling flies through the glass, over the shelf and into the notes, down to the small print on one of them. Below that: the details set like a banknote, both sizes over one sofa, three rooms, questions, and a loading bar that only an order fills.
 
 - `src/lib/dive.ts` holds the whole flight in numbers: every scroll position is a pure function. `src/components/Dive.tsx` draws it on a plain 2D canvas, starting from exactly what the still first screen shows. There is no 3D and no animation library.
 - The first screen is ordinary HTML and pictures, so it is there before any script runs. With Reduce Motion or no JavaScript the flight becomes four still pictures.

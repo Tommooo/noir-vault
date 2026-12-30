@@ -314,7 +314,7 @@ export default function ProductShowcase({ questions, phoneCode }: { questions: R
         </div>
       </section>
 
-      <section className={`${styles.rooms} night`} aria-label="The print in four rooms">
+      <section className={`${styles.rooms} night`} aria-label="The print in three rooms">
         <figure className={styles.study}>
           <Photo
             name="night"

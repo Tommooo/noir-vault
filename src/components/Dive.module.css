@@ -295,3 +295,11 @@
     left: 78%;
   }
 }
+
+/* The buy bar runs along the bottom here too, so the words stand on top of it. */
+@media (max-width: 899px) and (orientation: landscape) {
+  .captions li {
+    padding-top: 96px;
+    padding-bottom: calc(var(--sticky-buy-bar) + var(--safe-bottom) + 14px);
+  }
+}
