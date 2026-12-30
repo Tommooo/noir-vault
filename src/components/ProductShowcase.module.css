@@ -553,33 +553,42 @@
 }
 
 @media (min-width: 900px), (orientation: landscape) {
-  /* A small card in the corner that only ever crosses pictures, never words or buttons. */
+  /* Room in the menu bar here, so it never sits on top of anything. */
   .sticky {
-    inset: auto auto var(--edge) var(--left);
-    gap: 0 22px;
-    max-width: var(--card);
-    padding: 10px 10px 10px 20px;
-    border: 0;
-    border-radius: var(--round);
-    box-shadow: 0 0 0 1px var(--line);
-    transform: translateY(calc(100% + var(--edge) + 4px));
-  }
-
-  .sticky :global(.alert) {
-    padding-bottom: 6px;
-  }
-}
-
-/* A phone on its side has room for the button alone, clear of the print. */
-@media (orientation: landscape) and (max-height: 500px) {
-  .sticky {
-    inset: auto var(--right) var(--edge) auto;
+    z-index: 25;
+    /* The middle of the gap between the shop's name and the menu. */
+    inset: var(--safe-top) auto auto 42%;
+    flex-wrap: nowrap;
+    gap: 16px;
     min-height: 0;
+    height: var(--header);
     padding: 0;
+    border: 0;
+    background: none;
+    transform: translate(-50%, -110%);
+  }
+
+  .sticky[data-visible="true"] {
+    transform: translate(-50%, 0);
   }
 
   .sticky > p:first-child {
-    display: none;
+    white-space: nowrap;
+  }
+
+  .sticky :global(.cta) {
+    min-height: 44px;
+  }
+
+  .sticky :global(.alert) {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    width: max-content;
+    max-width: 320px;
+    margin: 0;
+    padding: 12px 16px;
+    background: var(--bg);
   }
 }
 

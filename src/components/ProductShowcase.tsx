@@ -193,7 +193,7 @@ export default function ProductShowcase({ questions, phoneCode }: { questions: R
               {PRODUCT.name}
               <span className={styles.base} data-base aria-hidden="true" />
             </h1>
-            <div className={styles.label} data-testid="buy-dock">
+            <div className={styles.label} data-testid="buy-dock" data-order>
               <p className={styles.lead}>Benjamin Franklin, one bullet, and the glass that stopped it. A framed art print.</p>
               <PurchaseControls
                 {...controls}

@@ -11,7 +11,9 @@ import styles from "./Glass.module.css";
 const SLOW = 21;
 /** The words on the poster: letter height against poster width, and how far down their baseline is. */
 const LETTERS = { size: 0.15, base: 1.3342 };
-const SHOT: Hit = { ...IMPACT, turn: 0, size: 1, at: -99 };
+/** `stop` is where on the ride it landed. */
+type Crack = Hit & { stop?: number };
+const SHOT: Crack = { ...IMPACT, turn: 0, size: 1, at: -99 };
 
 /**
  * The page opens on the glass itself, drawn live: it takes a bullet as you arrive, the light follows you,
@@ -34,6 +36,7 @@ export default function Glass({ first, closer }: { first: ReactNode; closer: Rea
     const beats = [...section.querySelectorAll<HTMLElement>("[data-beat]")];
     const words = beats.map((beat, i) => beat.querySelector<HTMLElement>(i ? ":scope > div" : "[data-title]")!);
     const base = section.querySelector<HTMLElement>("[data-base]")!;
+    const order = section.querySelector<HTMLElement>("[data-order]")!;
     let engine: Engine | null = null;
     let gone = false;
     let raf = 0;
@@ -43,11 +46,12 @@ export default function Glass({ first, closer }: { first: ReactNode; closer: Rea
     let [w, h] = [0, 0];
     let marks: number[] = [];
     let tops: number[] = [];
+    let orderTop = 0;
     let list: Stop[] = [];
     let now: Stop | null = null;
     let speed: Stop | null = null;
     let print = { x: 0, y: 0, unit: 1 };
-    let hits: Hit[] = [SHOT];
+    let hits: Crack[] = [SHOT];
     let sharp = 1;
     let slow = 0;
     let last = 0;
@@ -78,6 +82,7 @@ export default function Glass({ first, closer }: { first: ReactNode; closer: Rea
       marks[0] = top;
       // The last stop is where the picture lets go, so the print and its words leave together.
       marks[marks.length - 1] = top + section.offsetHeight - h;
+      orderTop = order.getBoundingClientRect().top + window.scrollY;
       tops = words.map((word) => word.getBoundingClientRect().top + window.scrollY);
       now = null;
       wake();
@@ -117,6 +122,8 @@ export default function Glass({ first, closer }: { first: ReactNode; closer: Rea
         const clear = i + 1 === words.length || !i ? 1 : (tops[i] - window.scrollY - edge + 40) / 40;
         if (i) word.style.opacity = String(Math.min(1, Math.max(0, Math.min(near, clear))));
       });
+      // The order fades before it slides under the see-through header.
+      order.style.opacity = w > h ? String(Math.min(1, Math.max(0, (orderTop - window.scrollY + 60) / (Math.min(90, orderTop) + 60)))) : "";
       const seat = placeOf(now, w, h);
       const leaving = Math.min(1, Math.max(0, at - 2) * 12);
       const settled = leaving && print.unit / seat.unit > 0.97 ? Math.min(1, (print.unit / seat.unit - 0.97) / 0.025) : 0;
@@ -132,6 +139,8 @@ export default function Glass({ first, closer }: { first: ReactNode; closer: Rea
       section.toggleAttribute("data-hung", settled > 0.9);
 
       const time = clock();
+      // The visitor's own cracks belong to the view they were made in. Only the printed shot goes with you.
+      for (const crack of hits) if (crack.stop !== undefined) crack.show = Math.min(1, Math.max(0, 1.6 - Math.abs(at - crack.stop) * 3));
       const fresh = hits.length ? time - hits.at(-1)!.at : 99;
       if (engine && settled < 1) {
         // Phones draw at most twice their layout size; a slow graphics chip gets fewer dots, never fewer frames.
@@ -184,7 +193,7 @@ export default function Glass({ first, closer }: { first: ReactNode; closer: Rea
       const seat = placeOf(now, w, h);
       const [gx, gy] = [px ?? w * (0.2 + Math.random() * 0.6), py ?? h * (0.18 + Math.random() * 0.3)];
       if (hits.length > REPLIES.length) hits = [SHOT];
-      else hits = [...hits, { x: (gx - seat.x) / seat.unit, y: (gy - seat.y) / seat.unit, turn: 0.6 + Math.random() * 5, size: 0.4 + Math.random() * 0.16, at: still.matches ? -99 : clock() }];
+      else hits = [...hits, { x: (gx - seat.x) / seat.unit, y: (gy - seat.y) / seat.unit, turn: 0.6 + Math.random() * 5, size: 0.4 + Math.random() * 0.16, at: still.matches ? -99 : clock(), stop: last }];
       stirred = clock();
       haptic("select", true);
       wake();

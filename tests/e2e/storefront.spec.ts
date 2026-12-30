@@ -245,7 +245,8 @@ test.describe("storefront", () => {
     await expect(sticky).toHaveAttribute("data-visible", "true");
     const bar = await sticky.boundingBox();
     const title = await page.getByRole("heading", { name: "In the box" }).boundingBox();
-    expect(title!.y + title!.height).toBeLessThanOrEqual(bar!.y);
+    // The bar is under it on a phone, and up in the menu bar on a computer.
+    expect(title!.y + title!.height <= bar!.y || bar!.y + bar!.height <= title!.y).toBe(true);
     await expectStripeRedirect(page, "buy-now-sticky", "a4");
   });
 
@@ -272,7 +273,7 @@ test.describe("storefront", () => {
           const box = document.querySelector(`[data-testid='${id}']`)!.getBoundingClientRect();
           return box.bottom > 0 && box.top < window.innerHeight;
         });
-        return { seen, barShowing: bar.top < window.innerHeight - 2 };
+        return { seen, barShowing: bar.top < window.innerHeight - 2 && bar.bottom > 2 };
       });
       if (state.seen.length) sawControls = true;
       if (state.seen.length && state.barShowing) covered.push(`${state.seen.join("+")}@${Math.round(y)}`);

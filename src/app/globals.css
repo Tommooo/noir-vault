@@ -257,13 +257,15 @@ main:focus {
   background: var(--bg);
 }
 
-/* Over the glass it is see-through. */
+/* It sits over the glass, and is see-through on wide screens. */
 main.home {
   margin-top: calc(-1 * (var(--header) + var(--safe-top)));
 }
 
-body:has(main.home):not([data-past]) .site-header {
-  background: none;
+@media (min-aspect-ratio: 1) {
+  body:has(main.home):not([data-past]) .site-header {
+    background: none;
+  }
 }
 
 /* Keeps links clear of the floating buy bar when they are reached by keyboard. */

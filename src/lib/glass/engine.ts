@@ -19,8 +19,8 @@ export type View = {
   wy: number;
   ww: number;
 };
-/** One hit: where, how far round it is turned, how big its cracks are, and when it landed (seconds). */
-export type Hit = { x: number; y: number; turn: number; size: number; at: number };
+/** One hit: where, how far round it is turned, how big its cracks are, when it landed (seconds), and how much of it shows. */
+export type Hit = { x: number; y: number; turn: number; size: number; at: number; show?: number };
 
 export const IMPACT = { x: 0.532, y: 0.352 };
 export const MOST_HITS = 6;
@@ -222,8 +222,7 @@ export function createGlass(canvas: HTMLCanvasElement, art: Awaited<ReturnType<t
       hits.forEach((hit, i) => {
         spots.set([hit.x, hit.y, hit.turn, hit.size], i * 4);
         const since = now - hit.at;
-        // The oldest one fades as a new one lands past the limit.
-        states.set([0.12 + 1.5 * (1 - Math.exp(-since * 13)), since < 0 ? 0 : 1], i * 2);
+        states.set([0.12 + 1.5 * (1 - Math.exp(-since * 13)), since < 0 ? 0 : (hit.show ?? 1)], i * 2);
       });
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.disable(gl.BLEND);
