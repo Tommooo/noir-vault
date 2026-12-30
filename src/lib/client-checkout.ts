@@ -1,4 +1,5 @@
 import type { BagLine } from "@/lib/bag";
+import { visitSource } from "@/lib/steps";
 
 export async function checkout(items: BagLine[]) {
   const response = await fetch("/api/checkout", {
@@ -11,6 +12,7 @@ export async function checkout(items: BagLine[]) {
         finish,
         quantity,
       })),
+      from: visitSource(),
     }),
     signal: AbortSignal.timeout(15000),
   });

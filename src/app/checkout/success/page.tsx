@@ -13,8 +13,8 @@ export default function Page() {
   return (
     <Suspense
       fallback={
-        <main className="confirm">
-          <p className="kicker">Confirming the order.</p>
+        <main id="main" tabIndex={-1} className="confirm">
+          <h1>Confirming the order.</h1>
         </main>
       }
     >

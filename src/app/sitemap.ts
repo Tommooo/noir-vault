@@ -1,11 +1,17 @@
 import type { MetadataRoute } from "next";
-import { LEGAL_LINKS, siteUrl } from "@/lib/site";
+import { HELP_LINKS, LEGAL_LINKS, siteUrl } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const origin = siteUrl();
   const lastModified = new Date();
   return [
     { url: origin, lastModified, changeFrequency: "weekly", priority: 1 },
+    ...HELP_LINKS.filter((link) => link.href !== "/orders").map((link) => ({
+      url: `${origin}${link.href}`,
+      lastModified,
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+    })),
     ...LEGAL_LINKS.map((link) => ({
       url: `${origin}${link.href}`,
       lastModified,

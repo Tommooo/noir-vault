@@ -3,8 +3,11 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { BAG_STORAGE_KEY, LEGACY_BAG_STORAGE_KEYS } from "@/lib/bag";
+import Photo from "@/components/Photo";
+import { writeStoredBag } from "@/lib/bag";
 import { formatGBP } from "@/lib/pricing";
+import { CONTACT_EMAIL, DELIVERY_TIME } from "@/lib/site";
+import { noteStep } from "@/lib/steps";
 
 type SessionOrder = {
   paid: boolean;
@@ -41,18 +44,13 @@ export function SuccessView() {
       const data = (await response.json().catch(() => null)) as (SessionOrder & { error?: string }) | null;
       if (cancelled) return;
       if (!response.ok || !data) {
-        setError(data?.error || "That Stripe session could not be read.");
+        setError("We couldn’t load your order. If you’ve paid, it’s still safe with us.");
         return;
       }
       setOrder(data);
-      if (data.paid) {
-        try {
-          localStorage.removeItem(BAG_STORAGE_KEY);
-          for (const key of LEGACY_BAG_STORAGE_KEYS) localStorage.removeItem(key);
-        } catch {
-          /* bag stays if storage is blocked */
-        }
-      }
+      if (!data.paid) return;
+      writeStoredBag([]);
+      noteStep("paid", data.lines[0]?.sizeLabel === "A4" ? "a4" : "50x70");
     }
     void load();
     return () => {
@@ -60,45 +58,87 @@ export function SuccessView() {
     };
   }, [sessionId]);
 
+  const paid = order?.paid;
+  const first = order?.customer.name.trim().split(/\s+/)[0];
+
+  if (!sessionId) {
+    return (
+      <main id="main" tabIndex={-1} className="confirm">
+        <h1>No order here yet.</h1>
+        <p>You’ll see your order on this page once you’ve paid.</p>
+        <Link className="cta" href="/">
+          See Liquid Assets
+        </Link>
+      </main>
+    );
+  }
+
   return (
-    <main className="confirm">
-      <p className="kicker">Noir Vault</p>
-      <h1>{order?.paid ? "The order is placed." : "Confirming the order."}</h1>
-      {!sessionId && <p>Checkout starts from the bag, with Stripe. Nothing is confirmed on this page without a paid session.</p>}
-      {sessionId && !order && !error && <p>Reading the Stripe session.</p>}
-      {error && <p role="alert">{error}</p>}
+    <main id="main" tabIndex={-1} className="confirm">
+      <h1>{paid ? "It’s yours." : error ? "Order not loaded." : order ? "Payment not finished." : "Finding your order…"}</h1>
+      {error && (
+        <p role="alert">
+          {error} Email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> and we’ll check it for you.
+        </p>
+      )}
+      {order && !paid && <p role="status">Stripe hasn’t confirmed a payment for this order, so nothing will be sent yet.</p>}
       {order && (
         <div className="confirm-card">
-          <p className="kicker">{order.orderId}</p>
-          <p className="price">{formatGBP(order.totalPence)}</p>
-          <ul>
+          {paid && (
+            <p>
+              Thank you{first ? `, ${first}` : ""}. Your order number is <strong>{order.orderId}</strong>.
+            </p>
+          )}
+          <ul className="confirm-lines">
             {order.lines.map((line) => (
               <li key={`${line.name}-${line.sizeLabel}-${line.finishLabel ?? ""}`}>
+                <span className="confirm-print">
+                  <Photo name="framed-lg" width={1400} height={1789} widths={[400]} sizes="72px" alt="" />
+                </span>
                 <span>
                   {line.name}
                   <small>
-                    {line.sizeLabel}
-                    {line.finishLabel ? ` · ${line.finishLabel}` : ""} · ×{line.quantity}
+                    {line.sizeLabel === "A4" ? "Small A4" : "Large 50 × 70 cm"}, {line.quantity === 1 ? "one print" : `${line.quantity} prints`}
                   </small>
                 </span>
                 <span>{formatGBP(line.linePence)}</span>
               </li>
             ))}
           </ul>
-          <p>UK courier {order.shippingPence === 0 ? "included" : formatGBP(order.shippingPence)}</p>
-          <p>
-            {order.customer.line1
-              ? `${order.customer.name}, ${order.customer.line1}, ${order.customer.city} ${order.customer.postcode}`
-              : "The shipping address arrives with the Stripe payment."}
+          <p className="confirm-total">
+            <span>{order.shippingPence === 0 ? "Total, with free delivery" : `Total, with ${formatGBP(order.shippingPence)} delivery`}</span>
+            <strong>{formatGBP(order.totalPence)}</strong>
           </p>
-          {order.paid && (
-            <p className="muted">Your print will be framed in the UK. We will email tracking when it ships.</p>
+          {paid && (
+            <>
+              <h2>What happens next</h2>
+              <ol className="confirm-steps">
+                <li>We frame your print in the UK.</li>
+                <li>We email your tracking details when it leaves the workshop.</li>
+                <li>
+                  It reaches{" "}
+                  {order.customer.line1
+                    ? `${order.customer.line1}, ${order.customer.city} ${order.customer.postcode}`
+                    : "you"}{" "}
+                  in {DELIVERY_TIME}.
+                </li>
+              </ol>
+              <p>
+                <Link href="/orders">Track your order</Link> any time, and see <Link href="/hanging">how to hang it</Link>{" "}
+                before it lands.
+              </p>
+              <p>
+                Something wrong? Email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> with your order number.
+              </p>
+            </>
           )}
         </div>
       )}
-      <Link className="cta" href="/">
-        Back to the vault
-      </Link>
+      {(order || error) && (
+        <Link className="cta" href="/">
+          Back to the print
+        </Link>
+      )}
     </main>
   );
 }

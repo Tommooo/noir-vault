@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { HERO_POSTER_WIDTHS, IMAGE_WIDTHS, artworkSrcSet, heroPosterSrcSet } from "../../src/lib/artworks";
 import { productJsonLd } from "../../src/lib/product-schema";
-import { CANONICAL_SITE_URL, canonicalUrl } from "../../src/lib/site";
+import { CANONICAL_SITE_URL, canonicalUrl, isSearchIndexable, OLD_SITE_URL, shopAddress } from "../../src/lib/site";
 
 const root = path.resolve(__dirname, "../..");
 
@@ -12,20 +12,20 @@ describe("hero poster variants", () => {
     expect(HERO_POSTER_WIDTHS).toEqual([640, 960, 1280]);
     expect(IMAGE_WIDTHS).toContain(960);
     expect(heroPosterSrcSet()).toBe(
-      "/images/v5/millionaire-loading-v5-640.webp 640w, /images/v5/millionaire-loading-v5-960.webp 960w, /images/v5/millionaire-loading-v5-1280.webp 1280w",
+      "/images/liquid/liquid-assets-640.webp 640w, /images/liquid/liquid-assets-960.webp 960w, /images/liquid/liquid-assets-1280.webp 1280w",
     );
-    expect(artworkSrcSet("millionaire-loading", "webp")).toContain("millionaire-loading-v5-960.webp 960w");
-    expect(artworkSrcSet("millionaire-loading", "avif")).toContain("millionaire-loading-v5-960.avif 960w");
+    expect(artworkSrcSet("liquid-assets", "webp")).toContain("liquid-assets-960.webp 960w");
+    expect(artworkSrcSet("liquid-assets", "avif")).toContain("liquid-assets-960.avif 960w");
 
     for (const width of HERO_POSTER_WIDTHS) {
-      const file = path.join(root, `public/images/v5/millionaire-loading-v5-${width}.webp`);
+      const file = path.join(root, `public/images/liquid/liquid-assets-${width}.webp`);
       expect(existsSync(file), file).toBe(true);
     }
 
-    const poster1280 = statSync(path.join(root, "public/images/v5/millionaire-loading-v5-1280.webp")).size;
-    const poster960 = statSync(path.join(root, "public/images/v5/millionaire-loading-v5-960.webp")).size;
-    const poster640 = statSync(path.join(root, "public/images/v5/millionaire-loading-v5-640.webp")).size;
-    expect(poster1280).toBe(534518);
+    const poster1280 = statSync(path.join(root, "public/images/liquid/liquid-assets-1280.webp")).size;
+    const poster960 = statSync(path.join(root, "public/images/liquid/liquid-assets-960.webp")).size;
+    const poster640 = statSync(path.join(root, "public/images/liquid/liquid-assets-640.webp")).size;
+    expect(poster1280).toBeLessThan(200_000);
     expect(poster960).toBeLessThan(poster1280);
     expect(poster640).toBeLessThan(poster960);
   });
@@ -42,13 +42,31 @@ describe("canonical URLs", () => {
   });
 });
 
+describe("search indexing", () => {
+  it("keeps previews and local builds out of search, and the live shop in", () => {
+    expect(isSearchIndexable("https://noir-vault-preview.onrender.com")).toBe(false);
+    expect(isSearchIndexable("http://localhost:3000")).toBe(false);
+    expect(isSearchIndexable(CANONICAL_SITE_URL)).toBe(true);
+    expect(isSearchIndexable("https://www.noirvault.example")).toBe(true);
+  });
+});
+
+describe("moving to a real domain", () => {
+  it("uses the domain once it is set, and ignores anything that is not one", () => {
+    expect(shopAddress("https://noirvault.uk/")).toBe("https://noirvault.uk");
+    for (const wrong of [undefined, "", "noirvault.uk", "http://noirvault.uk", "http://localhost:3000", "https://noir-vault-preview.onrender.com"]) {
+      expect(shopAddress(wrong)).toBe(OLD_SITE_URL);
+    }
+  });
+});
+
 describe("product JSON-LD", () => {
-  it("describes Millionaire Loading with two GBP offers, shipping, and returns", () => {
+  it("describes Liquid Assets with two GBP offers, shipping, and returns", () => {
     const schema = productJsonLd();
     expect(schema["@type"]).toBe("Product");
-    expect(schema.name).toBe("Millionaire Loading");
+    expect(schema.name).toBe("Liquid Assets");
     expect(schema.brand).toEqual({ "@type": "Brand", name: "Noir Vault" });
-    expect(schema.image).toBe("https://noir-vault-cemc.onrender.com/images/v5/millionaire-loading-v5-1280.webp");
+    expect(schema.image).toBe("https://noir-vault-cemc.onrender.com/images/liquid/liquid-assets-1280.webp");
     expect(schema.offers).toHaveLength(2);
     expect(schema.offers.map((offer) => [offer.name, offer.price, offer.priceCurrency, offer.availability])).toEqual([
       ["Small A4 21 × 30 cm", "59", "GBP", "https://schema.org/InStock"],
@@ -63,6 +81,8 @@ describe("product JSON-LD", () => {
       expect(offer.shippingDetails.shippingDestination.addressCountry).toBe("GB");
       expect(offer.shippingDetails.deliveryTime.transitTime.minValue).toBe(3);
       expect(offer.shippingDetails.deliveryTime.transitTime.maxValue).toBe(5);
+      expect(offer.hasMerchantReturnPolicy.returnPolicyCategory).toBe("https://schema.org/MerchantReturnFiniteReturnWindow");
+      expect(offer.hasMerchantReturnPolicy.merchantReturnDays).toBe(14);
       expect(offer.hasMerchantReturnPolicy.merchantReturnLink).toBe("https://noir-vault-cemc.onrender.com/returns");
     }
   });

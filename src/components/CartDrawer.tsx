@@ -5,14 +5,17 @@ import { artworkSrc, getArtwork } from "@/lib/artworks";
 import { lineKey, type BagLine } from "@/lib/bag";
 import { getFinish } from "@/lib/finishes";
 import { formatGBP } from "@/lib/pricing";
+import { PROVENANCE } from "@/lib/site";
 import { formatDimensions, getSize, MAX_QTY } from "@/lib/sizes";
 import { checkout, stripeStatus } from "@/lib/client-checkout";
+import { noteStep } from "@/lib/steps";
 import { useBag } from "@/components/BagProvider";
 import styles from "./CartDrawer.module.css";
 
 export default function CartDrawer() {
   const { setOpen, lines, update } = useBag();
   const dialog = useRef<HTMLDialogElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [modeNote, setModeNote] = useState("");
@@ -59,6 +62,7 @@ export default function CartDrawer() {
   async function startCheckout() {
     setBusy(true);
     setError("");
+    noteStep("buy", lines[0]?.size);
     try {
       await checkout(lines);
     } catch (cause) {
@@ -68,8 +72,17 @@ export default function CartDrawer() {
     }
   }
 
-  function close() {
-    dialog.current?.close();
+  async function close() {
+    const node = dialog.current;
+    // Leaves the way it came in. Escape skips this and closes at once.
+    if (node && panel.current && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const away = getComputedStyle(panel.current).getPropertyValue("--away");
+      node.dataset.closing = "true";
+      await panel.current
+        .animate({ transform: away }, { duration: 240, easing: "cubic-bezier(0.32, 0.72, 0, 1)", fill: "forwards" })
+        .finished.catch(() => {});
+    }
+    node?.close();
   }
 
   return (
@@ -79,10 +92,10 @@ export default function CartDrawer() {
       data-testid="bag-drawer"
       aria-label="Shopping bag"
       onClose={(event) => {
-        if (!event.currentTarget.open) setOpen(false);
+        if (event.currentTarget.isConnected && !event.currentTarget.open) setOpen(false);
       }}
     >
-      <div className={styles.panel}>
+      <div className={styles.panel} ref={panel}>
         <div className={styles.header}>
           <h2>Bag</h2>
           <button type="button" aria-label="Close" onClick={close}>
@@ -104,13 +117,13 @@ export default function CartDrawer() {
               data-testid={`bag-line-${line.artworkId}-${line.size}-${line.finish}`}
               className={styles.line}
             >
-              <img src={artworkSrc(artwork.slug, "sm")} alt="" width={80} height={108} />
+              <img src={artworkSrc(artwork.slug, "sm")} alt="" width={80} height={112} />
               <div className={styles.row}>
                 <strong>{artwork.name}</strong>
                 <span>{formatGBP(size.pricePence * line.quantity)}</span>
               </div>
               <p>
-                {size.name} · {formatDimensions(size, artwork.orientation)}
+                {size.name.replace(" · ", " ")}, {formatDimensions(size, artwork.orientation)}
                 <br />
                 {finish.label}
               </p>
@@ -160,7 +173,7 @@ export default function CartDrawer() {
             <div className={styles.row} aria-live="polite" aria-atomic="true">
               Subtotal <strong>{formatGBP(goods)}</strong>
             </div>
-            <p>Framed to order in the UK · Free tracked delivery</p>
+            <p>{PROVENANCE}</p>
             {error ? <p role="alert" className="alert">{error}</p> : modeNote && <p>{modeNote}</p>}
             <button type="button" className="cta" data-testid="checkout-btn" disabled={busy} onClick={startCheckout}>
               {busy ? "Connecting…" : "Checkout with Stripe"}

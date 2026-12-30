@@ -1,0 +1,49 @@
+.lost {
+  --btn: #fff;
+  --btn-ink: #000;
+  --btn-hover: #ddd9d2;
+  flex: 1;
+  display: grid;
+  align-content: center;
+  background: #000;
+  color: #fff;
+}
+
+.lost img {
+  width: 100%;
+  height: auto;
+  max-height: 58svh;
+  object-fit: contain;
+}
+
+.lost div {
+  padding: 24px var(--right) 56px var(--left);
+}
+
+.lost h1 {
+  font-size: clamp(48px, 7vw, 104px);
+}
+
+.lost p {
+  margin: 18px 0 28px;
+  color: rgb(255 255 255 / 72%);
+}
+
+@media (min-width: 900px) {
+  .lost {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+  }
+
+  .lost picture {
+    order: 1;
+  }
+
+  .lost img {
+    max-height: calc(100svh - var(--header));
+  }
+
+  .lost div {
+    padding-bottom: 0;
+  }
+}

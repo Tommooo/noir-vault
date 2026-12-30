@@ -1,13 +1,15 @@
 import { randomBytes } from "node:crypto";
-import { DELIVERY_DAYS } from "@/lib/site";
+import { DELIVERY_DAYS, DELIVERY_TIME, RETURN_DAYS } from "@/lib/site";
 import {
   normalizeCheckoutItems,
   normalizeStripeKey,
+  orderSummary,
   productImageUrl,
   stripeLineItems,
   stripeMode,
   type CheckoutItem,
 } from "@/lib/checkout";
+import { cleanSource } from "@/lib/steps";
 import { checkoutOrigin, stripeClient, stripeErrorDiagnostics } from "@/lib/stripe-server";
 
 function orderId() {
@@ -35,9 +37,9 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  let payload: { items?: CheckoutItem[]; lighting?: unknown; led?: unknown };
+  let payload: { items?: CheckoutItem[]; from?: unknown };
   try {
-    payload = (await request.json()) as { items?: CheckoutItem[]; lighting?: unknown; led?: unknown };
+    payload = (await request.json()) as { items?: CheckoutItem[]; from?: unknown };
   } catch {
     return Response.json({ error: "We couldn’t read that bag." }, { status: 400 });
   }
@@ -63,6 +65,10 @@ export async function POST(request: Request) {
 
   const id = orderId();
   const origin = checkoutOrigin(request);
+  const summary = orderSummary(quote);
+  const from = cleanSource(payload.from);
+  // Coming back from Stripe keeps the size they were buying.
+  const size = quote.lines.length === 1 ? `&size=${quote.lines[0].sizeId}` : "";
 
   try {
     const stripe = stripeClient(key);
@@ -73,13 +79,24 @@ export async function POST(request: Request) {
       phone_number_collection: { enabled: true },
       metadata: { order_id: id, fulfilment: "uk-workshop", stripe_mode: mode },
       success_url: `${origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${origin}/?checkout=cancelled`,
+      cancel_url: `${origin}/?checkout=cancelled${size}`,
+      // No statement_descriptor here: Stripe rejects it on card payments. The name on statements is set in Stripe.
+      payment_intent_data: {
+        description: `${id}: ${summary}`.slice(0, 1000),
+        metadata: { order_id: id, items: summary.slice(0, 500), ...(from ? { from } : {}) },
+      },
+      custom_text: {
+        shipping_address: { message: "We deliver to UK mainland addresses only." },
+        submit: {
+          message: `Allow ${DELIVERY_TIME} for framing and delivery. You have ${RETURN_DAYS} days from delivery to change your mind.`,
+        },
+      },
       shipping_address_collection: { allowed_countries: ["GB"] },
       shipping_options: [
         {
           shipping_rate_data: {
             type: "fixed_amount" as const,
-            display_name: quote.shippingPence === 0 ? "Free UK tracked courier" : "UK mainland courier",
+            display_name: quote.shippingPence === 0 ? "Free UK mainland tracked courier" : "UK mainland courier",
             fixed_amount: { amount: quote.shippingPence, currency: "gbp" },
             delivery_estimate: {
               minimum: { unit: "business_day" as const, value: DELIVERY_DAYS.min },
@@ -99,11 +116,11 @@ export async function POST(request: Request) {
           ...baseSession,
           branding_settings: {
             display_name: "Noir Vault",
-            background_color: "#0A0A0B",
-            button_color: "#C8A96A",
-            border_style: "rectangular",
+            background_color: "#F0EFEC",
+            button_color: "#15130F",
+            border_style: "pill",
+            font_family: "inter",
           },
-          payment_intent_data: { statement_descriptor: "NOIR VAULT" },
         },
         { idempotencyKey: checkoutIdempotencyKey() },
       );

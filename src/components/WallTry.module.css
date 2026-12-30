@@ -1,0 +1,186 @@
+.try {
+  display: grid;
+  gap: 28px;
+}
+
+.stage {
+  /* One metre of the painted wall, which is 2.3 m wide. */
+  --metre: calc(100cqw / 2.3);
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--paint);
+  transition: background-color 420ms ease;
+}
+
+.stage[data-photo="true"] {
+  aspect-ratio: var(--ratio);
+  background: #ddd9d2;
+}
+
+.stage img {
+  display: block;
+  max-width: none;
+}
+
+.photo {
+  width: 100%;
+  height: 100%;
+}
+
+/* Real plaster and window light, laid over the flat paint. */
+.light {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mix-blend-mode: multiply;
+}
+
+.sofa {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 117.4%;
+  transform: translate(-7%, 22%);
+}
+
+.print {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+
+.print img {
+  width: 100%;
+  height: auto;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 40%), 0.6cqw 0.9cqw 1.4cqw rgb(0 0 0 / 26%), 1.6cqw 2.4cqw 4.5cqw rgb(0 0 0 / 18%);
+}
+
+.stage[data-photo="true"] .print {
+  cursor: grab;
+  touch-action: none;
+}
+
+.stage[data-photo="true"] .print:focus-visible {
+  outline: 3px solid #fff;
+  box-shadow: 0 0 0 6px #15130f;
+}
+
+.controls {
+  display: grid;
+  gap: 24px;
+  align-content: start;
+  padding-inline: var(--left) var(--right);
+}
+
+.paints {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.paints legend {
+  margin-bottom: 10px;
+  padding: 0;
+  font-weight: 600;
+}
+
+.paints button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 18px 0 9px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.paints button::before {
+  content: "";
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--swatch);
+  box-shadow: inset 0 0 0 1px rgb(21 19 15 / 14%);
+}
+
+.paints button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.own {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+}
+
+.own p {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.own .alert,
+.own p[role="alert"] {
+  flex-basis: 100%;
+  margin: 0;
+  color: #a3200f;
+}
+
+.metres {
+  display: grid;
+}
+
+.metres input {
+  width: 100%;
+  height: 48px;
+  accent-color: var(--ink);
+}
+
+.sizes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 28px;
+}
+
+.sizes button {
+  min-height: 48px;
+  color: var(--muted);
+  text-underline-offset: 8px;
+}
+
+.sizes button[aria-pressed="true"] {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+
+.controls > :global(.cta) {
+  justify-self: start;
+}
+
+@media (min-width: 900px) {
+  .try {
+    grid-template-columns: minmax(0, 1fr) minmax(340px, 32vw);
+    align-items: center;
+    gap: 5vw;
+    padding-left: var(--left);
+  }
+
+  .stage {
+    max-height: 82svh;
+    width: 100%;
+    max-width: calc(82svh * var(--ratio, 1));
+    justify-self: center;
+  }
+
+  .controls {
+    gap: 32px;
+    padding-left: 0;
+  }
+}

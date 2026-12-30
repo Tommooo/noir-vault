@@ -1,0 +1,115 @@
+.questions {
+  display: grid;
+  gap: clamp(36px, 6svh, 64px);
+  padding: clamp(96px, 18svh, 200px) var(--right) 0 var(--left);
+}
+
+.questions h2 {
+  font-size: clamp(46px, 7vw, 116px);
+  letter-spacing: -0.05em;
+  line-height: 0.92;
+}
+
+.list {
+  interpolate-size: allow-keywords;
+  border-bottom: 1px solid var(--line);
+}
+
+.list details {
+  border-top: 1px solid var(--line);
+}
+
+/* Slides open where the browser can, and simply opens where it can't. */
+.list details::details-content {
+  height: 0;
+  overflow: clip;
+  transition: height 260ms var(--ease-out), content-visibility 260ms allow-discrete;
+}
+
+.list details[open]::details-content {
+  height: auto;
+}
+
+.list summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 72px;
+  padding-block: 18px;
+  cursor: pointer;
+  list-style: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  /* Keeps a question reached by keyboard clear of the floating buy bar. */
+  scroll-margin-bottom: calc(var(--sticky-buy-bar) + var(--safe-bottom) + 16px);
+}
+
+.list summary::-webkit-details-marker {
+  display: none;
+}
+
+.list h3 {
+  font-size: clamp(20px, 1.9vw, 28px);
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.mark {
+  position: relative;
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.mark::before,
+.mark::after {
+  content: "";
+  position: absolute;
+  inset: 8px 0;
+  background: currentColor;
+  transition: transform 260ms var(--ease-out);
+}
+
+.mark::after {
+  transform: rotate(90deg);
+}
+
+details[open] .mark::after {
+  transform: none;
+}
+
+.list p {
+  max-width: 54ch;
+  padding: 0 44px 26px 0;
+  color: var(--muted);
+}
+
+.list p a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 900px) {
+  .questions {
+    grid-template-columns: 5fr 7fr;
+  }
+
+  .questions h2 {
+    max-width: 5em;
+  }
+
+  .list p {
+    font-size: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .list details::details-content,
+  .mark::before,
+  .mark::after {
+    transition: none;
+  }
+}

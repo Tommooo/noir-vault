@@ -1,18 +1,34 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { useBag } from "@/components/BagProvider";
 
-export function BagIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-      <path d="M4.5 7.5h15l1 13a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1z" />
-      <path d="M8.5 10V6a3.5 3.5 0 0 1 7 0v4" strokeLinecap="round" />
-    </svg>
-  );
-}
-
 export default function BagButton() {
-  const { count, setOpen } = useBag();
+  const { count, opening, setOpen } = useBag();
+  const badge = useRef<HTMLSpanElement>(null);
+  const drop = useRef<HTMLSpanElement>(null);
+  const before = useRef(count);
+
+  // When the drawer closes on a fuller bag, one drop of gold falls into the count.
+  useEffect(() => {
+    if (opening) return;
+    const fuller = count > before.current;
+    before.current = count;
+    if (!fuller || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    drop.current?.animate(
+      [
+        { opacity: 1, transform: "translateY(-46px) scale(0.7, 1)" },
+        { opacity: 1, transform: "translateY(-6px) scale(0.6, 1.35)", offset: 0.9, easing: "cubic-bezier(0.55, 0, 1, 0.6)" },
+        { opacity: 0, transform: "translateY(0) scale(1.5, 0.3)" },
+      ],
+      { duration: 460, easing: "cubic-bezier(0.55, 0, 1, 0.6)" },
+    );
+    badge.current?.animate(
+      [{ transform: "none" }, { transform: "scale(1.28, 0.82)", offset: 0.25 }, { transform: "scale(0.94, 1.08)", offset: 0.6 }, { transform: "none" }],
+      { duration: 420, delay: 430, easing: "cubic-bezier(0.23, 1, 0.32, 1)" },
+    );
+  }, [opening, count]);
+
   return (
     <button
       type="button"
@@ -20,11 +36,15 @@ export default function BagButton() {
       data-testid="bag-open"
       onClick={() => setOpen(true)}
       aria-haspopup="dialog"
-      aria-label={count > 0 ? `Bag, ${count} items` : "Bag"}
+      aria-label={count > 0 ? `Bag, ${count} ${count === 1 ? "item" : "items"}` : "Bag"}
     >
-      <BagIcon />
-      <span className="bag-label">Bag</span>
-      {count > 0 && <span className="bag-count">{count}</span>}
+      Bag
+      {count > 0 && (
+        <span className="bag-count" ref={badge}>
+          {count}
+          <span className="bag-drop" ref={drop} aria-hidden="true" />
+        </span>
+      )}
     </button>
   );
 }

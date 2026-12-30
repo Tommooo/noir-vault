@@ -2,9 +2,8 @@ import type { SizeId } from "@/lib/sizes";
 
 export const IMAGE_WIDTHS = [640, 960, 1280, 1636, 2454] as const;
 export const HERO_POSTER_WIDTHS = [640, 960, 1280] as const;
-export const HERO_IMAGE_SIZES = "(max-width: 899px) min(58vw, 280px), min(34vw, 520px)";
 export const ART_WIDTH = 2454;
-export const ART_HEIGHT = 3318;
+export const ART_HEIGHT = 3436;
 
 export type Artwork = {
   slug: string;
@@ -18,13 +17,13 @@ export type Artwork = {
 };
 
 export const PRODUCT = {
-  slug: "millionaire-loading",
-  name: "Millionaire Loading",
+  slug: "liquid-assets",
+  name: "Liquid Assets",
   medium: "Archival pigment print",
   orientation: "portrait",
   width: ART_WIDTH,
   height: ART_HEIGHT,
-  alt: "Millionaire Loading shadow-box artwork with banded $100 stacks, a key fob, a gold bar, a pistol, and a pile of banknotes inside a white LED perimeter",
+  alt: "Liquid Assets: a gold bar stamped Noir Vault, melting in long drips into a black pool",
   sizes: ["a4", "50x70"],
 } as const satisfies Artwork;
 
@@ -49,7 +48,7 @@ function fileWidth(width: number) {
 }
 
 export function artworkFile(slug: string, width: number, format: "avif" | "webp") {
-  return `/images/v5/${slug}-v5-${fileWidth(width)}.${format}`;
+  return `/images/liquid/${slug}-${fileWidth(width)}.${format}`;
 }
 
 export function artworkSrcSet(slug: string, format: "avif" | "webp") {
@@ -57,7 +56,7 @@ export function artworkSrcSet(slug: string, format: "avif" | "webp") {
 }
 
 export function heroPosterSrcSet() {
-  return HERO_POSTER_WIDTHS.map((width) => `/images/v5/${PRODUCT.slug}-v5-${width}.webp ${width}w`).join(", ");
+  return HERO_POSTER_WIDTHS.map((width) => `/images/liquid/${PRODUCT.slug}-${width}.webp ${width}w`).join(", ");
 }
 
 export function artworkSrc(slug: string, size: "full" | "sm" = "full") {

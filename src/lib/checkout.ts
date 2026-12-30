@@ -93,7 +93,14 @@ export function normalizeCheckoutItems(items: CheckoutItem[]): CheckoutBuild {
 }
 
 export function productImageUrl(origin: string) {
-  return `${origin.replace(/\/$/, "")}/images/v5/og.jpg`;
+  return `${origin.replace(/\/$/, "")}/images/liquid/order.jpg`;
+}
+
+/** One line that says what to make, so an order can be read straight off the Stripe payment. */
+export function orderSummary(quote: CartQuote) {
+  return quote.lines
+    .map((line) => `${line.quantity} × ${line.name}, ${line.sizeId === "a4" ? "Small A4" : "Large 50 × 70 cm"}, ${line.finishLabel}`)
+    .join("; ");
 }
 
 export function stripeLineItems(quote: CartQuote, imageUrl?: string) {

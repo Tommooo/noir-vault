@@ -1,0 +1,205 @@
+.shot {
+  position: relative;
+  margin-top: calc(-1 * (var(--header) + var(--safe-top)));
+  background: #000;
+  color: #fff;
+}
+
+/* Without the film: the first screen, then the room, as ordinary pictures. */
+.screen {
+  position: relative;
+  display: grid;
+  align-content: end;
+  min-height: 100svh;
+  padding: calc(var(--header) + var(--safe-top)) var(--right) calc(18px + var(--safe-bottom)) var(--left);
+}
+
+.screen {
+  background: var(--still, none) 50% 0 / cover no-repeat;
+}
+
+.hint,
+.skip,
+.loading {
+  display: none;
+}
+
+.room {
+  position: relative;
+}
+
+.still img {
+  width: 100%;
+  height: auto;
+}
+
+/* The print's place in the still room picture. */
+.slot {
+  position: absolute;
+  left: 21.1%;
+  top: 21.5%;
+  width: 57.8%;
+  height: 33.8%;
+}
+
+@media (min-width: 900px), (min-width: 600px) and (orientation: landscape) {
+  .screen {
+    align-content: center;
+    padding-bottom: 0;
+    background-position: 50% 50%;
+  }
+
+  .slot {
+    left: 42.9%;
+    top: 28.2%;
+    width: 10.4%;
+    height: 22.5%;
+  }
+}
+
+@media (scripting: none), (prefers-reduced-motion: reduce) {
+  .shot {
+    --still: url("/images/liquid/first-tall.webp");
+  }
+
+  @media (min-width: 900px), (min-width: 600px) and (orientation: landscape) {
+    .shot {
+      --still: url("/images/liquid/first-wide.webp");
+    }
+  }
+}
+
+.shot[data-live="off"] {
+  --still: url("/images/liquid/first-tall.webp");
+}
+
+@media (min-width: 900px), (min-width: 600px) and (orientation: landscape) {
+  .shot[data-live="off"] {
+    --still: url("/images/liquid/first-wide.webp");
+  }
+}
+
+/* With the film: tall enough to hold it, and pinned by the browser itself so it cannot jitter. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .shot:not([data-live="off"]) {
+    height: 520lvh;
+  }
+
+  /* Someone who has seen it all before gets there sooner. */
+  :global(html[data-seen]) .shot:not([data-live="off"]) {
+    height: 320lvh;
+  }
+
+  .shot:not([data-live="off"]) .stage {
+    /* Sideways is ours, for turning the bar. Up and down stays the page's. */
+    touch-action: pan-y pinch-zoom;
+    user-select: none;
+    -webkit-user-select: none;
+    position: sticky;
+    top: 0;
+    height: 100lvh;
+    overflow: hidden;
+  }
+
+  .shot:not([data-live="off"]) .screen {
+    height: 100svh;
+    background: none;
+  }
+
+  .shot:not([data-live="off"]) .room {
+    position: static;
+  }
+
+  .shot:not([data-live="off"]) .still {
+    display: none;
+  }
+
+  .shot:not([data-live="off"]) .slot {
+    visibility: hidden;
+    transition: transform 750ms cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  .shot:not([data-live="off"]) .slot[data-size="a4"] {
+    transform: scale(0.463);
+  }
+
+  .stage canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .shot:not([data-live="off"]) .hint {
+    position: absolute;
+    display: block;
+    right: var(--right);
+    top: calc(var(--header) + var(--safe-top));
+    color: rgb(255 255 255 / 68%);
+    font-size: 15px;
+    white-space: nowrap;
+  }
+
+  .hint p {
+    display: none;
+  }
+
+  .hint button {
+    min-height: 44px;
+    padding-left: 20px;
+  }
+
+  .shot:not([data-live="off"]) .skip {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    right: var(--right);
+    top: calc(var(--header) + var(--safe-top));
+    min-height: 44px;
+    padding-left: 20px;
+    color: rgb(255 255 255 / 78%);
+    font-size: 15px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 240ms ease, visibility 240ms;
+  }
+
+  .shot:not([data-live="off"]) .skip[data-on="true"] {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .shot:not([data-live="off"]) .loading {
+    position: absolute;
+    z-index: 1;
+    display: block;
+    inset: calc(var(--header) + var(--safe-top)) 0 auto;
+    height: 2px;
+    background: #d9a441;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 420ms cubic-bezier(0.23, 1, 0.32, 1), opacity 500ms ease 260ms;
+  }
+
+  @media (min-width: 900px) {
+    .shot:not([data-live="off"]) .hint {
+      left: 70%;
+      right: auto;
+      top: auto;
+      bottom: 30px;
+      transform: translateX(-50%);
+    }
+
+    .hint p {
+      display: block;
+    }
+
+    .shot[data-live="on"]:not([data-wall="true"]) .stage {
+      cursor: grab;
+    }
+
+    .shot[data-live="on"] .stage[data-held="true"] {
+      cursor: grabbing;
+    }
+  }
+}

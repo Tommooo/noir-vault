@@ -16,7 +16,7 @@ export default function Picture({
       <source type="image/avif" srcSet={artworkSrcSet(PRODUCT.slug, "avif")} sizes={sizes} />
       <source type="image/webp" srcSet={artworkSrcSet(PRODUCT.slug, "webp")} sizes={sizes} />
       <img
-        src="/images/v5/millionaire-loading-v5-1280.webp"
+        src="/images/liquid/liquid-assets-1280.webp"
         srcSet={heroPosterSrcSet()}
         alt={alt}
         width={PRODUCT.width}

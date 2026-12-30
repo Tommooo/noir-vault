@@ -1,0 +1,20 @@
+# Opens the shop every 12 minutes in the day, the way a visitor would. GitHub emails you if it fails.
+# That also keeps Render's free server awake. On the paid server, twice an hour is plenty: "7,37 * * * *".
+# The old address sends people to the new one, so this checks both.
+name: Shop is up
+
+on:
+  schedule:
+    - cron: "*/12 7-23 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  open:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Open the shop
+        run: |
+          curl -fsSL --max-time 90 --retry 2 --retry-delay 20 --retry-all-errors https://noir-vault-cemc.onrender.com/ | grep -q "Liquid Assets"

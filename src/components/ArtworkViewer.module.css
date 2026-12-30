@@ -1,18 +1,8 @@
 .expand {
+  /* The print itself is the button. */
   position: absolute;
-  z-index: 10;
-  bottom: 8px;
-  right: 8px;
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  color: #f4f1ea;
-  border: 1px solid rgb(248 239 223 / 22%);
-  background: #0b0b0d;
+  inset: 0;
   cursor: zoom-in;
-  opacity: var(--vault-copy, 1);
 }
 
 .viewer {
@@ -23,8 +13,8 @@
   max-height: none;
   padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
   border: none;
-  background: #050507;
-  color: var(--ink);
+  background: #000;
+  color: #fff;
 }
 
 .viewer[open] {
@@ -36,8 +26,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font: 22px var(--display);
-  letter-spacing: -0.03em;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
   padding: 8px var(--edge);
 }
 
@@ -58,9 +49,10 @@
 }
 
 .detail {
+  position: relative;
   flex: none;
   margin: auto;
-  width: min(100cqw, 73.9cqh);
+  width: min(100cqw, 71.4cqh);
   cursor: zoom-in;
   transform-origin: center center;
   will-change: transform;

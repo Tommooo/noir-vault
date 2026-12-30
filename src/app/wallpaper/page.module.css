@@ -1,0 +1,22 @@
+.pair {
+  display: grid;
+  gap: 40px;
+  align-items: end;
+}
+
+.pair figure {
+  display: grid;
+  gap: 18px;
+  justify-items: start;
+}
+
+.pair figure:first-child img {
+  max-width: 240px;
+  border-radius: 30px;
+}
+
+@media (min-width: 700px) {
+  .pair {
+    grid-template-columns: 240px 1fr;
+  }
+}

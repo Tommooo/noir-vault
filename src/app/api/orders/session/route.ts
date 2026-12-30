@@ -1,7 +1,5 @@
-import { DEFAULT_FINISH_ID, getFinish, resolveFinishId } from "@/lib/finishes";
 import { normalizeStripeKey } from "@/lib/checkout";
-import type { OrderCustomer } from "@/lib/order";
-import { getSize, isSizeId } from "@/lib/sizes";
+import { orderFromSession, SESSION_DETAILS } from "@/lib/paid-order";
 import { stripeClient, stripeErrorDiagnostics } from "@/lib/stripe-server";
 
 export async function GET(request: Request) {
@@ -19,43 +17,21 @@ export async function GET(request: Request) {
   }
 
   try {
-    const stripe = stripeClient(key);
-    const session = await stripe.checkout.sessions.retrieve(sessionId, {
-      expand: ["line_items.data.price.product"],
-    });
-    const shipping = session.collected_information?.shipping_details;
-    const address = shipping?.address;
-    const details = session.customer_details;
-    const customer: Pick<OrderCustomer, "name" | "line1" | "city" | "postcode"> = {
-      name: shipping?.name ?? details?.name ?? "",
-      line1: address?.line1 ?? "",
-      city: address?.city ?? "",
-      postcode: address?.postal_code ?? "",
-    };
-
-    const lines = [];
-    for (const line of session.line_items?.data ?? []) {
-      const product = line.price?.product;
-      if (!product || typeof product === "string" || product.deleted) continue;
-      const sizeId = product.metadata?.size_id ?? "";
-      const size = isSizeId(sizeId) ? getSize(sizeId) : null;
-      const finish = getFinish(resolveFinishId(product.metadata?.finish_id ?? DEFAULT_FINISH_ID));
-      lines.push({
-        name: product.metadata?.artwork_title || product.name,
-        sizeLabel: size?.label ?? sizeId,
-        finishLabel: finish.label,
-        quantity: line.quantity ?? 0,
-        linePence: (line.price?.unit_amount ?? 0) * (line.quantity ?? 0),
-      });
-    }
-
+    const order = orderFromSession(await stripeClient(key).checkout.sessions.retrieve(sessionId, SESSION_DETAILS));
+    const { name, line1, city, postcode } = order.customer;
     return Response.json({
-      paid: session.payment_status === "paid",
-      orderId: session.metadata?.order_id || session.client_reference_id || session.id,
-      customer,
-      lines,
-      shippingPence: session.shipping_cost?.amount_total ?? 0,
-      totalPence: session.amount_total ?? 0,
+      paid: order.paid,
+      orderId: order.id,
+      customer: { name, line1, city, postcode },
+      lines: order.lines.map(({ name: title, sizeLabel, finishLabel, quantity, linePence }) => ({
+        name: title,
+        sizeLabel,
+        finishLabel,
+        quantity,
+        linePence,
+      })),
+      shippingPence: order.shippingPence,
+      totalPence: order.totalPence,
     });
   } catch (error) {
     console.error("Stripe session lookup failed", stripeErrorDiagnostics(error));

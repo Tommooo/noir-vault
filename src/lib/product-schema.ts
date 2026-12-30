@@ -1,10 +1,10 @@
 import { PRODUCT } from "@/lib/artworks";
 import { skuFor } from "@/lib/checkout";
 import { DEFAULT_FINISH_ID } from "@/lib/finishes";
-import { CANONICAL_SITE_URL, DELIVERY_DAYS, SITE_DESCRIPTION, SITE_NAME, canonicalUrl } from "@/lib/site";
+import { CANONICAL_SITE_URL, DELIVERY_DAYS, RETURN_DAYS, SITE_DESCRIPTION, SITE_NAME, canonicalUrl } from "@/lib/site";
 import { SIZES, formatDimensions } from "@/lib/sizes";
 
-const PRODUCT_IMAGE = `${CANONICAL_SITE_URL}/images/v5/millionaire-loading-v5-1280.webp`;
+const PRODUCT_IMAGE = `${CANONICAL_SITE_URL}/images/liquid/liquid-assets-1280.webp`;
 const RETURNS_URL = canonicalUrl("/returns");
 
 function offerName(size: (typeof SIZES)[number]) {
@@ -40,6 +40,10 @@ function merchantReturnPolicy() {
   return {
     "@type": "MerchantReturnPolicy",
     applicableCountry: "GB",
+    returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+    merchantReturnDays: RETURN_DAYS,
+    returnMethod: "https://schema.org/ReturnByMail",
+    returnFees: "https://schema.org/ReturnFeesCustomerResponsibility",
     merchantReturnLink: RETURNS_URL,
   };
 }

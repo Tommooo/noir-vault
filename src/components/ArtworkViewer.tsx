@@ -6,7 +6,8 @@ import { PRODUCT } from "@/lib/artworks";
 import styles from "./ArtworkViewer.module.css";
 
 const MIN_SCALE = 1;
-const MAX_SCALE = 3.2;
+const MAX_SCALE = 5;
+const TAP_SCALE = 2.6;
 
 export default function ArtworkViewer() {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -14,6 +15,7 @@ export default function ArtworkViewer() {
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const pinch = useRef<{ distance: number; scale: number } | null>(null);
   const drag = useRef<{ x: number; y: number; ox: number; oy: number } | null>(null);
+  const view = useRef({ scale: 1, offset: { x: 0, y: 0 } });
   const [open, setOpen] = useState(false);
   const [scale, setScale] = useState(1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
@@ -35,6 +37,10 @@ export default function ArtworkViewer() {
   }
 
   useEffect(() => {
+    view.current = { scale, offset };
+  }, [scale, offset]);
+
+  useEffect(() => {
     const node = dialog.current;
     if (!node) return;
     const onClose = () => {
@@ -44,6 +50,27 @@ export default function ArtworkViewer() {
     };
     node.addEventListener("close", onClose);
     return () => node.removeEventListener("close", onClose);
+  }, []);
+
+  // Turning the wheel zooms about the pointer. It has to be a plain listener, or the page may scroll too.
+  useEffect(() => {
+    const node = dialog.current?.querySelector<HTMLElement>("[data-pan]");
+    if (!node) return;
+    const onWheel = (event: WheelEvent) => {
+      event.preventDefault();
+      const box = node.getBoundingClientRect();
+      const [px, py] = [event.clientX - box.left - box.width / 2, event.clientY - box.top - box.height / 2];
+      const next = Math.min(MAX_SCALE, Math.max(MIN_SCALE, view.current.scale * Math.exp(-event.deltaY * 0.0022)));
+      const grow = next / view.current.scale;
+      setScale(next);
+      setOffset(
+        next === MIN_SCALE
+          ? { x: 0, y: 0 }
+          : { x: px - (px - view.current.offset.x) * grow, y: py - (py - view.current.offset.y) * grow },
+      );
+    };
+    node.addEventListener("wheel", onWheel, { passive: false });
+    return () => node.removeEventListener("wheel", onWheel);
   }, []);
 
   function pinchDistance() {
@@ -62,9 +89,6 @@ export default function ArtworkViewer() {
         className={styles.expand}
         onClick={openViewer}
       >
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-          <path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6" />
-        </svg>
       </button>
       <dialog
         ref={dialog}
@@ -82,6 +106,7 @@ export default function ArtworkViewer() {
         </div>
         <div
           className={styles.pan}
+          data-pan
           onPointerDown={(event) => {
             pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
             if (pointers.current.size === 2) {
@@ -130,7 +155,7 @@ export default function ArtworkViewer() {
             }}
             onClick={(event) => {
               if (event.detail === 0) {
-                setScale(zoomed ? 1 : 2.15);
+                setScale(zoomed ? 1 : TAP_SCALE);
                 setOffset({ x: 0, y: 0 });
                 return;
               }
@@ -142,8 +167,8 @@ export default function ArtworkViewer() {
               const box = event.currentTarget.getBoundingClientRect();
               const x = (event.clientX - box.left) / box.width - 0.5;
               const y = (event.clientY - box.top) / box.height - 0.5;
-              setScale(2.15);
-              setOffset({ x: -x * box.width * 0.7, y: -y * box.height * 0.7 });
+              setScale(TAP_SCALE);
+              setOffset({ x: -x * box.width * (TAP_SCALE - 1), y: -y * box.height * (TAP_SCALE - 1) });
             }}
           >
             <Picture sizes={zoomed ? "min(220vw, 1600px)" : "min(100vw, 78vh)"} />

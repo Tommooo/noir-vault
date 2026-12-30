@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, canonicalUrl } from "@/lib/site";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, canonicalUrl, isSearchIndexable } from "@/lib/site";
 
 const OG_IMAGE = {
-  url: "/images/v5/og.jpg",
+  url: "/images/liquid/og.jpg",
   width: 1200,
   height: 630,
-  alt: "Millionaire Loading framed print from Noir Vault",
+  alt: "Liquid Assets framed print from Noir Vault",
 };
 
 export function pageMetadata({
@@ -24,7 +24,7 @@ export function pageMetadata({
     title,
     description,
     alternates: { canonical: canonicalUrl(path) },
-    robots: index ? undefined : { index: false, follow: false },
+    robots: index && isSearchIndexable() ? undefined : { index: false, follow: false },
     openGraph: {
       type: "website",
       locale: "en_GB",
@@ -38,7 +38,7 @@ export function pageMetadata({
       card: "summary_large_image",
       title: fullTitle,
       description,
-      images: ["/images/v5/og.jpg"],
+      images: ["/images/liquid/og.jpg"],
     },
   };
 }

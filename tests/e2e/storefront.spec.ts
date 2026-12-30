@@ -1,31 +1,25 @@
 import { expect, test, type Page } from "@playwright/test";
 
-async function skipCurtain(page: Page) {
-  await page.addInitScript(() => {
-    try {
-      sessionStorage.setItem("nv.curtain", "1");
-    } catch {
-      /* ignore */
-    }
-  });
-}
-
-async function revealHero(page: Page) {
-  const opening = page.getByTestId("vault-opening");
-  if (await opening.isVisible()) {
-    await expect(page.getByTestId("vault-canvas")).toHaveAttribute("data-ready", "true", { timeout: 25000 });
-    const distance = await opening.evaluate((el) => Math.max(0, el.clientHeight - window.innerHeight));
-    await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), distance);
-    await expect.poll(async () => page.evaluate(() => document.documentElement.dataset.vault), { timeout: 25000 }).toBe("done");
-  }
-  await expect(page.getByTestId("hero-print")).toBeVisible();
-}
-
 async function openGallery(page: Page) {
-  await skipCurtain(page);
   await page.goto("/");
-  await revealHero(page);
-  await page.getByTestId("buy-now").scrollIntoViewIfNeeded();
+  await expect(page.getByTestId("film")).toHaveAttribute("data-live", /on|off/, { timeout: 25000 });
+  await expect(page.getByTestId("buy-now")).toBeInViewport({ ratio: 1 });
+}
+
+/** The last frame of the film, where the print hangs on the wall. */
+async function scrollToWall(page: Page) {
+  await page.evaluate(() => {
+    const film = document.querySelector<HTMLElement>("[data-testid='film']")!;
+    window.scrollTo({ top: film.offsetHeight - window.innerHeight, behavior: "instant" });
+  });
+  await expect(page.getByTestId("hero-print")).toBeInViewport({ ratio: 1, timeout: 15000 });
+  await expect(page.getByTestId("buy-now")).toBeInViewport({ ratio: 1 });
+}
+
+/** Waits for the bag to slide away, as a person would. Clicking through it makes Playwright scroll the film. */
+async function closeBag(page: Page) {
+  await page.getByRole("button", { name: "Close", exact: true }).click();
+  await expect(page.getByTestId("bag-drawer")).toBeHidden();
 }
 
 async function expectNoOverflow(page: Page) {
@@ -51,42 +45,34 @@ async function expectStripeRedirect(page: Page, button: string, size: "a4" | "50
   const checkout = page.waitForRequest((r) => r.url().endsWith("/api/checkout") && r.method() === "POST");
   await page.getByTestId(button).click();
   expect((await checkout).postDataJSON().items).toEqual([
-    { artworkId: "millionaire-loading", size, finish: "matte-black", quantity: 1 },
+    { artworkId: "liquid-assets", size, finish: "matte-black", quantity: 1 },
   ]);
   await expect(page).toHaveURL(url);
 }
 
-test.describe("obsidian gallery storefront", () => {
-  test("the closed vault paints immediately on first visit", async ({ page }) => {
-    await page.goto("/");
-    await expect(page.getByTestId("curtain-preloader")).toHaveCount(0);
-    await expect(page.getByTestId("vault-canvas")).toBeVisible({ timeout: 20000 });
-    await expect(page.locator("[data-painted='true']")).toBeVisible({ timeout: 20000 });
-    await expect(page.getByTestId("vault-cue")).toContainText(/^scroll$/i);
-  });
-
-  test("home paints Millionaire Loading as the only product", async ({ page }) => {
+test.describe("storefront", () => {
+  test("home paints Liquid Assets as the only product", async ({ page }) => {
     await openGallery(page);
-    await expect(page.getByTestId("hero-print").locator("img").first()).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Millionaire Loading" }).first()).toBeVisible();
-    await expect(page.getByTestId("live-price")).toHaveText("£169");
-    await expect(page.getByTestId("size-guide-copy")).toContainText("21 × 30 cm & 50 × 70 cm");
-    await expect(page.getByTestId("size-guide-copy")).toContainText("20 mm matte-black frame");
+    await expect(page.getByRole("heading", { name: "Liquid Assets" }).first()).toBeVisible();
+    for (const words of ["Small A4", "21 × 30 cm", "£59", "Large", "50 × 70 cm", "£169"]) {
+      await expect(page.getByTestId("size-drawing")).toContainText(words);
+    }
+    await expect(page.getByTestId("details-specs")).toContainText("20 mm wood frame");
+    await expect(page.getByTestId("details-specs")).toContainText("3–5 working days");
     await expect(page.getByTestId("hero-print")).toHaveAttribute("data-size", "50x70");
-    await expect(page.getByTestId("hero-print")).toHaveAttribute("data-finish", "matte-black");
     await expect(page.getByTestId("dimension-indicator")).toContainText("50 × 70 cm");
     await expect(page.getByRole("button").and(page.getByTestId(/^size-/))).toHaveCount(2);
     const small = page.getByTestId("size-a4");
     const large = page.getByTestId("size-50x70");
     await expect(small).toHaveAttribute("aria-pressed", "false");
     await expect(large).toHaveAttribute("aria-pressed", "true");
-    for (const label of ["Small", "A4", "21 × 30 cm", "£59"]) await expect(small).toContainText(label);
-    for (const label of ["Large", "50 × 70 cm", "£169"]) await expect(large).toContainText(label);
-    await expect(page.getByTestId("finish-note")).toHaveText("20 mm Matte Black wood frame");
+    await expect(small).toHaveText("Small A4, £59");
+    await expect(large).toHaveText("Large, £169");
+    await expect(page.getByTestId("buy-dock")).toContainText("framed in matte black");
     await expect(page.getByTestId("finish-matte-black")).toHaveCount(0);
     await expect(page.getByTestId("size-A3")).toHaveCount(0);
     for (const suffix of ["", "-final"]) {
-      await expect(page.getByTestId(`buy-now${suffix}`)).toHaveText("Buy Now — £169");
+      await expect(page.getByTestId(`buy-now${suffix}`)).toHaveText("Buy now");
       for (const id of ["buy-now", "add-to-bag"]) {
         const button = page.getByTestId(id + suffix);
         await expect(button).toBeVisible();
@@ -94,6 +80,7 @@ test.describe("obsidian gallery storefront", () => {
       }
     }
     await expect(page.getByRole("link", { name: "NOIR VAULT" })).toBeVisible();
+    await scrollToWall(page);
     await expectNoSupplierLeak(page);
     await expectNoOverflow(page);
   });
@@ -101,12 +88,10 @@ test.describe("obsidian gallery storefront", () => {
   test("size and finish stay in sync with price", async ({ page }) => {
     await openGallery(page);
     await page.getByTestId("size-a4").click();
-    await expect(page.getByTestId("live-price")).toHaveText("£59");
+    await expect(page.getByTestId("sticky-buy")).toContainText("Small A4, £59");
     await expect(page.getByTestId("final-size-a4")).toHaveAttribute("aria-pressed", "true");
     await page.getByTestId("size-50x70").click();
-    await expect(page.getByTestId("live-price")).toHaveText("£169");
-    await expect(page.getByTestId("finish-note")).toHaveText("20 mm Matte Black wood frame");
-    await expect(page.getByTestId("hero-print")).toHaveAttribute("data-finish", "matte-black");
+    await expect(page.getByTestId("sticky-buy")).toContainText("Large, £169");
     await expect(page.getByTestId("edition-grid")).toHaveCount(0);
     await expect(page.getByTestId("edition-inspector")).toHaveCount(0);
   });
@@ -115,9 +100,8 @@ test.describe("obsidian gallery storefront", () => {
     await openGallery(page);
     await page.getByTestId("size-a4").click();
     await expect(page.getByTestId("size-a4")).toHaveAttribute("aria-pressed", "true");
-    await expect(page.getByTestId("live-price")).toHaveText("£59");
-    await expect(page.getByTestId("buy-now")).toHaveText("Buy Now — £59");
-    await expect(page.getByTestId("buy-now-final")).toHaveText("Buy Now — £59");
+    await expect(page.getByTestId("sticky-buy")).toContainText("Small A4, £59");
+    await expect(page.getByTestId("final-size-a4")).toHaveAttribute("aria-pressed", "true");
     await expect(page.getByTestId("hero-print")).toHaveAttribute("data-size", "a4");
     await expect(page.getByTestId("dimension-indicator")).toContainText("21 × 30 cm");
 
@@ -126,26 +110,26 @@ test.describe("obsidian gallery storefront", () => {
     const request = await buyRequest;
     const body = request.postDataJSON() as { items: Array<Record<string, unknown>> };
     expect(body.items).toEqual([
-      { artworkId: "millionaire-loading", size: "a4", finish: "matte-black", quantity: 1 },
+      { artworkId: "liquid-assets", size: "a4", finish: "matte-black", quantity: 1 },
     ]);
     await expect(page.locator("p.alert")).toBeVisible();
 
     await page.getByTestId("add-to-bag").click();
     await expect(page.getByTestId("bag-drawer")).toBeVisible();
-    await expect(page.getByTestId("bag-line-millionaire-loading-a4-matte-black")).toBeVisible();
-    await page.getByRole("button", { name: "Close", exact: true }).click();
+    await expect(page.getByTestId("bag-line-liquid-assets-a4-matte-black")).toBeVisible();
+    await closeBag(page);
 
-    await page.getByTestId("size-drawing").getByRole("button", { name: /Large Statement/ }).click();
-    await expect(page.getByTestId("live-price")).toHaveText("£169");
-    await page.locator("#product").scrollIntoViewIfNeeded();
+    await page.getByTestId("size-drawing").getByRole("button", { name: /Large/ }).click();
+    await expect(page.getByTestId("sticky-buy")).toContainText("Large, £169");
+    await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
     await page.getByTestId("add-to-bag").click();
-    await expect(page.getByTestId("bag-line-millionaire-loading-50x70-matte-black")).toBeVisible();
-    await page.getByRole("button", { name: "Close", exact: true }).click();
+    await expect(page.getByTestId("bag-line-liquid-assets-50x70-matte-black")).toBeVisible();
+    await closeBag(page);
 
     const checkoutRequest = page.waitForRequest(
       (item) => item.url().includes("/api/checkout") && item.method() === "POST",
     );
-    await page.locator("#product").scrollIntoViewIfNeeded();
+    await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
     await page.getByTestId("add-to-bag").click();
     await page.getByTestId("checkout-btn").click();
     const bagBody = (await checkoutRequest).postDataJSON() as { items: Array<Record<string, unknown>> };
@@ -175,6 +159,26 @@ test.describe("obsidian gallery storefront", () => {
     await bag.getByRole("button", { name: /remove/i }).press("Enter");
     await bag.getByRole("button", { name: /continue shopping/i }).press("Enter");
     await expect(bag).toBeHidden();
+  });
+
+  test("adding again at the very moment the bag closes still opens it", async ({ page }) => {
+    await openGallery(page);
+    await page.getByTestId("add-to-bag").click();
+    await page.evaluate(() => {
+      const close = HTMLDialogElement.prototype.close;
+      HTMLDialogElement.prototype.close = function () {
+        HTMLDialogElement.prototype.close = close;
+        close.call(this);
+        queueMicrotask(() => document.querySelector<HTMLElement>("[data-testid='add-to-bag']")!.click());
+      };
+    });
+    await page.getByRole("button", { name: "Close", exact: true }).click();
+    await expect(page.getByTestId("bag-open")).toContainText("2");
+    await expect(page.getByTestId("checkout-btn")).toBeVisible();
+    await page.getByRole("button", { name: "Close", exact: true }).click();
+    await expect(page.getByTestId("bag-drawer")).toBeHidden();
+    await page.getByTestId("bag-open").click();
+    await expect(page.getByTestId("checkout-btn")).toBeVisible();
   });
 
   test("a pending checkout locks both sets of purchase controls", async ({ page }) => {
@@ -210,13 +214,13 @@ test.describe("obsidian gallery storefront", () => {
     await page.getByTestId("size-a4").click();
     await expect(page.getByTestId("final-size-a4")).toHaveAttribute("aria-pressed", "true");
     await page.getByTestId("final-size-50x70").click();
-    await expect(page.getByTestId("live-price")).toHaveText("£169");
+    await expect(page.getByTestId("sticky-buy")).toContainText("Large, £169");
     await page.getByTestId("final-size-a4").click();
-    await expect(page.getByTestId("live-price")).toHaveText("£59");
+    await expect(page.getByTestId("sticky-buy")).toContainText("Small A4, £59");
     await expectNoOverflow(page);
     await page.getByTestId("add-to-bag-final").click();
-    await expect(page.getByTestId("bag-line-millionaire-loading-a4-matte-black")).toBeVisible();
-    await page.getByRole("button", { name: "Close", exact: true }).click();
+    await expect(page.getByTestId("bag-line-liquid-assets-a4-matte-black")).toBeVisible();
+    await closeBag(page);
     await expectStripeRedirect(page, "buy-now-final", "a4");
   });
 
@@ -229,17 +233,14 @@ test.describe("obsidian gallery storefront", () => {
     await expect(heroBuy).toBeInViewport();
     await expect(sticky).not.toBeInViewport();
 
-    await heroBuy.evaluate((button) => scrollBy({ top: button.getBoundingClientRect().bottom + 8, behavior: "instant" }));
+    await page.evaluate(() => scrollTo({ top: innerHeight * 0.9, behavior: "instant" }));
     await expect(sticky).toBeInViewport({ ratio: 1 });
     await expect(floatingBuy).toBeEnabled();
-    await expect(floatingBuy).toHaveText("Buy Now — £169");
-    const sizeBox = await page.getByTestId("size-a4").boundingBox();
-    const stickyBox = await sticky.boundingBox();
-    if (sizeBox && stickyBox) {
-      expect(sizeBox.y + sizeBox.height).toBeLessThanOrEqual(stickyBox.y + 1);
-    }
+    await expect(sticky).toContainText("Large, £169");
+    // The two sets of buttons never compete.
+    await expect(heroBuy).toBeHidden();
 
-    await page.evaluate(() => scrollBy({ top: -16, behavior: "instant" }));
+    await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
     await expect(heroBuy).toBeInViewport();
     await expect(sticky).not.toBeInViewport();
 
@@ -250,126 +251,66 @@ test.describe("obsidian gallery storefront", () => {
     await page.locator("#size-guide").evaluate((guide) => guide.scrollIntoView({ block: "center", behavior: "instant" }));
     await expect(page.getByTestId("size-drawing").locator("img")).toHaveCount(2);
     await page.getByTestId("size-drawing").getByRole("button", { name: /Small A4/ }).click();
-    await expect(page.getByTestId("buy-now-sticky")).toHaveText("Buy Now — £59");
+    await expect(sticky).toContainText("Small A4, £59");
     await page.locator("#craft").evaluate((craft) => craft.scrollIntoView({ block: "start", behavior: "instant" }));
     await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     await expect(sticky).toHaveAttribute("data-visible", "true");
     const bar = await sticky.boundingBox();
-    const specs = await page.getByTestId("details-specs").boundingBox();
-    if (bar && specs) {
-      expect(specs.y + specs.height).toBeLessThanOrEqual(bar.y + 4);
-    }
+    const title = await page.getByRole("heading", { name: "Look closer" }).boundingBox();
+    expect(title!.y + title!.height).toBeLessThanOrEqual(bar!.y);
     await expectStripeRedirect(page, "buy-now-sticky", "a4");
   });
 
-  test("iPhone size pills, price and CTA stay clear of the sticky Buy Now bar", async ({ page }) => {
+  test("the sticky Buy Now bar leaves before the closing controls arrive, and never covers them", async ({ page }) => {
     test.setTimeout(120000);
     await openGallery(page);
-    await page.getByTestId("closing-cta").scrollIntoViewIfNeeded();
-    await page.waitForTimeout(200);
+    const sticky = page.getByTestId("sticky-buy");
     const range = await page.evaluate(() => {
-      const close = document.querySelector<HTMLElement>("[data-testid='closing-cta']");
-      const closeTop = close ? close.getBoundingClientRect().top + window.scrollY : window.scrollY;
-      return {
-        startY: Math.max(0, closeTop - window.innerHeight),
-        maxY: Math.max(0, document.documentElement.scrollHeight - window.innerHeight),
-      };
+      const top = document.querySelector("[data-testid='closing-cta']")!.getBoundingClientRect().top + window.scrollY;
+      return { start: top - window.innerHeight - 40, end: document.documentElement.scrollHeight - window.innerHeight };
     });
-    const overlaps: string[] = [];
-    let sawPillsAboveBar = false;
-    for (let y = range.startY; y <= range.maxY; y += 16) {
+    await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), range.start);
+    await expect(sticky).toBeInViewport({ ratio: 1 });
+
+    const covered: string[] = [];
+    let sawControls = false;
+    for (let y = range.start; y <= range.end; y += 24) {
       await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), y);
-      await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-      await expect
-        .poll(async () =>
-          page.evaluate(() => {
-            const sticky = document.querySelector<HTMLElement>("[data-testid='sticky-buy']");
-            const bar = sticky?.getBoundingClientRect();
-            if (!sticky || !bar) return false;
-            if (sticky.dataset.visible === "true") return bar.top < window.innerHeight - 8;
-            return bar.top >= window.innerHeight - 2;
-          }),
-        )
-        .toBe(true);
+      await page.waitForTimeout(260);
       const state = await page.evaluate(() => {
-        const sticky = document.querySelector<HTMLElement>("[data-testid='sticky-buy']");
-        const ids = ["size-a4", "size-50x70", "buy-now", "live-price", "final-size-a4", "final-size-50x70", "buy-now-final"];
-        const bar = sticky?.getBoundingClientRect();
-        const hits: string[] = [];
-        if (sticky?.dataset.visible === "true" && bar && bar.top < window.innerHeight - 8) {
-          for (const id of ids) {
-            const el = document.querySelector(`[data-testid='${id}']`);
-            if (!el) continue;
-            const box = el.getBoundingClientRect();
-            const inView = box.bottom > 0 && box.top < window.innerHeight;
-            if (inView && box.bottom > bar.top + 1) hits.push(id);
-          }
-        }
-        const small = document.querySelector("[data-testid='final-size-a4']")?.getBoundingClientRect();
-        const large = document.querySelector("[data-testid='final-size-50x70']")?.getBoundingClientRect();
-        const pillsAbove =
-          sticky?.dataset.visible === "true" &&
-          !!bar &&
-          bar.top < window.innerHeight - 8 &&
-          !!small &&
-          !!large &&
-          small.top > 48 &&
-          large.top > 48 &&
-          small.bottom <= bar.top - 4 &&
-          large.bottom <= bar.top - 4;
-        return { hits, pillsAbove, scrollY: window.scrollY };
+        const bar = document.querySelector("[data-testid='sticky-buy']")!.getBoundingClientRect();
+        const ids = ["final-size-a4", "final-size-50x70", "buy-now-final", "add-to-bag-final"];
+        const seen = ids.filter((id) => {
+          const box = document.querySelector(`[data-testid='${id}']`)!.getBoundingClientRect();
+          return box.bottom > 0 && box.top < window.innerHeight;
+        });
+        return { seen, barShowing: bar.top < window.innerHeight - 2 };
       });
-      for (const id of state.hits) overlaps.push(`${id}@${Math.round(state.scrollY)}`);
-      if (state.pillsAbove) sawPillsAboveBar = true;
+      if (state.seen.length) sawControls = true;
+      if (state.seen.length && state.barShowing) covered.push(`${state.seen.join("+")}@${Math.round(y)}`);
     }
-    expect(overlaps).toEqual([]);
-    if ((page.viewportSize()?.width ?? 0) < 900) {
-      if (!sawPillsAboveBar) {
-        for (let y = range.startY; y <= range.maxY; y += 8) {
-          await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), y);
-          await page.waitForTimeout(320);
-          sawPillsAboveBar = await page.evaluate(() => {
-            const sticky = document.querySelector<HTMLElement>("[data-testid='sticky-buy']");
-            const bar = sticky?.getBoundingClientRect();
-            const small = document.querySelector("[data-testid='final-size-a4']")?.getBoundingClientRect();
-            const large = document.querySelector("[data-testid='final-size-50x70']")?.getBoundingClientRect();
-            return Boolean(
-              sticky?.dataset.visible === "true" &&
-                bar &&
-                bar.top < window.innerHeight - 8 &&
-                small &&
-                large &&
-                small.top > 48 &&
-                large.top > 48 &&
-                small.bottom <= bar.top - 4 &&
-                large.bottom <= bar.top - 4,
-            );
-          });
-          if (sawPillsAboveBar) break;
-        }
-      }
-      expect(sawPillsAboveBar).toBe(true);
-    }
+    expect(covered).toEqual([]);
+    expect(sawControls).toBe(true);
   });
 
-  test("the enlarge button stays pinned to the framed print, including Small on mobile", async ({ page }) => {
+  test("the print itself is the enlarge button, at both sizes", async ({ page }) => {
     await openGallery(page);
-    await page.getByTestId("size-a4").click();
-    await expect(page.getByTestId("hero-print")).toHaveAttribute("data-size", "a4");
-    const print = await page.getByTestId("hero-print").boundingBox();
-    const enlarge = await page.getByRole("button", { name: "Enlarge artwork" }).boundingBox();
-    expect(print).toBeTruthy();
-    expect(enlarge).toBeTruthy();
-    expect(enlarge!.x).toBeGreaterThanOrEqual(print!.x - 1);
-    expect(enlarge!.y).toBeGreaterThanOrEqual(print!.y - 1);
-    expect(enlarge!.x + enlarge!.width).toBeLessThanOrEqual(print!.x + print!.width + 1);
-    expect(enlarge!.y + enlarge!.height).toBeLessThanOrEqual(print!.y + print!.height + 1);
+    await scrollToWall(page);
+    for (const id of ["size-50x70", "size-a4"]) {
+      await page.getByTestId(id).click();
+      await page.waitForTimeout(900);
+      const print = (await page.getByTestId("hero-print").boundingBox())!;
+      const enlarge = (await page.getByRole("button", { name: "Enlarge artwork" }).boundingBox())!;
+      for (const side of ["x", "y", "width", "height"] as const) expect(Math.abs(print[side] - enlarge[side])).toBeLessThan(1);
+      expect(print.width).toBeGreaterThan(44);
+    }
   });
 
   test("the full-screen artwork zooms and closes with Escape", async ({ page }) => {
     await openGallery(page);
+    await scrollToWall(page);
     await page.getByRole("button", { name: "Enlarge artwork" }).click();
-    const viewer = page.getByRole("dialog", { name: "Millionaire Loading" });
+    const viewer = page.getByRole("dialog", { name: "Liquid Assets" });
     await expect(viewer).toBeVisible();
     await expect(viewer.locator("img")).toBeVisible();
     await viewer.getByRole("button", { name: "Zoom in" }).click();
@@ -379,14 +320,136 @@ test.describe("obsidian gallery storefront", () => {
     await expect(viewer).toBeHidden();
   });
 
+  test("coming back from a cancelled checkout keeps the size and says nothing was charged", async ({ page }) => {
+    await page.goto("/?checkout=cancelled&size=a4");
+    await expect(page.getByTestId("size-a4")).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByTestId("buy-dock").getByRole("status")).toHaveText("Checkout closed. You haven’t been charged.");
+    await expect(page.getByTestId("buy-now")).toBeInViewport({ ratio: 1 });
+    await expect(page).toHaveURL(/\/$/);
+    await page.reload();
+    await expect(page.getByTestId("buy-dock").getByRole("status")).toHaveCount(0);
+  });
+
+  test("an advert can open the shop on the small print, and a bad size is ignored", async ({ page }) => {
+    await page.goto("/?size=A4");
+    await expect(page.getByTestId("size-a4")).toHaveAttribute("aria-pressed", "true");
+    await page.goto("/?size=poster");
+    await expect(page.getByTestId("film")).toHaveAttribute("data-live", /on|off/, { timeout: 25000 });
+    await expect(page.getByTestId("size-50x70")).toHaveAttribute("aria-pressed", "true");
+  });
+
+  test("questions open, close, and lead to the returns page", async ({ page }) => {
+    await page.goto("/");
+    const questions = page.getByTestId("questions");
+    await expect(questions.locator("details")).toHaveCount(7);
+    await expect(questions).toContainText("Allow 3–5 working days.");
+    const answer = questions.getByText("You have 14 days from delivery to cancel for any reason.");
+    await expect(answer).toBeHidden();
+    await questions.getByText("What if I change my mind?").click();
+    await expect(answer).toBeVisible();
+    await questions.getByRole("link", { name: "How returns work" }).click();
+    await expect(page).toHaveURL(/\/returns$/);
+    await expect(page.getByRole("main")).toContainText("You have 14 days from delivery to change your mind");
+  });
+
+  test("phones that can do it hang the chosen print on the visitor's own wall", async ({ page }) => {
+    await page.addInitScript(() => {
+      const supports = DOMTokenList.prototype.supports;
+      DOMTokenList.prototype.supports = function (token) {
+        return token === "ar" || supports.call(this, token);
+      };
+      // Playwright's own WebKit looks like a browser inside another app.
+      Object.defineProperty(window, "webkit", { value: undefined });
+      document.addEventListener("click", (event) => {
+        const link = (event.target as Element).closest<HTMLAnchorElement>("a[rel=ar]");
+        if (!link) return;
+        event.preventDefault();
+        document.documentElement.dataset.opened = link.href;
+      }, true);
+    });
+    await page.goto("/");
+    const opened = async () => new URL((await page.locator("html").getAttribute("data-opened"))!);
+    const button = page.getByTestId("wall-view");
+    await button.click();
+    let model = await opened();
+    expect(model.pathname).toBe("/wall/liquid-assets-large.usdz");
+    const banner = new URLSearchParams(model.hash.slice(1));
+    expect(Object.fromEntries(banner)).toEqual({
+      allowsContentScaling: "0",
+      callToAction: "Buy now",
+      checkoutTitle: "Liquid Assets",
+      checkoutSubtitle: "Large, 50 × 70 cm, framed",
+      price: "£169",
+    });
+    await page.getByTestId("size-drawing").getByRole("button", { name: /Small A4/ }).click();
+    await button.click();
+    model = await opened();
+    expect(model.pathname).toBe("/wall/liquid-assets-small.usdz");
+
+    for (const [file, type] of [["large.usdz", "model/vnd.usdz+zip"], ["small.usdz", "model/vnd.usdz+zip"], ["large.glb", "model/gltf-binary"], ["small.glb", "model/gltf-binary"]]) {
+      const response = await page.request.get(`/wall/liquid-assets-${file}`);
+      expect(response.ok(), file).toBeTruthy();
+      expect(response.headers()["content-type"], file).toContain(type);
+    }
+
+    // Tapping "Buy now" inside the camera view starts the checkout for that size.
+    await page.route("**/api/checkout", (route) => route.fulfill({ status: 503, json: { error: "Checkout is unavailable just now." } }));
+    const request = page.waitForRequest((r) => r.url().endsWith("/api/checkout") && r.method() === "POST");
+    await page.locator("a[rel=ar]").evaluate((link) =>
+      link.dispatchEvent(new MessageEvent("message", { data: "_apple_ar_quicklook_button_tapped" })),
+    );
+    expect((await request).postDataJSON().items[0].size).toBe("a4");
+    await expect(page.locator("#size-guide").getByRole("alert")).toHaveText("Checkout is unavailable just now.");
+  });
+
+  test("devices without a camera view are not offered one", async ({ page }) => {
+    await page.addInitScript(() => {
+      DOMTokenList.prototype.supports = () => false;
+    });
+    await openGallery(page);
+    await expect(page.getByTestId("wall-view")).toHaveCount(0);
+  });
+
+  test("a paid order is confirmed, says what happens next, and empties the bag", async ({ page }) => {
+    await openGallery(page);
+    await page.getByTestId("add-to-bag").click();
+    await expect(page.getByTestId("bag-drawer")).toBeVisible();
+    await page.route("**/api/orders/session*", (route) =>
+      route.fulfill({
+        json: {
+          paid: true,
+          orderId: "NV-204518",
+          customer: { name: "Sam Carter", line1: "14 Mill Lane", city: "Leeds", postcode: "LS1 4AB" },
+          lines: [{ name: "Liquid Assets", sizeLabel: "50×70", finishLabel: "Matte Black", quantity: 1, linePence: 16900 }],
+          shippingPence: 0,
+          totalPence: 16900,
+        },
+      }),
+    );
+    await page.goto("/checkout/success?session_id=cs_test_done");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("It’s yours.");
+    const main = page.getByRole("main");
+    for (const words of ["Thank you, Sam.", "NV-204518", "Large 50 × 70 cm, one print", "£169", "14 Mill Lane, Leeds LS1 4AB in 3–5 working days"]) {
+      await expect(main).toContainText(words);
+    }
+    await expect(page.getByRole("button", { name: /^Bag/ })).not.toContainText("1");
+    await expectNoOverflow(page);
+  });
+
+  test("an unpaid or unreadable order never claims to be confirmed", async ({ page }) => {
+    await page.route("**/api/orders/session*", (route) => route.fulfill({ status: 502, json: { error: "no" } }));
+    await page.goto("/checkout/success?session_id=cs_test_lost");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Order not loaded.");
+    await expect(page.getByRole("main").getByRole("alert")).toContainText("If you’ve paid, it’s still safe with us.");
+  });
+
   test("old edition and delivery routes redirect", async ({ page }) => {
-    await skipCurtain(page);
     const response = await page.request.get("/editions/fog-study-toronto-dominion", { maxRedirects: 0 });
     expect([307, 308]).toContain(response.status());
     await page.goto("/editions/el-capitan");
     await expect(page).toHaveURL(/\/$/);
     await openGallery(page);
-    await expect(page.getByRole("heading", { name: "Millionaire Loading" }).first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Liquid Assets" }).first()).toBeVisible();
     await page.goto("/delivery");
     await expect(page).toHaveURL(/\/shipping$/);
   });
@@ -395,21 +458,18 @@ test.describe("obsidian gallery storefront", () => {
 test.describe("trust, legal, and technical pages", () => {
   test("footer legal pages are linked and load", async ({ page }) => {
     test.setTimeout(180000);
-    await skipCurtain(page);
     await page.goto("/");
-    await revealHero(page);
     const footer = page.locator(".site-footer");
-    await expect(footer.locator("nav")).toHaveText(/Privacy\s*·\s*Terms\s*·\s*Returns\s*·\s*Shipping/);
-    await expect(footer).toHaveCSS("border-top-width", "1px");
-    for (const path of ["/privacy", "/terms", "/returns", "/shipping"]) {
-      const link = page.locator(".site-footer").getByRole("link", { name: new RegExp(path.slice(1), "i") });
+    const legal = footer.getByRole("navigation", { name: "Store information" });
+    await expect(legal).toHaveText(/Privacy\s*Terms\s*Returns\s*Shipping\s*Contact/);
+    for (const path of ["/privacy", "/terms", "/returns", "/shipping", "/contact"]) {
+      const link = legal.getByRole("link", { name: new RegExp(path.slice(1), "i") });
       await link.scrollIntoViewIfNeeded();
       await link.click();
       await expect(page).toHaveURL(new RegExp(`${path}$`));
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expectNoSupplierLeak(page);
       await page.goto("/");
-      await revealHero(page);
     }
   });
 
@@ -439,12 +499,11 @@ test.describe("trust, legal, and technical pages", () => {
     expect(health.ok()).toBeTruthy();
     expect(await health.json()).toEqual({ ok: true });
 
-    const image = await page.request.get("/images/v5/millionaire-loading-v5-640.avif");
+    const image = await page.request.get("/images/liquid/liquid-assets-640.avif");
     expect(image.ok()).toBeTruthy();
     expect(image.headers()["cache-control"]).toContain("max-age=31536000");
     expect(image.headers()["cache-control"]).toContain("immutable");
 
-    await skipCurtain(page);
     await page.goto("/");
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", /Noir Vault/);
     await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary_large_image");
@@ -464,8 +523,11 @@ test.describe("trust, legal, and technical pages", () => {
       if (message.type() === "error") errors.push(message.text());
     });
 
-    await skipCurtain(page);
-    const paths = ["/", "/shipping", "/returns", "/privacy", "/terms", "/contact", "/checkout/success", "/api/health"];
+    const paths = [
+      "/", "/shipping", "/returns", "/privacy", "/terms", "/contact", "/checkout/success", "/api/health",
+      "/wall", "/hanging", "/what-size-art-above-a-sofa", "/gifts", "/office", "/wallpaper", "/orders",
+    ];
+    const checked = new Set<string>();
 
     for (const path of paths) {
       const response = await page.goto(path);
@@ -477,6 +539,8 @@ test.describe("trust, legal, and technical pages", () => {
       for (const href of hrefs) {
         if (!href.startsWith("/") || href.startsWith("//")) continue;
         const target = href.split("#")[0] || "/";
+        if (checked.has(target)) continue;
+        checked.add(target);
         const linked = await page.request.get(target);
         expect(linked.ok(), `${path} -> ${href}`).toBeTruthy();
       }

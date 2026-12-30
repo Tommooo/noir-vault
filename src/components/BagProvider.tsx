@@ -5,6 +5,7 @@ import {
   useCallback,
   useContext,
   useMemo,
+  useRef,
   useState,
   useSyncExternalStore,
   type ReactNode,
@@ -13,7 +14,8 @@ import { addBagLine, readStoredBag, restoreBag, writeStoredBag, type BagLine } f
 
 type BagContextValue = {
   lines: BagLine[];
-  open: boolean;
+  /** Which opening of the bag is showing. 0 is closed. */
+  opening: number;
   count: number;
   setOpen: (open: boolean) => void;
   add: (line: BagLine) => void;
@@ -38,7 +40,13 @@ function serverBag() {
 export function BagProvider({ children }: { children: ReactNode }) {
   const raw = useSyncExternalStore(subscribe, readStoredBag, serverBag);
   const lines = useMemo(() => restoreBag(raw), [raw]);
-  const [open, setOpen] = useState(false);
+  const [opening, setOpening] = useState(0);
+  const openings = useRef(0);
+
+  // Every opening gets its own number, so opening again while the last one is closing always wins.
+  const setOpen = useCallback((open: boolean) => {
+    setOpening(open ? (openings.current += 1) : 0);
+  }, []);
 
   const update = useCallback((next: BagLine[]) => {
     writeStoredBag(next);
@@ -49,19 +57,19 @@ export function BagProvider({ children }: { children: ReactNode }) {
       update(addBagLine(restoreBag(readStoredBag()), line));
       setOpen(true);
     },
-    [update],
+    [update, setOpen],
   );
 
   const value = useMemo(
     () => ({
       lines,
-      open,
+      opening,
       count: lines.reduce((sum, line) => sum + line.quantity, 0),
       setOpen,
       add,
       update,
     }),
-    [lines, open, add, update],
+    [lines, opening, setOpen, add, update],
   );
 
   return <BagContext.Provider value={value}>{children}</BagContext.Provider>;

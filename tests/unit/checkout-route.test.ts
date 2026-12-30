@@ -48,13 +48,13 @@ it("reports test mode from GET /api/checkout for sk_test keys", async () => {
   });
 });
 
-it("quotes free tracked UK delivery in 3–5 working days in Stripe Checkout", async () => {
+it("quotes free tracked UK mainland delivery in 3–5 working days in Stripe Checkout", async () => {
   vi.stubEnv("STRIPE_SECRET_KEY", "sk_test_mock");
   const url = "https://checkout.stripe.com/c/pay/cs_test_mock";
   create.mockResolvedValue({ url });
   const response = await POST(new Request("https://example.org/api/checkout", {
     method: "POST",
-    body: JSON.stringify({ items: [{ artworkId: "millionaire-loading", quantity: 1 }] }),
+    body: JSON.stringify({ items: [{ artworkId: "liquid-assets", quantity: 1 }] }),
   }));
 
   expect(await response.json()).toEqual({ url, mode: "test" });
@@ -62,7 +62,7 @@ it("quotes free tracked UK delivery in 3–5 working days in Stripe Checkout", a
     shipping_address_collection: { allowed_countries: ["GB"] },
     shipping_options: [{
       shipping_rate_data: {
-        display_name: "Free UK tracked courier",
+        display_name: "Free UK mainland tracked courier",
         fixed_amount: { amount: 0, currency: "gbp" },
         delivery_estimate: {
           minimum: { unit: "business_day", value: 3 },
@@ -71,22 +71,58 @@ it("quotes free tracked UK delivery in 3–5 working days in Stripe Checkout", a
       },
     }],
     success_url: "https://example.org/checkout/success?session_id={CHECKOUT_SESSION_ID}",
-    cancel_url: "https://example.org/?checkout=cancelled",
+    cancel_url: "https://example.org/?checkout=cancelled&size=50x70",
     adaptive_pricing: { enabled: false },
     branding_settings: {
       display_name: "Noir Vault",
-      background_color: "#0A0A0B",
-      button_color: "#C8A96A",
-      border_style: "rectangular",
+      background_color: "#F0EFEC",
+      button_color: "#15130F",
+      border_style: "pill",
     },
-    payment_intent_data: { statement_descriptor: "NOIR VAULT" },
+    payment_intent_data: {
+      description: expect.stringMatching(/^NV-\d{6}: 1 × Liquid Assets, Large 50 × 70 cm, Matte Black$/),
+      metadata: { items: "1 × Liquid Assets, Large 50 × 70 cm, Matte Black" },
+    },
+    custom_text: {
+      shipping_address: { message: "We deliver to UK mainland addresses only." },
+      submit: { message: "Allow 3–5 working days for framing and delivery. You have 14 days from delivery to change your mind." },
+    },
     line_items: [{
       price_data: {
         currency: "gbp",
-        product_data: { images: ["https://example.org/images/v5/og.jpg"] },
+        product_data: { images: ["https://example.org/images/liquid/order.jpg"] },
       },
     }],
   });
+});
+
+it("never sends a statement descriptor, which Stripe rejects on card payments", async () => {
+  vi.stubEnv("STRIPE_SECRET_KEY", "sk_live_mock");
+  create.mockResolvedValue({ url: "https://checkout.stripe.com/c/pay/cs_live_mock" });
+  await POST(new Request("https://example.org/api/checkout", {
+    method: "POST",
+    body: JSON.stringify({ items: [{ artworkId: "liquid-assets", quantity: 1 }] }),
+  }));
+  expect(create).toHaveBeenCalledTimes(1);
+  expect(JSON.stringify(create.mock.calls[0][0])).not.toContain("statement_descriptor");
+});
+
+it("lists every print on the payment, and names no single size for a mixed bag", async () => {
+  vi.stubEnv("STRIPE_SECRET_KEY", "sk_test_mock");
+  create.mockResolvedValue({ url: "https://checkout.stripe.com/c/pay/cs_test_mock" });
+  await POST(new Request("https://example.org/api/checkout", {
+    method: "POST",
+    body: JSON.stringify({ items: [
+      { artworkId: "liquid-assets", size: "a4", quantity: 2 },
+      { artworkId: "liquid-assets", size: "50x70", quantity: 1 },
+    ] }),
+  }));
+  const session = create.mock.calls[0][0];
+  expect(session.cancel_url).toBe("https://example.org/?checkout=cancelled");
+  expect(session.payment_intent_data.metadata.items).toBe(
+    "2 × Liquid Assets, Small A4, Matte Black; 1 × Liquid Assets, Large 50 × 70 cm, Matte Black",
+  );
+  expect(session.payment_intent_data.metadata.order_id).toBe(session.client_reference_id);
 });
 
 it("disables Stripe Adaptive Pricing so Checkout stays in GBP", async () => {
@@ -94,7 +130,7 @@ it("disables Stripe Adaptive Pricing so Checkout stays in GBP", async () => {
   create.mockResolvedValue({ url: "https://checkout.stripe.com/c/pay/cs_live_mock" });
   await POST(new Request("https://example.org/api/checkout", {
     method: "POST",
-    body: JSON.stringify({ items: [{ artworkId: "millionaire-loading", quantity: 1 }] }),
+    body: JSON.stringify({ items: [{ artworkId: "liquid-assets", quantity: 1 }] }),
   }));
   expect(create.mock.calls[0][0].adaptive_pricing).toEqual({ enabled: false });
 });
@@ -106,13 +142,13 @@ it("builds success and cancel URLs from Origin when the header is present", asyn
   const response = await POST(new Request("https://example.org/api/checkout", {
     method: "POST",
     headers: { Origin: "https://example.org" },
-    body: JSON.stringify({ items: [{ artworkId: "millionaire-loading", size: "a4", quantity: 1 }] }),
+    body: JSON.stringify({ items: [{ artworkId: "liquid-assets", size: "a4", quantity: 1 }] }),
   }));
 
   expect(await response.json()).toEqual({ url, mode: "live" });
   expect(create.mock.calls[0][0]).toMatchObject({
     success_url: "https://example.org/checkout/success?session_id={CHECKOUT_SESSION_ID}",
-    cancel_url: "https://example.org/?checkout=cancelled",
+    cancel_url: "https://example.org/?checkout=cancelled&size=a4",
     line_items: [{ price_data: { currency: "gbp", unit_amount: 5900 } }],
   });
 });
@@ -124,7 +160,7 @@ it("builds checkout URLs without an Origin header, as in curl POSTs", async () =
   const request = new Request("https://noir-vault.example/api/checkout", {
     method: "POST",
     headers: { host: "noir-vault.example" },
-    body: JSON.stringify({ items: [{ artworkId: "millionaire-loading", size: "50x70", quantity: 1 }] }),
+    body: JSON.stringify({ items: [{ artworkId: "liquid-assets", size: "50x70", quantity: 1 }] }),
   });
   expect(request.headers.get("origin")).toBeNull();
   expect(checkoutOrigin(request)).toBe("https://noir-vault.example");
@@ -133,7 +169,7 @@ it("builds checkout URLs without an Origin header, as in curl POSTs", async () =
   expect(await response.json()).toEqual({ url, mode: "test" });
   expect(create.mock.calls[0][0]).toMatchObject({
     success_url: "https://noir-vault.example/checkout/success?session_id={CHECKOUT_SESSION_ID}",
-    cancel_url: "https://noir-vault.example/?checkout=cancelled",
+    cancel_url: "https://noir-vault.example/?checkout=cancelled&size=50x70",
     line_items: [{ price_data: { currency: "gbp", unit_amount: 16900 } }],
   });
 });
@@ -146,7 +182,7 @@ it("prices Small A4 at £59 and Large 50 × 70 cm at £169 in GBP", async () => 
     create.mockClear();
     const response = await POST(new Request("https://example.org/api/checkout", {
       method: "POST",
-      body: JSON.stringify({ items: [{ artworkId: "millionaire-loading", size, finish: "matte-black", quantity: 1 }] }),
+      body: JSON.stringify({ items: [{ artworkId: "liquid-assets", size, finish: "matte-black", quantity: 1 }] }),
     }));
     expect(response.status).toBe(200);
     expect(await response.json()).toMatchObject({ mode: "live" });
@@ -160,7 +196,7 @@ it("prices Small A4 at £59 and Large 50 × 70 cm at £169 in GBP", async () => 
 it("uses a unique Stripe idempotency key for each checkout attempt", async () => {
   vi.stubEnv("STRIPE_SECRET_KEY", "sk_test_mock");
   create.mockResolvedValue({ url: "https://checkout.stripe.com/c/pay/cs_test_mock" });
-  const body = JSON.stringify({ items: [{ artworkId: "millionaire-loading", quantity: 1 }] });
+  const body = JSON.stringify({ items: [{ artworkId: "liquid-assets", quantity: 1 }] });
   await POST(new Request("https://example.org/api/checkout", { method: "POST", body }));
   await POST(new Request("https://example.org/api/checkout", { method: "POST", body }));
   const first = create.mock.calls[0][1].idempotencyKey as string;
@@ -175,7 +211,7 @@ it("returns a live-mode error without the test-key hint when Stripe rejects a li
   create.mockRejectedValue(Object.assign(new Error("Invalid URL"), { type: "StripeInvalidRequestError", statusCode: 400 }));
   const response = await POST(new Request("https://example.org/api/checkout", {
     method: "POST",
-    body: JSON.stringify({ items: [{ artworkId: "millionaire-loading", quantity: 1 }] }),
+    body: JSON.stringify({ items: [{ artworkId: "liquid-assets", quantity: 1 }] }),
   }));
   expect(response.status).toBe(502);
   expect(await response.json()).toEqual({

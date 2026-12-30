@@ -1,8 +1,35 @@
+# The live shop. Checks on GitHub have to pass before a change goes out.
 services:
   - type: web
-    name: noir-vault
+    name: noir-vault-preview
     runtime: node
-    plan: free
+    region: frankfurt
+    plan: 0.5c-512mb
+    branch: main
+    autoDeployTrigger: checksPass
     buildCommand: npm ci && npm run build
     startCommand: npm start
     healthCheckPath: /api/health
+    domains:
+      - noirvault.uk
+    envVars:
+      - key: NEXT_PUBLIC_SITE_URL
+        value: https://noirvault.uk
+      - key: NEXT_PUBLIC_CONTACT_EMAIL
+        value: hello@noirvault.uk
+      - key: ORDER_EMAIL_FROM
+        value: Noir Vault <orders@noirvault.uk>
+      - key: ORDER_ALERT_TO
+        sync: false
+      - key: SELLER_NAME
+        sync: false
+      - key: SELLER_ADDRESS
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: GOOGLE_SITE_VERIFICATION
+        sync: false
