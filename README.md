@@ -32,7 +32,7 @@ The print hangs on a dark wall. The lamp flicks on, the bar loads and sticks at 
 - Restart the shop after adding pictures: Next.js only serves files that were there when it started.
 - The first screen is ordinary HTML and pictures, so it is there before any script runs. With Reduce Motion or no JavaScript the flight becomes six still pictures.
 - `LoadBar.tsx` is the bar from the poster. Every bar on the site stops at 63%, except when someone buys.
-- Colours: `.night` in `globals.css` is the dark shop. Reading pages are banknote paper with green-black ink.
+- Colours: the whole site is black, lit by the print's own white. The colours are at the top of `globals.css`; `.night` paints a section black.
 - Headings use Michroma, the lettering on the poster. Text is Mona Sans, cut down. Both licences are in `src/fonts`.
 - `src/components/WallView.tsx` opens the phone's camera and shows the print on the visitor's wall at true size. Its files in `public/wall` come from `../artwork/ml/wall_view.py`.
 - `SELLER_NAME` and `SELLER_ADDRESS` fill in Contact, Terms and the order email. Set them before the shop sells. They are read when the site is built.
