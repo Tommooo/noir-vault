@@ -62,6 +62,7 @@ export default function Dive({ children, onHidden }: { children: ReactNode; onHi
     let [hidden, caption, past] = [false, -1, false];
 
     function measure() {
+      if (legs.length && width === box!.clientWidth && height === box!.clientHeight) return;
       width = box!.clientWidth;
       height = box!.clientHeight;
       dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -138,14 +139,16 @@ export default function Dive({ children, onHidden }: { children: ReactNode; onHi
     }
 
     function tick(time: number) {
+      // Cleared first, so nothing that goes wrong below can leave the flight frozen.
+      frame = 0;
       const step = Math.min(64, time - last || 16);
       last = time;
       // Catches up within a few frames, which rounds off a mouse wheel's jumps.
       now += (want - now) * (1 - Math.exp(-step / 55));
       if (Math.abs(want - now) < 0.0006) now = want;
       show();
-      frame = now === want ? 0 : requestAnimationFrame(tick);
-      if (!frame) last = 0;
+      if (now === want) last = 0;
+      else frame = requestAnimationFrame(tick);
     }
 
     /** The sharp pictures, fetched only once somebody starts to look. */
@@ -173,10 +176,14 @@ export default function Dive({ children, onHidden }: { children: ReactNode; onHi
       if (!frame && want !== now) frame = requestAnimationFrame(tick);
     }
 
+    // Before anything else: people do scroll in the first split second.
+    measure();
     const sizer = new ResizeObserver(measure);
     sizer.observe(box);
     window.addEventListener("scroll", onScroll, { passive: true });
-    const idle = window.setTimeout(sharpen, 3500);
+    // Fetched early while things are quiet, unless the phone is set to save data.
+    const saving = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    const idle = saving ? 0 : window.setTimeout(sharpen, 3500);
     root.dataset.live = "true";
     return () => {
       sizer.disconnect();

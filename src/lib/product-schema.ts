@@ -4,7 +4,10 @@ import { DEFAULT_FINISH_ID } from "@/lib/finishes";
 import { CANONICAL_SITE_URL, DELIVERY_DAYS, RETURN_DAYS, SITE_DESCRIPTION, SITE_NAME, canonicalUrl } from "@/lib/site";
 import { SIZES, formatDimensions } from "@/lib/sizes";
 
-const PRODUCT_IMAGE = `${CANONICAL_SITE_URL}/images/ml/millionaire-loading-1280.webp`;
+/** The poster first, then the product photo and two rooms. */
+const PRODUCT_IMAGES = ["millionaire-loading-1280.webp", "order.jpg", "night-1400.webp", "office-1400.webp"].map(
+  (file) => `${CANONICAL_SITE_URL}/images/ml/${file}`,
+);
 const RETURNS_URL = canonicalUrl("/returns");
 
 function offerName(size: (typeof SIZES)[number]) {
@@ -54,7 +57,9 @@ export function productJsonLd() {
     "@type": "Product",
     name: PRODUCT.name,
     description: SITE_DESCRIPTION,
-    image: PRODUCT_IMAGE,
+    image: PRODUCT_IMAGES,
+    material: "Archival pigment print on fine-art paper, matte black wood frame, clear acrylic",
+    color: "Black",
     brand: { "@type": "Brand", name: SITE_NAME },
     sku: skuFor(PRODUCT.slug, "50x70", DEFAULT_FINISH_ID),
     offers: SIZES.map((size) => ({

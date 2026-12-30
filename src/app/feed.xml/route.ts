@@ -29,8 +29,9 @@ export function GET() {
       material: "Wood",
       google_product_category: "Home & Garden > Decor > Artwork > Posters, Prints, & Visual Artwork",
     };
+    const more = ["night-1400.webp", "office-1400.webp", "corner-1400.webp"].map((file) => `<g:additional_image_link>${esc(canonicalUrl(`/images/ml/${file}`))}</g:additional_image_link>`).join("");
     const tags = Object.entries(fields).map(([name, value]) => `<g:${name}>${esc(value)}</g:${name}>`);
-    return `<item>${tags.join("")}<g:shipping><g:country>GB</g:country><g:price>0.00 GBP</g:price></g:shipping></item>`;
+    return `<item>${tags.join("")}${more}<g:shipping><g:country>GB</g:country><g:price>0.00 GBP</g:price></g:shipping></item>`;
   });
   return new Response(
     `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0"><channel><title>${SITE_NAME}</title><link>${esc(canonicalUrl("/"))}</link><description>${PRODUCT.name}, framed to order in the UK.</description>${items.join("")}</channel></rss>\n`,

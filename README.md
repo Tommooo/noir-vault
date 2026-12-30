@@ -1,6 +1,6 @@
 # NOIR VAULT
 
-Liquid Assets: a framed art print of a melting gold bar, in 20 mm matte-black wood.
+Millionaire Loading: a framed art print of a loading bar stuck at 63% over a pile of cash, in 20 mm matte-black wood.
 
 Sizes: Small A4 (21 × 30 cm) £59, Large 50 × 70 cm £169. Large is the default. Framed to order with free tracked UK mainland delivery in 3–5 working days.
 
@@ -14,28 +14,30 @@ npm start
 
 Open [http://localhost:3000](http://localhost:3000). Development uses `npm run dev`. `npm start` needs a Unix shell; on Windows use `npx next start --port 3000`.
 
-Responsive AVIF and WebP files live in `public/images/liquid/`. To rebuild them from the exact artwork sources:
+Responsive AVIF and WebP files live in `public/images/ml/`. To rebuild them from the artwork next to this folder:
 
 ```bash
-node scripts/build-images.mjs
+node scripts/build-pictures.mjs          # everything, or name jobs: poster wall rooms zoom ...
+node scripts/build-preview.mjs           # link preview, taken from the running shop
+python scripts/build-font.py             # the text typeface, cut to the letters used here
 ```
 
-## Daylight storefront
+## The shop page
 
-The page opens on a live gold bar in the dark. Scrolling melts it, follows one drop into the pool, then pulls back to show it was the framed print on a sunlit wall. The rest is a plain page: close-ups, both sizes at true scale, and a closing buy block.
+The print hangs on a dark wall. The lamp flicks on, the bar loads and sticks at 63%. Scrolling flies through the glass, over the shelf and into the notes, down to the small print on one of them. Below that: the details set like a banknote, both sizes over one sofa, four rooms, questions, and a loading bar that only an order fills.
 
-- `src/lib/film.ts` holds the whole move in numbers: every scroll position is a pure function of progress. `film-scene.ts` and `gold-*.ts` draw it with plain WebGL2 and no 3D library.
-- `src/components/GoldFilm.tsx` pins the stage with CSS, feeds it the scroll position and lowers the sharpness if a device cannot keep up. Without WebGL, or with reduced motion, it shows still pictures.
-- `src/components/WallView.tsx` opens the phone's camera and shows the print on the visitor's wall at true size. Its files in `public/wall` come from `../artwork/wall_view.py`.
+- `src/lib/dive.ts` holds the whole flight in numbers: every scroll position is a pure function. `src/components/Dive.tsx` draws it on a plain 2D canvas, starting from exactly what the still first screen shows. There is no 3D and no animation library.
+- The first screen is ordinary HTML and pictures, so it is there before any script runs. With Reduce Motion or no JavaScript the flight becomes four still pictures.
+- `LoadBar.tsx` is the bar from the poster. Every bar on the site stops at 63%, except when someone buys.
+- Colours: `.night` in `globals.css` is the dark shop. Reading pages are banknote paper with green-black ink.
+- Headings use Michroma, the lettering on the poster. Text is Mona Sans, cut down. Both licences are in `src/fonts`.
+- `src/components/WallView.tsx` opens the phone's camera and shows the print on the visitor's wall at true size. Its files in `public/wall` come from `../artwork/ml/wall_view.py`.
 - `SELLER_NAME` and `SELLER_ADDRESS` fill in Contact, Terms and the order email. Set them before the shop sells. They are read when the site is built.
-- `scripts/build-images.mjs` makes the photos from `../artwork`. `scripts/capture-stills.mjs` photographs the running site for the still first screen, link preview and icons.
-- With Reduce Motion, no WebGL2 or no JavaScript, the HTML print stays on the wall and the page scrolls normally.
 
 ## Shop pages and helpers
 
 - `/wall` tries the print on paint colours or the visitor's own photo, which never leaves their device. `/hanging`, `/what-size-art-above-a-sofa`, `/gifts`, `/office`, `/wallpaper` and `/orders` are plain pages.
-- `TurnView.tsx` turns the frame using 37 pictures from `../artwork/turn.py`. `film-sound.ts` makes the film's sound in the browser, only after a tap.
-- `scripts/build-extras.mjs` makes the room pictures, turntable, wallpapers and 404 bar from `../artwork`. `../artwork/film-video.cjs` records the film to video, and `../artwork/box-card.cjs` makes the card for the box.
+- `TurnView.tsx` turns the frame using 37 pictures rendered from `../artwork/ml`.
 - `/feed.xml` is the Google Shopping feed.
 - `Counters.tsx` posts anonymous steps (view, wall, size, buy, paid) and page speed to `/api/step`, which writes one log line each. No cookies, and it stays quiet when the browser sends Global Privacy Control.
 

@@ -11,6 +11,7 @@ import styles from "./WallTry.module.css";
 
 const NAMES: Record<SizeId, string> = { a4: "Small A4", "50x70": "Large" };
 const PAINTS = [
+  { name: "Charcoal", colour: "#4a4c50" },
   { name: "Chalk", colour: "#f1eee7" },
   { name: "Stone", colour: "#c3b9a8" },
   { name: "Sage", colour: "#97a38c" },
@@ -23,7 +24,7 @@ const PAINTED_WIDTH = 2.3;
 
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
 
-/** Tries the print on five paint colours, or on a photo of the visitor's own wall. Nothing leaves the device. */
+/** Tries the print on six paint colours, or on a photo of the visitor's own wall. Nothing leaves the device. */
 export default function WallTry() {
   const { add } = useBag();
   const [sizeId, setSizeId] = useState<SizeId>(DEFAULT_SIZE_ID);

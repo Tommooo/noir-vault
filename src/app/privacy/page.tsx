@@ -22,7 +22,8 @@ export default function PrivacyPage() {
       </p>
       <p>
         Your bag is saved in your browser so a refresh does not empty it. We also save a note there that you have seen the
-        opening film, so it is shorter next time. Both stay on your device, and clearing your browser data removes them.
+        lamp switch on, so it only happens once a visit. The note goes when you close the tab. Your bag stays until you
+        empty it or clear your browser data. Neither leaves your device.
       </p>
       <p>
         If you try the print on a photo of your own wall, the photo never leaves your device.

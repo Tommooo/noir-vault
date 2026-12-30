@@ -66,6 +66,26 @@ test("scrolling flies through the poster, one caption at a time, and back out", 
   await expect(page.getByTestId("buy-now")).toBeInViewport({ ratio: 1 });
 });
 
+test("scrolling the instant the page wakes up never freezes the flight", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  // Scrolls in the same moment the flight is ready, before the browser has reported any sizes.
+  await page.addInitScript(() => {
+    new MutationObserver((_, watcher) => {
+      if (!document.querySelector("[data-testid='dive'][data-live]")) return;
+      watcher.disconnect();
+      window.scrollTo({ top: window.innerHeight * 0.4, behavior: "instant" });
+    }).observe(document, { subtree: true, childList: true, attributes: true });
+  });
+  for (let visit = 0; visit < 4; visit++) {
+    await page.goto("/");
+    await expect(page.getByTestId("dive")).toHaveAttribute("data-live", "true");
+    await flyTo(page, 0.42);
+    await expect(page.getByTestId("dive-captions").locator("li[data-on='true'] h2")).toHaveText("What it’s loading");
+  }
+  expect(errors).toEqual([]);
+});
+
 test("nothing keeps running while the page is still", async ({ page }) => {
   await page.addInitScript(() => {
     const ask = window.requestAnimationFrame.bind(window);

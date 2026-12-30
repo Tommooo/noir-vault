@@ -406,15 +406,24 @@
   white-space: nowrap;
 }
 
+/* A dark plate, because the lamp makes this part of the wall bright. */
+.across b,
+.down b {
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: rgb(0 0 0 / 76%);
+  font-weight: 550;
+  line-height: 1.3;
+}
+
 .across {
   left: calc(50% - var(--w) / 2);
   top: calc(33.8% - var(--h) / 2 - 3.2%);
   width: var(--w);
-  height: 30px;
-  padding-bottom: 30px;
+  height: 42px;
+  padding-bottom: 12px;
   background: linear-gradient(currentColor, currentColor) 50% calc(100% - 3px) / 100% 1.5px no-repeat;
-  line-height: 0;
-  transform: translateY(-50%);
+  transform: translateY(-62%);
 }
 
 .down {
@@ -422,7 +431,7 @@
   top: calc(33.8% - var(--h) / 2);
   height: var(--h);
   justify-items: start;
-  padding-left: 14px;
+  padding-left: 10px;
   background: linear-gradient(currentColor, currentColor) 0 50% / 1.5px 100% no-repeat;
 }
 

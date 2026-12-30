@@ -17,4 +17,4 @@ jobs:
     steps:
       - name: Open the shop
         run: |
-          curl -fsSL --max-time 90 --retry 2 --retry-delay 20 --retry-all-errors https://noir-vault-cemc.onrender.com/ | grep -q "Liquid Assets"
+          curl -fsSL --max-time 90 --retry 2 --retry-delay 20 --retry-all-errors https://noir-vault-cemc.onrender.com/ | grep -q "Noir Vault"

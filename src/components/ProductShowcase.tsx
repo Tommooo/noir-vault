@@ -271,10 +271,10 @@ export default function ProductShowcase({ questions, phoneCode }: { questions: R
                   alt={`The ${SIZE_NAMES[id]} print on a concrete wall above a black leather sofa, shown to scale`}
                 />
                 <span className={styles.across} aria-hidden="true">
-                  {getSize(id).widthCm} cm
+                  <b>{getSize(id).widthCm} cm</b>
                 </span>
                 <span className={styles.down} aria-hidden="true">
-                  {getSize(id).heightCm} cm
+                  <b>{getSize(id).heightCm} cm</b>
                 </span>
               </div>
             ))}

@@ -70,7 +70,8 @@ describe("product JSON-LD", () => {
     expect(schema["@type"]).toBe("Product");
     expect(schema.name).toBe("Millionaire Loading");
     expect(schema.brand).toEqual({ "@type": "Brand", name: "Noir Vault" });
-    expect(schema.image).toBe("https://noir-vault-cemc.onrender.com/images/ml/millionaire-loading-1280.webp");
+    expect(schema.image[0]).toBe("https://noir-vault-cemc.onrender.com/images/ml/millionaire-loading-1280.webp");
+    for (const image of schema.image) expect(existsSync(path.join(root, "public", new URL(image).pathname)), image).toBe(true);
     expect(schema.offers).toHaveLength(2);
     expect(schema.offers.map((offer) => [offer.name, offer.price, offer.priceCurrency, offer.availability])).toEqual([
       ["Small A4 21 × 30 cm", "59", "GBP", "https://schema.org/InStock"],
