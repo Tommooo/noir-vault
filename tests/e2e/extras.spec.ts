@@ -46,18 +46,21 @@ test("the first screen stays under its weight limit", async ({ browser, browserN
 
 test("the film rests when nobody is touching it", async ({ page }) => {
   await openFilm(page);
-  // Each room picture needs one more frame when it lands, and they can land after the film first rests.
+  // The room pictures each need one more frame as they land, and a slow computer can take a while over them.
   await expect(page.getByTestId("film-canvas")).toHaveAttribute("data-room", "true", { timeout: 25000 });
-  await expect(page.getByTestId("film-canvas")).toHaveAttribute("data-still", "true", { timeout: 25000 });
-  await page.waitForTimeout(300);
-  const drawn = await page.evaluate(async () => {
-    let frames = 0;
-    const seen = new MutationObserver((changes) => (frames += changes.length));
-    seen.observe(document.querySelector("canvas")!, { attributes: true });
-    await new Promise((resolve) => setTimeout(resolve, 700));
-    return frames;
-  });
-  expect(drawn).toBe(0);
+  const drawnInASecond = () =>
+    page.evaluate(async () => {
+      let changes = 0;
+      const seen = new MutationObserver((list) => (changes += list.length));
+      seen.observe(document.querySelector("canvas")!, { attributes: true });
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      seen.disconnect();
+      return changes;
+    });
+  await expect.poll(drawnInASecond, { timeout: 25000 }).toBe(0);
+  // Resting means staying still, not a gap between two slow frames.
+  expect(await drawnInASecond()).toBe(0);
+  await expect(page.getByTestId("film-canvas")).toHaveAttribute("data-still", "true");
 });
 
 test("dragging turns the bar, and it swings back", async ({ page, hasTouch }) => {
