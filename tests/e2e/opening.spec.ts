@@ -1,11 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openFilm } from "./film";
 
 const canvas = (page: Page) => page.getByTestId("film-canvas");
-
-async function openFilm(page: Page) {
-  await page.goto("/");
-  await expect(canvas(page)).toBeVisible({ timeout: 25000 });
-}
 
 async function scrollFilm(page: Page, share: number) {
   await page.evaluate((part) => {
@@ -50,6 +46,15 @@ test("Buy now is there and works before the film has loaded", async ({ page }) =
   const request = page.waitForRequest((r) => r.url().endsWith("/api/checkout") && r.method() === "POST");
   await page.getByTestId("buy-now").click();
   await request;
+});
+
+test("the header is white on black before the page wakes up", async ({ page }) => {
+  await page.route(/\/_next\/static\/.*\.js/, (route) => route.abort());
+  await page.goto("/");
+  await expect(page.locator(".site-header")).toHaveCSS("background-color", "rgb(0, 0, 0)");
+  await expect(page.locator(".site-header .brand")).toHaveCSS("color", "rgb(255, 255, 255)");
+  await page.goto("/contact");
+  await expect(page.locator(".site-header .brand")).toHaveCSS("color", "rgb(21, 19, 15)");
 });
 
 test("a tap counts the moment the page opens, and does not move the page", async ({ page, hasTouch }) => {

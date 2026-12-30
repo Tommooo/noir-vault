@@ -222,11 +222,18 @@ html[data-shot] .site-header {
   color: #fff;
 }
 
+/* Until the film wakes up the same bar is solid black, so nothing pale flashes over the opening. */
+html:not([data-shot]):has([data-testid="film"]:not([data-live])) .site-header {
+  background: #000;
+  color: #fff;
+}
+
 html[data-shot="wall"] .site-header {
   mix-blend-mode: difference;
 }
 
-html[data-shot] .site-header .bag-count {
+html[data-shot] .site-header .bag-count,
+html:has([data-testid="film"]:not([data-live])) .site-header .bag-count {
   background: #fff;
   color: #000;
 }

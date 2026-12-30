@@ -1,13 +1,9 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { needsFilm, openFilm } from "./film";
 
 const axe = readFileSync(createRequire(__filename).resolve("axe-core/axe.min.js"), "utf8");
-
-async function openFilm(page: Page) {
-  await page.goto("/");
-  await expect(page.getByTestId("film")).toHaveAttribute("data-live", "on", { timeout: 25000 });
-}
 
 const PAGES = [
   "/", "/wall", "/hanging", "/what-size-art-above-a-sofa", "/gifts", "/office", "/wallpaper", "/orders",
@@ -34,6 +30,7 @@ test("every page passes the accessibility checker", async ({ page }) => {
 
 test("the first screen stays under its weight limit", async ({ browser, browserName }) => {
   test.skip(browserName !== "chromium", "One browser is enough to weigh it.");
+  needsFilm();
   const context = await browser.newContext({ viewport: { width: 390, height: 760 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
   const page = await context.newPage();
   const session = await context.newCDPSession(page);

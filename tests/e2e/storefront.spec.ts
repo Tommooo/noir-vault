@@ -6,6 +6,9 @@ async function openGallery(page: Page) {
   await expect(page.getByTestId("buy-now")).toBeInViewport({ ratio: 1 });
 }
 
+/** With the film, the first buttons stay on screen until it ends. Without it they scroll away and the floating bar takes over. */
+const hasFilm = async (page: Page) => (await page.getByTestId("film").getAttribute("data-live")) === "on";
+
 /** The last frame of the film, where the print hangs on the wall. */
 async function scrollToWall(page: Page) {
   await page.evaluate(() => {
@@ -13,7 +16,7 @@ async function scrollToWall(page: Page) {
     window.scrollTo({ top: film.offsetHeight - window.innerHeight, behavior: "instant" });
   });
   await expect(page.getByTestId("hero-print")).toBeInViewport({ ratio: 1, timeout: 15000 });
-  await expect(page.getByTestId("buy-now")).toBeInViewport({ ratio: 1 });
+  await expect(page.getByTestId((await hasFilm(page)) ? "buy-now" : "buy-now-sticky")).toBeInViewport({ ratio: 1 });
 }
 
 /** Waits for the bag to slide away, as a person would. Clicking through it makes Playwright scroll the film. */
@@ -238,7 +241,8 @@ test.describe("storefront", () => {
     await expect(floatingBuy).toBeEnabled();
     await expect(sticky).toContainText("Large, £169");
     // The two sets of buttons never compete.
-    await expect(heroBuy).toBeHidden();
+    if (await hasFilm(page)) await expect(heroBuy).toBeHidden();
+    else await expect(heroBuy).not.toBeInViewport();
 
     await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
     await expect(heroBuy).toBeInViewport();
