@@ -5,6 +5,8 @@ export default defineConfig({
   timeout: 60000,
   fullyParallel: false,
   retries: 0,
+  // On GitHub, each failure is written on the run itself, so it can be read without signing in.
+  reporter: process.env.CI ? [["github"], ["line"]] : "list",
   use: {
     baseURL: "http://127.0.0.1:3000",
     trace: "off",
