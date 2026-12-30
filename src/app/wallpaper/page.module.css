@@ -13,6 +13,7 @@
 .pair figure:first-child img {
   max-width: 240px;
   border-radius: 30px;
+  outline: 1px solid var(--line);
 }
 
 @media (min-width: 700px) {

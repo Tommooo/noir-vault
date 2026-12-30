@@ -71,7 +71,7 @@ export const viewport: Viewport = {
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     // The home page marks this tag before React sees it, to start with the lamp off.
-    <html className={`${text.variable} ${michroma.variable}`} lang="en-GB" suppressHydrationWarning>
+    <html className={`${text.variable} ${michroma.variable} night`} lang="en-GB" suppressHydrationWarning>
       <body>
         <BagProvider>
           <a className="skip" href="#main">

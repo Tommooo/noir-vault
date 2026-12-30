@@ -32,7 +32,7 @@ export default function SofaScale() {
       <svg viewBox={`0 0 ${room} 226`} role="img" aria-label={`${COUNT[count - 1]} Large above a ${sofa} centimetre sofa, drawn to scale`}>
         {Array.from({ length: count }, (_, i) => (
           <g key={i} transform={`translate(${left + i * (FRAME.wide + GAP)} ${top})`}>
-            <rect width={FRAME.wide} height={FRAME.high} fill="#10211a" />
+            <rect width={FRAME.wide} height={FRAME.high} fill="#07080a" />
             <image
               href="/images/real/millionaire-loading-640.webp"
               x={FRAME_FACE_MM / 10}
@@ -42,14 +42,14 @@ export default function SofaScale() {
             />
           </g>
         ))}
-        <g transform={`translate(${(room - sofa) / 2} ${220 - BACK})`} fill="#6f7a70">
+        <g transform={`translate(${(room - sofa) / 2} ${220 - BACK})`} fill="#16181d">
           <rect x="6" width={sofa - 12} height="52" rx="9" />
-          <rect y="22" width="20" height="50" rx="8" fill="#626d63" />
-          <rect x={sofa - 20} y="22" width="20" height="50" rx="8" fill="#626d63" />
-          <rect x="16" y="40" width={sofa - 32} height="30" rx="6" fill="#7f8a80" />
-          <path d={`M14 72h5v10h-4zM${sofa - 19} 72h5l-1 10h-4z`} fill="#39443b" />
+          <rect y="22" width="20" height="50" rx="8" fill="#111317" />
+          <rect x={sofa - 20} y="22" width="20" height="50" rx="8" fill="#111317" />
+          <rect x="16" y="40" width={sofa - 32} height="30" rx="6" fill="#1f2229" />
+          <path d={`M14 72h5v10h-4zM${sofa - 19} 72h5l-1 10h-4z`} fill="#0a0b0d" />
         </g>
-        <path d={`M0 220.5h${room}`} stroke="#10211a" strokeOpacity=".25" />
+        <path d={`M0 220.5h${room}`} stroke="currentColor" strokeOpacity=".25" />
       </svg>
       <label>
         <span>
