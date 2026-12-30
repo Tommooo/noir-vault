@@ -96,7 +96,7 @@ it("quotes free tracked UK mainland delivery in 3–5 working days in Stripe Che
   });
 });
 
-it("never sends a statement descriptor, which Stripe rejects on card payments", async () => {
+it("puts our name on bank statements the one way Stripe allows for cards", async () => {
   vi.stubEnv("STRIPE_SECRET_KEY", "sk_live_mock");
   create.mockResolvedValue({ url: "https://checkout.stripe.com/c/pay/cs_live_mock" });
   await POST(new Request("https://example.org/api/checkout", {
@@ -104,7 +104,9 @@ it("never sends a statement descriptor, which Stripe rejects on card payments", 
     body: JSON.stringify({ items: [{ artworkId: "liquid-assets", quantity: 1 }] }),
   }));
   expect(create).toHaveBeenCalledTimes(1);
-  expect(JSON.stringify(create.mock.calls[0][0])).not.toContain("statement_descriptor");
+  const payment = create.mock.calls[0][0].payment_intent_data;
+  expect(payment.statement_descriptor_suffix).toBe("NOIR VAULT");
+  expect(payment).not.toHaveProperty("statement_descriptor");
 });
 
 it("lists every print on the payment, and names no single size for a mixed bag", async () => {

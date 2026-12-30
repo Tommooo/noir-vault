@@ -1,5 +1,5 @@
 import { normalizeStripeKey } from "@/lib/checkout";
-import { orderFromSession, SESSION_DETAILS } from "@/lib/paid-order";
+import { isOurs, orderFromSession, SESSION_DETAILS } from "@/lib/paid-order";
 import { stripeClient, stripeErrorDiagnostics } from "@/lib/stripe-server";
 
 export async function GET(request: Request) {
@@ -17,7 +17,9 @@ export async function GET(request: Request) {
   }
 
   try {
-    const order = orderFromSession(await stripeClient(key).checkout.sessions.retrieve(sessionId, SESSION_DETAILS));
+    const session = await stripeClient(key).checkout.sessions.retrieve(sessionId, SESSION_DETAILS);
+    if (!isOurs(session)) return Response.json({ error: "That isn’t one of our orders." }, { status: 404 });
+    const order = orderFromSession(session);
     const { name, line1, city, postcode } = order.customer;
     return Response.json({
       paid: order.paid,

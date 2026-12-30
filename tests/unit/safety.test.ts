@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { toFulfilmentCsv } from "@/lib/fulfilment-csv";
-import { createLimiter } from "@/lib/rate-limit";
+import { createLimiter, looksLikeEmail } from "@/lib/rate-limit";
 
 const from = (address: string, typed = "1.1.1.1") =>
   new Request("https://shop.test/", { headers: { "cf-connecting-ip": address, "x-forwarded-for": `${typed}, 10.0.0.1` } });
@@ -25,9 +25,19 @@ it("doesn't let one visitor lock out everybody else", () => {
 });
 
 it("stops many addresses sharing out guesses about one email", () => {
+  const tooMany = createLimiter({ tries: 1, everyone: 1000, minutes: 10 });
+  const tries = [1, 2, 3, 4, 5, 6].map((n) => tooMany(from(`8.8.8.${n}`), "sam@example.com", 0));
+  expect(tries).toEqual([false, false, false, false, false, true]);
+});
+
+it("doesn't let one visitor lock a buyer out by typing their email", () => {
   const tooMany = createLimiter({ tries: 3, everyone: 1000, minutes: 10 });
-  const tries = [1, 2, 3, 4].map((n) => tooMany(from(`8.8.8.${n}`), "sam@example.com", 0));
-  expect(tries).toEqual([false, false, false, true]);
+  for (let n = 0; n < 50; n += 1) tooMany(from("6.6.6.6"), "sam@example.com", 0);
+  expect(tooMany(from("8.8.8.8"), "sam@example.com", 0)).toBe(false);
+});
+
+it("refuses emails that are far too long or not emails", () => {
+  expect(["sam@example.com", "sam@example", "@", `${"a".repeat(250)}@b.co`].map(looksLikeEmail)).toEqual([true, false, false, false]);
 });
 
 it("holds the shared limit even after thousands of addresses, and lets go once the time is up", () => {

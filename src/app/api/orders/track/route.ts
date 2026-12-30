@@ -1,6 +1,6 @@
 import { arrivalLabel } from "@/lib/arrival";
 import { normalizeStripeKey } from "@/lib/checkout";
-import { createLimiter } from "@/lib/rate-limit";
+import { createLimiter, looksLikeEmail } from "@/lib/rate-limit";
 import { stripeClient, stripeErrorDiagnostics } from "@/lib/stripe-server";
 
 /** Order numbers are short, so nobody gets to sit and guess them. */
@@ -15,7 +15,7 @@ export async function POST(request: Request) {
   if (!/^NV-\d{6}$/.test(order)) {
     return Response.json({ error: "Order numbers look like NV-123456. It’s in your order email." }, { status: 400 });
   }
-  if (!email.includes("@")) return Response.json({ error: "Enter the email you ordered with." }, { status: 400 });
+  if (!looksLikeEmail(email)) return Response.json({ error: "Enter the email you ordered with." }, { status: 400 });
   if (tooMany(request, email)) {
     return Response.json({ error: "Too many tries. Wait ten minutes, then try again." }, { status: 429 });
   }

@@ -1,7 +1,7 @@
 import type Stripe from "stripe";
 import { normalizeStripeKey } from "@/lib/checkout";
 import { buyerEmail, emailReady, sendEmail, shopEmail } from "@/lib/order-email";
-import { orderFromSession, SESSION_DETAILS } from "@/lib/paid-order";
+import { isOurs, orderFromSession, SESSION_DETAILS } from "@/lib/paid-order";
 import { stripeClient, stripeErrorDiagnostics } from "@/lib/stripe-server";
 
 /**
@@ -29,7 +29,9 @@ export async function POST(request: Request) {
   }
 
   try {
-    const order = orderFromSession(await stripe.checkout.sessions.retrieve(event.data.object.id, SESSION_DETAILS));
+    const session = await stripe.checkout.sessions.retrieve(event.data.object.id, SESSION_DETAILS);
+    if (!isOurs(session)) return Response.json({ ignored: true });
+    const order = orderFromSession(session);
     if (!order.paid) return Response.json({ ignored: true });
     console.log(JSON.stringify({ nv: "order", id: order.id, totalPence: order.totalPence, test: order.demo }));
     if (!emailReady()) return Response.json({ emailed: false });

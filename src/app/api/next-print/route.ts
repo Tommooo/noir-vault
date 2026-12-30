@@ -1,5 +1,5 @@
 import { emailReady, sendEmail } from "@/lib/order-email";
-import { createLimiter } from "@/lib/rate-limit";
+import { createLimiter, looksLikeEmail } from "@/lib/rate-limit";
 
 const tooMany = createLimiter({ tries: 5, everyone: 60, minutes: 60 });
 
@@ -7,7 +7,7 @@ const tooMany = createLimiter({ tries: 5, everyone: 60, minutes: 60 });
 export async function POST(request: Request) {
   const body = (await request.json().catch(() => null)) as { email?: unknown } | null;
   const email = typeof body?.email === "string" ? body.email.trim() : "";
-  if (email.length > 254 || !/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(email)) {
+  if (!looksLikeEmail(email)) {
     return Response.json({ error: "Check the email address and try again." }, { status: 400 });
   }
   const shop = process.env.ORDER_ALERT_TO?.trim();

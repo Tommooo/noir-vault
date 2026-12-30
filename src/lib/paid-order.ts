@@ -7,6 +7,9 @@ export type PaidOrder = OrderSnapshot & { paid: boolean; customer: OrderCustomer
 
 export const SESSION_DETAILS = { expand: ["line_items.data.price.product"] };
 
+/** The Stripe account also takes money for other shops. Only orders made by our own checkout carry one of our numbers. */
+export const isOurs = (session: Stripe.Checkout.Session) => /^NV-\d{6}$/.test(session.metadata?.order_id ?? "");
+
 /** Reads an order back out of Stripe, which is the only place orders are kept. */
 export function orderFromSession(session: Stripe.Checkout.Session): PaidOrder {
   const shipping = session.collected_information?.shipping_details;

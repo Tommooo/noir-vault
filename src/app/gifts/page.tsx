@@ -1,6 +1,7 @@
 import Link from "next/link";
 import ArrivalDate from "@/components/ArrivalDate";
 import GuidePage from "@/components/GuidePage";
+import LastOrder from "@/components/LastOrder";
 import Photo from "@/components/Photo";
 import ShareButton from "@/components/ShareButton";
 import { pageMetadata } from "@/lib/metadata";
@@ -35,7 +36,7 @@ export default function GiftsPage() {
       </p>
       <h2>Need it by a date?</h2>
       <p>
-        Order today and it should arrive <ArrivalDate />. If your date is tighter than that, <Link href="/contact">ask us</Link>{" "}
+        Order today and it should arrive <ArrivalDate />. <LastOrder /> If your date is tighter than that, <Link href="/contact">ask us</Link>{" "}
         before you order.
       </p>
       <h2>If they’d rather choose</h2>

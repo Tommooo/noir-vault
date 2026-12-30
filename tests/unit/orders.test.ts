@@ -1,5 +1,6 @@
 import { createHmac } from "node:crypto";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { GET as readOrder } from "@/app/api/orders/session/route";
 import { POST as track } from "@/app/api/orders/track/route";
 import { POST as webhook } from "@/app/api/stripe/webhook/route";
 
@@ -74,6 +75,16 @@ it("refuses a forged message, and does nothing for an unpaid order", async () =>
   expect(stripe.retrieve).not.toHaveBeenCalled();
   stripe.retrieve.mockResolvedValue({ ...SESSION, payment_status: "unpaid" });
   expect(await (await webhook(paidMessage())).json()).toEqual({ ignored: true });
+  expect(send).not.toHaveBeenCalled();
+});
+
+it("never emails a customer of another shop on the same Stripe account", async () => {
+  for (const metadata of [{}, { order_id: "CAL-88" }, null]) {
+    stripe.retrieve.mockResolvedValue({ ...SESSION, metadata });
+    expect(await (await webhook(paidMessage())).json()).toEqual({ ignored: true });
+    const shown = await readOrder(new Request("https://shop.test/api/orders/session?session_id=cs_test_1"));
+    expect([shown.status, (await shown.text()).includes("Mill Lane")]).toEqual([404, false]);
+  }
   expect(send).not.toHaveBeenCalled();
 });
 

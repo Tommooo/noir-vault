@@ -1,4 +1,8 @@
 const MOST_REMEMBERED = 5000;
+/** Tries about one email, from everywhere together. Well above one visitor's own, so nobody can lock a buyer out alone. */
+const SHARED_ABOUT = 5;
+
+export const looksLikeEmail = (email: string) => email.length <= 254 && /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(email);
 
 /** The visitor's address as our host reports it. Anything the visitor can type into a header themselves comes last. */
 function addressOf(request: Request) {
@@ -29,14 +33,15 @@ export function createLimiter({ tries, everyone, minutes }: { tries: number; eve
 
   return (request: Request, about = "", now = Date.now()) => {
     const recent = (times: number[]) => times.filter((at) => now - at < span);
-    const keys = [`from ${addressOf(request)}`, ...(about ? [`about ${about}`] : [])];
+    const limits = new Map([[`from ${addressOf(request).slice(0, 64)}`, tries]]);
+    if (about) limits.set(`about ${about.slice(0, 254)}`, tries * SHARED_ABOUT);
     // Refused tries are not counted, so one person can't use up the shared limit for everybody else.
-    if (keys.some((key) => recent(seen.get(key) ?? []).length >= tries)) return true;
+    for (const [key, most] of limits) if (recent(seen.get(key) ?? []).length >= most) return true;
     all = recent(all);
     if (all.length >= everyone) return true;
     all.push(now);
     if (seen.size >= MOST_REMEMBERED) makeRoom(now);
-    for (const key of keys) seen.set(key, [...recent(seen.get(key) ?? []), now]);
+    for (const key of limits.keys()) seen.set(key, [...recent(seen.get(key) ?? []), now]);
     return false;
   };
 }

@@ -26,6 +26,6 @@ export function arrivesBy(ordered: Date, workingDays: number = DELIVERY_DAYS.max
 }
 
 /** Like "Thu 7 Jan". */
-export function arrivalLabel(ordered: Date) {
-  return LABEL.format(arrivesBy(ordered)).replace(",", "");
-}
+export const dayLabel = (day: Date) => LABEL.format(day).replace(",", "");
+
+export const arrivalLabel = (ordered: Date) => dayLabel(arrivesBy(ordered));

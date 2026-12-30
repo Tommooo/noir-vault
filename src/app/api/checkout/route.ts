@@ -79,8 +79,9 @@ export async function POST(request: Request) {
       metadata: { order_id: id, fulfilment: "uk-workshop", stripe_mode: mode },
       success_url: `${origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/?checkout=cancelled${size}`,
-      // No statement_descriptor here: Stripe rejects it on card payments. The name on statements is set in Stripe.
       payment_intent_data: {
+        // Follows the account's own name on a bank statement. Ten letters is the most Stripe always has room for.
+        statement_descriptor_suffix: "NOIR VAULT",
         description: `${id}: ${summary}`.slice(0, 1000),
         metadata: { order_id: id, items: summary.slice(0, 500), ...(from ? { from } : {}) },
       },
