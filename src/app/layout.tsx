@@ -12,7 +12,7 @@ import "./globals.css";
 const text = localFont({
   src: "../fonts/vault-sans.woff2",
   weight: "400 900",
-  declarations: [{ prop: "font-stretch", value: "100% 125%" }],
+  declarations: [{ prop: "font-stretch", value: "75% 100%" }],
   variable: "--sans",
   adjustFontFallback: "Arial",
   display: "swap",
@@ -37,10 +37,10 @@ export const metadata: Metadata = {
     description: SITE_DESCRIPTION,
     images: [
       {
-        url: "/images/stack/og.jpg",
+        url: "/images/xray/og.jpg",
         width: 1200,
         height: 630,
-        alt: "Millionaire Loading, framed, on a dark wall under one lamp",
+        alt: "Full Disclosure, an X-ray of a vault full of cash, framed on a dark wall",
       },
     ],
   },
@@ -48,7 +48,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    images: ["/images/stack/og.jpg"],
+    images: ["/images/xray/og.jpg"],
   },
 };
 
@@ -56,7 +56,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#f0ede4",
+  themeColor: "#000000",
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {

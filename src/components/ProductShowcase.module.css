@@ -1,39 +1,33 @@
-/* ---------- First screen: the print on its wall, and the order beside it ---------- */
+/* ---------- First screen: the name across the picture, and a gallery label to buy from ---------- */
 
 .hero {
-  display: grid;
-  grid-template-rows: minmax(240px, 1fr) auto;
-  min-height: calc(100svh - var(--header) - var(--safe-top));
-}
-
-.wall {
-  position: relative;
-  overflow: hidden;
-  background: #0d0c0a;
-}
-
-.wall > picture img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
   height: 100%;
-  object-fit: cover;
-  object-position: 50% 0;
 }
 
-.order {
-  display: grid;
-  align-content: center;
-  padding: 20px var(--right) calc(18px + var(--safe-bottom)) var(--left);
+.hero h1 {
+  padding-inline: calc(var(--left) - 0.04em) var(--right);
+  margin-bottom: 0.14em;
+  color: #fff;
+  font-size: clamp(84px, 25.5vw, 420px);
+  line-height: 0.78;
+  mix-blend-mode: difference;
+  pointer-events: none;
 }
 
-.order h1 {
-  font-size: clamp(22px, 6.9vw, 60px);
+.label {
+  position: relative;
+  pointer-events: auto;
+  padding: 18px var(--right) calc(14px + var(--safe-bottom)) var(--left);
+  background: var(--bg);
 }
 
 .lead {
-  margin-top: 6px;
+  max-width: 40ch;
   font-size: 17px;
+  line-height: 1.36;
 }
 
 /* ---------- Choosing and buying ---------- */
@@ -48,7 +42,7 @@
 .sizes button,
 .options button {
   border-radius: var(--round);
-  box-shadow: inset 0 0 0 var(--thick) var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--line);
   transition: background-color 160ms ease, color 160ms ease, transform 160ms var(--ease-out);
 }
 
@@ -64,8 +58,7 @@
 
 .sizes strong,
 .options strong {
-  font-weight: 800;
-  font-stretch: 112%;
+  font-weight: 700;
 }
 
 .sizes button[aria-pressed="true"],
@@ -109,36 +102,6 @@
   text-underline-offset: 4px;
 }
 
-/* ---------- The bar from the poster, filling up ---------- */
-
-.stuck {
-  display: grid;
-  gap: 44px;
-  padding: clamp(80px, 13vw, 200px) var(--right) clamp(80px, 11vw, 170px) var(--left);
-}
-
-.stuck h2 {
-  font-size: clamp(64px, 20.5vw, 210px);
-  letter-spacing: -0.045em;
-  line-height: 0.86;
-  text-wrap: wrap;
-}
-
-.stuck p {
-  max-width: 27ch;
-  margin-top: 28px;
-  font-size: clamp(20px, 1.9vw, 29px);
-  line-height: 1.32;
-  letter-spacing: -0.012em;
-}
-
-.stuck svg {
-  justify-self: center;
-  width: auto;
-  height: min(128vw, 78svh);
-  max-width: 100%;
-}
-
 /* ---------- A room, edge to edge ---------- */
 
 .room {
@@ -153,13 +116,8 @@
 }
 
 .room img {
-  max-height: 94svh;
+  max-height: 100svh;
   object-fit: cover;
-}
-
-.room figcaption {
-  padding: 18px var(--right) 0 var(--left);
-  font-size: clamp(18px, 1.5vw, 23px);
 }
 
 /* ---------- What arrives ---------- */
@@ -182,7 +140,8 @@
 
 .craft h2,
 .choose h2 {
-  font-size: clamp(34px, 4.4vw, 72px);
+  font-size: clamp(52px, 7.4vw, 124px);
+  line-height: 0.88;
 }
 
 .facts {
@@ -192,10 +151,11 @@
 }
 
 .facts dt {
-  font-weight: 800;
-  font-stretch: 112%;
-  font-size: 19px;
-  letter-spacing: -0.02em;
+  font-weight: 650;
+  font-stretch: 84%;
+  font-size: 27px;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
 }
 
 .facts dd {
@@ -324,9 +284,9 @@
 
 .options span:last-child {
   grid-area: 1 / 2 / 3 / 3;
-  font-size: 22px;
-  font-weight: 800;
-  font-stretch: 112%;
+  font-size: 24px;
+  font-weight: 650;
+  font-stretch: 84%;
 }
 
 .wallView p,
@@ -380,8 +340,30 @@
 /* ---------- The end of the page ---------- */
 
 .close {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   margin-top: clamp(90px, 12vw, 180px);
-  padding: clamp(72px, 10vw, 150px) var(--right) clamp(48px, 6vw, 90px) var(--left);
+  padding: 96vw var(--right) clamp(48px, 6vw, 90px) var(--left);
+}
+
+/* Shade behind the order, so the small print reads over the picture. */
+.close::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(transparent 62vw, #000 112vw);
+}
+
+.close > picture img {
+  position: absolute;
+  z-index: -2;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 118vw;
+  object-fit: cover;
 }
 
 .closing {
@@ -389,19 +371,13 @@
 }
 
 .close h2 {
-  font-size: clamp(42px, 8.4vw, 128px);
-  line-height: 0.92;
-}
-
-.big {
-  max-width: 1240px;
-  height: clamp(54px, 7vw, 100px);
-  margin-top: clamp(30px, 4vw, 56px);
+  font-size: clamp(84px, 24vw, 230px);
+  line-height: 0.8;
 }
 
 .close .order {
-  width: min(100%, 560px);
-  padding: 14px 0 0;
+  width: min(100%, 480px);
+  padding: 22px 0 0;
 }
 
 /* ---------- The bar that follows you down ---------- */
@@ -417,7 +393,7 @@
   gap: 0 18px;
   min-height: var(--sticky-buy-bar);
   padding: 10px var(--right) calc(10px + var(--safe-bottom)) var(--left);
-  border-top: var(--thick) solid var(--ink);
+  border-top: 1px solid var(--line);
   background: var(--bg);
   transform: translateY(101%);
   visibility: hidden;
@@ -431,8 +407,7 @@
 }
 
 .sticky > p:first-child {
-  font-weight: 800;
-  font-stretch: 112%;
+  font-weight: 650;
   letter-spacing: -0.02em;
 }
 
@@ -454,11 +429,22 @@
 /* Sideways phones: the picture and the order share the short screen. */
 @media (max-width: 899px) and (orientation: landscape) {
   .hero {
-    grid-template: 1fr / 1fr 1.1fr;
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 0 var(--right) 12px 0;
   }
 
-  .order h1 {
-    font-size: 4.2vw;
+  .hero h1 {
+    padding-right: 0;
+    font-size: 16vw;
+  }
+
+  .label {
+    flex: none;
+    width: 340px;
+    padding: 14px 16px;
+    border-radius: var(--round);
   }
 
   .view {
@@ -476,49 +462,27 @@
 
 @media (min-width: 900px) {
   .hero {
-    grid-template: 1fr / minmax(0, 1fr) clamp(420px, 36vw, 720px);
-    min-height: min(calc(100svh - var(--header)), 62vw);
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 0 var(--right) var(--edge) var(--left);
   }
 
-  .wall > picture img {
-    object-position: 50% 30%;
+  .hero h1 {
+    margin: 0 0 0 -0.05em;
+    padding: 0;
+    font-size: min(17.5vw, 40svh);
   }
 
-  .order {
-    padding: 32px var(--right) 32px clamp(32px, 3.4vw, 64px);
-  }
-
-  .order h1 {
-    font-size: clamp(42px, 4.35vw, 88px);
-    line-height: 0.94;
-  }
-
-  .lead {
-    margin-top: 18px;
-    font-size: clamp(18px, 1.4vw, 23px);
-  }
-
-  .hero .sizes {
-    margin-top: clamp(28px, 4.4vh, 56px);
+  .label {
+    flex: none;
+    width: 400px;
+    padding: 24px;
+    border-radius: var(--round);
   }
 
   .dims {
     margin-top: 20px;
-  }
-
-  .stuck {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 5vw;
-  }
-
-  .stuck h2 {
-    font-size: clamp(80px, 12.4vw, 260px);
-  }
-
-  .stuck svg {
-    height: min(80svh, 58vw);
-    margin-right: 5vw;
   }
 
   .craft {
@@ -552,6 +516,27 @@
 
   .choose {
     padding-left: clamp(36px, 4vw, 76px);
+  }
+
+  .close {
+    display: flex;
+    align-items: flex-end;
+    min-height: min(100svh, 70vw);
+    padding-top: 90px;
+  }
+
+  .close::before {
+    background: linear-gradient(90deg, rgb(0 0 0 / 88%) 8%, transparent 56%);
+  }
+
+  .close > picture img {
+    height: 100%;
+    object-position: 100% 50%;
+  }
+
+  .close h2 {
+    max-width: 4em;
+    font-size: min(13vw, 30svh);
   }
 
   .sticky {

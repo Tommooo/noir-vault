@@ -5,10 +5,9 @@ import { useCallback, useEffect, useRef, useState, type ReactNode, type Ref } fr
 import ArrivalDate from "@/components/ArrivalDate";
 import ArtworkViewer from "@/components/ArtworkViewer";
 import { useBag } from "@/components/BagProvider";
-import LoadBar from "@/components/LoadBar";
 import Photo from "@/components/Photo";
 import ShareButton from "@/components/ShareButton";
-import Stack from "@/components/Stack";
+import Vault from "@/components/Vault";
 import WallView from "@/components/WallView";
 import { PRODUCT } from "@/lib/artworks";
 import { checkout } from "@/lib/client-checkout";
@@ -105,7 +104,6 @@ export default function ProductShowcase({ questions, phoneCode }: { questions: R
   const [buying, setBuying] = useState(false);
   const [pastHero, setPastHero] = useState(false);
   const [nearClose, setNearClose] = useState(false);
-  const [atEnd, setAtEnd] = useState(false);
   const [error, setError] = useState<{ source: BuySource; message: string } | null>(null);
   const [cancelled, setCancelled] = useState(false);
   const heroBuy = useRef<HTMLButtonElement>(null);
@@ -175,11 +173,7 @@ export default function ProductShowcase({ questions, phoneCode }: { questions: R
     if (!first || !last) return;
     // The far margins make a jump straight past the buttons count, not only a slow scroll. Buttons behind the header count as gone.
     const above = new IntersectionObserver((entries) => setPastHero(!entries.at(-1)!.isIntersecting), { rootMargin: "-76px 0px 99999px" });
-    const below = new IntersectionObserver((entries) => {
-      const reached = entries.at(-1)!.isIntersecting;
-      setNearClose(reached);
-      if (reached) setAtEnd(true);
-    }, { rootMargin: "99999px 0px 0px" });
+    const below = new IntersectionObserver((entries) => setNearClose(entries.at(-1)!.isIntersecting), { rootMargin: "99999px 0px 90px" });
     above.observe(first);
     below.observe(last);
     return () => {
@@ -192,51 +186,28 @@ export default function ProductShowcase({ questions, phoneCode }: { questions: R
 
   return (
     <>
-      <section id="product" className={styles.hero} aria-labelledby="print-title" data-testid="product-hero">
-        <div className={styles.wall}>
-          <Photo
-            name="desk"
-            priority
-            width={2400}
-            height={2000}
-            sizes="(max-width: 899px) 100vw, 64vw"
-            alt={`${PRODUCT.alt} It hangs in a black frame on a dark wall, under one lamp.`}
-          />
-          <ArtworkViewer />
-        </div>
-        <div className={styles.order} data-testid="buy-dock">
-          <h1 id="print-title">{PRODUCT.name}</h1>
-          <p className={styles.lead}>The bar stops at 63%. The rest is on you.</p>
-          <PurchaseControls
-            {...controls}
-            buyRef={heroBuy}
-            error={error?.source === "hero" ? error.message : undefined}
-            notice={cancelled ? "Checkout closed. You haven’t been charged." : undefined}
-          >
-            <span data-testid="dimension-indicator">{formatDimensions(size, PRODUCT.orientation)}</span> art print, framed in
-            matte black wood
-          </PurchaseControls>
-        </div>
-      </section>
-
-      <section className={styles.stuck} aria-labelledby="stuck-title">
-        <div>
-          <h2 id="stuck-title">Stuck at 63%</h2>
-          <p>Eight straps in, one still falling. It’s a picture of being nearly there, for people who mean to finish.</p>
-        </div>
-        <Stack />
-      </section>
+      <Vault
+        first={
+          <div id="product" className={styles.hero} data-testid="product-hero">
+            <h1 id="print-title">{PRODUCT.name}</h1>
+            <div className={styles.label} data-testid="buy-dock">
+              <p className={styles.lead}>A locked vault, seen the way an airport scanner would see it. Printed and framed.</p>
+              <PurchaseControls
+                {...controls}
+                buyRef={heroBuy}
+                error={error?.source === "hero" ? error.message : undefined}
+                notice={cancelled ? "Checkout closed. You haven’t been charged." : undefined}
+              >
+                <span data-testid="dimension-indicator">{formatDimensions(size, PRODUCT.orientation)}</span>, framed in matte black wood
+              </PurchaseControls>
+            </div>
+          </div>
+        }
+        closer={<ArtworkViewer />}
+      />
 
       <figure className={styles.room}>
-        <Photo
-          name="bed"
-          tall
-          width={2400}
-          height={1323}
-          sizes="100vw"
-          alt="The print over a bed at night, in blue light, with a small brass lamp above it"
-        />
-        <figcaption>One small lamp, and it runs the room.</figcaption>
+        <Photo name="bed" tall width={2400} height={1323} sizes="100vw" alt="The Large print glowing blue and orange over a bed at night" />
       </figure>
 
       <section id="craft" className={styles.craft} data-testid="details-specs" aria-labelledby="craft-title">
@@ -245,14 +216,14 @@ export default function ProductShowcase({ questions, phoneCode }: { questions: R
           width={2400}
           height={1350}
           sizes="(max-width: 899px) 100vw, 50vw"
-          alt="A corner of the frame up close: black wood, clear acrylic, and the heavy black lettering behind it"
+          alt="A corner of the frame up close: black wood, clear acrylic, and the blue rim of the vault behind it"
         />
         <div>
           <h2 id="craft-title">What turns up at your door</h2>
           <dl className={styles.facts}>
             <div>
               <dt>The print</dt>
-              <dd>Our own design in black, red and off-white. Archival pigment ink on fine-art paper.</dd>
+              <dd>Our own drawing, made in 3D and coloured the way airport scanners do it. Archival pigment ink on fine-art paper.</dd>
             </div>
             <div>
               <dt>The frame</dt>
@@ -336,9 +307,9 @@ export default function ProductShowcase({ questions, phoneCode }: { questions: R
       {questions}
 
       <section className={`${styles.close} night`} data-testid="closing-cta" aria-labelledby="close-title">
+        <Photo name="side" tall width={2400} height={1500} sizes="100vw" alt="" />
         <div className={styles.closing}>
-          <h2 id="close-title">{buying ? "Loading the rest" : "Your order fills the rest"}</h2>
-          <LoadBar className={styles.big} value={buying ? 1 : atEnd ? 0.63 : 0} />
+          <h2 id="close-title">Nothing left to hide</h2>
           <div className={styles.order} ref={closeOrder}>
             <PurchaseControls {...controls} final error={error?.source === "final" ? error.message : undefined}>
               The price covers the print, the frame and delivery. Pay by card, Apple Pay or Google Pay.

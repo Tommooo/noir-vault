@@ -1,0 +1,247 @@
+/*
+ * The ride. White lettering is blended against the picture, so it is white on black, black on white,
+ * and turns blue where it crosses the money, the way a scanner's own negative does.
+ */
+.journey {
+  position: relative;
+  isolation: isolate;
+  background: var(--bg);
+}
+
+.hold {
+  position: sticky;
+  top: 0;
+  height: 100lvh;
+  overflow: hidden;
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #000;
+}
+
+.stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 500ms ease;
+}
+
+.stage canvas[data-live="true"] {
+  opacity: 1;
+}
+
+/* Lined up with the live picture's first frame, so the change from one to the other can't be seen. */
+.still img {
+  --side: calc(240vmin * 0.9);
+  position: absolute;
+  left: 50%;
+  top: calc(50% - 21.5%);
+  width: var(--side);
+  max-width: none;
+  height: var(--side);
+  margin: calc(var(--side) / -2) 0 0 calc(var(--side) / -2);
+}
+
+.dark,
+.light {
+  --shade: 0 0 0;
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(rgb(var(--shade) / 80%), rgb(var(--shade) / 0%) 15%),
+    linear-gradient(rgb(var(--shade) / 0%) 30%, rgb(var(--shade) / 88%) 60%);
+  pointer-events: none;
+}
+
+.light {
+  --shade: 251 251 247;
+  background:
+    linear-gradient(rgb(var(--shade) / 80%), rgb(var(--shade) / 0%) 15%),
+    linear-gradient(rgb(var(--shade) / 0%) 14%, rgb(var(--shade) / 92%) 42%);
+  opacity: 0;
+}
+
+.wood {
+  position: absolute;
+  opacity: 0;
+  cursor: zoom-in;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 calc(var(--wood) * 0.6) rgb(0 0 0 / 70%),
+    0 0 0 var(--wood) #0c0c0d,
+    0 0 0 calc(var(--wood) + 1px) #2b2c30,
+    0 calc(var(--wood) * 1.6) calc(var(--wood) * 2.2) calc(var(--wood) * 0.5) rgb(20 26 40 / 32%),
+    0 calc(var(--wood) * 4) calc(var(--wood) * 7) var(--wood) rgb(20 26 40 / 24%);
+}
+
+.beats {
+  margin-top: -100lvh;
+  pointer-events: none;
+}
+
+.first {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100svh;
+}
+
+.beat {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  height: 170svh;
+  padding: 0 var(--right) calc(35svh + var(--sticky-buy-bar) + var(--safe-bottom) + 26px) var(--left);
+  color: #fff;
+  mix-blend-mode: difference;
+}
+
+/* Plain ink on the plain wall, so its button keeps its true colours. */
+.last {
+  height: 135svh;
+  padding-bottom: calc(var(--sticky-buy-bar) + var(--safe-bottom) + 26px);
+  color: var(--ink);
+  mix-blend-mode: normal;
+}
+
+.beat.last h2 {
+  font-size: clamp(72px, 24vw, 380px);
+}
+
+.beat.last p {
+  margin-top: 14px;
+}
+
+.last button {
+  margin-top: 18px;
+  pointer-events: auto;
+}
+
+.beat h2 {
+  margin-left: -0.05em;
+  font-size: clamp(96px, 29vw, 380px);
+  line-height: 0.8;
+}
+
+.beat p {
+  max-width: 30ch;
+  margin-top: 20px;
+  font-size: clamp(18px, 1.7vw, 27px);
+  line-height: 1.32;
+}
+
+.list ul {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: auto;
+}
+
+.list button {
+  display: flex;
+  align-items: baseline;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 0;
+  font-size: clamp(19px, 1.9vw, 30px);
+  line-height: 1.2;
+  text-align: left;
+  transition: opacity 200ms ease;
+}
+
+.list button span {
+  width: 2.1em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.list ul:has(button[aria-pressed="true"]) button[aria-pressed="false"] {
+  opacity: 0.8;
+}
+
+.list button[aria-pressed="true"] {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+@media (min-aspect-ratio: 1) {
+  .dark,
+  .light {
+    background:
+      linear-gradient(rgb(var(--shade) / 80%), rgb(var(--shade) / 0%) 15%),
+      linear-gradient(90deg, rgb(var(--shade) / 86%) 6%, rgb(var(--shade) / 0%) 50%);
+  }
+
+  /* The list sits over close-ups, so it needs a cleaner patch than the other words do. */
+  .light {
+    background:
+      linear-gradient(rgb(var(--shade) / 80%), rgb(var(--shade) / 0%) 15%),
+      linear-gradient(90deg, rgb(var(--shade) / 94%) 20%, rgb(var(--shade) / 0%) 52%);
+  }
+
+  .still img {
+    --side: calc(240vmin * 1.02);
+    left: calc(50% + 6%);
+    top: 50%;
+  }
+
+  .beat {
+    align-items: center;
+    padding-bottom: var(--sticky-buy-bar);
+  }
+
+  .last {
+    padding-top: 35svh;
+  }
+
+  .beat h2,
+  .beat.last h2 {
+    font-size: clamp(72px, min(19vw, 30svh), 400px);
+  }
+
+  .beat.last p {
+    margin-top: 20px;
+  }
+
+  .last button {
+    margin-top: 26px;
+  }
+}
+
+/* A phone on its side. */
+@media (min-aspect-ratio: 1) and (max-height: 500px) {
+  .beat h2,
+  .beat.last h2 {
+    font-size: 22svh;
+  }
+
+  .list ul {
+    columns: 2;
+    column-gap: 24px;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .list button {
+    min-height: 36px;
+    padding: 2px 0;
+  }
+
+  .list button:hover {
+    text-decoration: underline;
+    text-underline-offset: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage canvas,
+  .list button {
+    transition: none;
+  }
+}

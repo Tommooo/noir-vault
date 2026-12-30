@@ -5,15 +5,9 @@
   padding: 48px var(--right) 72px var(--left);
 }
 
-.lost .bar {
-  max-width: 720px;
-  height: clamp(36px, 5vw, 64px);
-  --round: clamp(10px, 1.4vw, 18px);
-}
-
 .lost h1 {
-  margin-top: 32px;
-  font-size: clamp(30px, 5.6vw, 84px);
+  font-size: clamp(64px, 15vw, 240px);
+  line-height: 0.84;
 }
 
 .lost p {

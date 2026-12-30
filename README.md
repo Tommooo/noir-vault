@@ -1,6 +1,6 @@
 # NOIR VAULT
 
-Millionaire Loading: a framed art print of a loading bar filled to 63% with cash, in 20 mm matte-black wood.
+Full Disclosure: a framed art print of a locked vault full of cash, coloured the way an airport scanner would see it, in 20 mm matte-black wood. The artwork is drawn in 3D; it is not a real X-ray, and the site must never say it is.
 
 Sizes: Small A4 (21 × 30 cm) £59, Large 50 × 70 cm £169. Large is the default. Framed to order with free tracked UK mainland delivery in 3–5 working days.
 
@@ -14,25 +14,25 @@ npm start
 
 Open [http://localhost:3000](http://localhost:3000). Development uses `npm run dev`. `npm start` needs a Unix shell; on Windows use `npx next start --port 3000`.
 
-Responsive AVIF and WebP files live in `public/images/stack/`. To rebuild them from the artwork next to this folder:
+Responsive AVIF and WebP files live in `public/images/xray/`. To rebuild them from the artwork next to this folder:
 
 ```bash
-node scripts/build-pictures.mjs          # everything, or name jobs: poster rooms sofa fronts shared wallpapers
-node scripts/build-preview.mjs           # link preview, taken from the running shop
+node scripts/build-pictures.mjs          # everything, or name jobs: poster rooms sofa fronts stills shared wallpapers
 python scripts/build-font.py             # the text typeface, cut to the letters used here
+node scripts/check-contrast.mjs          # measures the words over the live X-ray, from real pixels
 ```
 
 ## The shop page
 
-The site copies the poster: off-white paper, thick black outlines, heavy wide lettering, and red only where you buy. The print on its dark wall sits beside the order. Below that: the poster's bar filling with cash, a bedroom, what turns up at the door, both sizes over one sofa, questions, and a bar that only an order fills.
+The page opens on the X-ray itself, drawn live. Scrolling flies round it: locked, loaded, declared (a list of what is inside; tap one to go to it), then framed on a wall. Below that: a bedroom, what turns up at the door, both sizes over one sofa, questions, and a last chance to order. Scanners colour paper orange and metal blue, so the money is orange, and so is anything you buy with.
 
-- The poster is drawn by `../artwork/stack/poster.py` as shapes, so it prints sharp at any size. The same script writes `src/components/stack-art.json`, the bar that `Stack.tsx` fills. The rooms come from `../artwork/stack/rooms.sh`.
-- `Stack.tsx` drops the cash in once, the first time it is scrolled to. With Reduce Motion or no JavaScript the bar is simply full.
+- `src/lib/vault/` is the X-ray. `shapes.ts` and `scene.ts` model the vault, `worker.ts` builds it off the main thread, `xray.ts` draws it, and `journey.ts` holds the camera stops and the list of contents.
+- `src/components/Vault.tsx` runs the ride. It only draws while something moves or a clock ticks, and stops when scrolled away. A slow graphics chip gets fewer dots, not fewer frames. Without WebGL the still picture stays; with Reduce Motion the camera cuts between stops.
+- The poster is the same model, drawn bigger: `node art.cjs <long edge in pixels>` in `../artwork/quiet`. The rooms come from `rooms.sh` there.
 - Restart the shop after adding pictures: Next.js only serves files that were there when it started.
-- `LoadBar.tsx` is a small bar. It stops at 63%, except when someone buys.
 - Colours are at the top of `globals.css`; `.night` turns them round for a dark section.
 - All lettering is Mona Sans, cut down. Its licence is in `src/fonts`.
-- No longer used, and safe to remove: `Dive.tsx`, `TurnView.tsx`, `film.ts`, `flight.ts`, `flight-data.json`, `michroma.woff2` and `public/images/real`.
+- No longer used, and safe to remove: `scripts/build-preview.mjs` (the link preview now comes from `build-pictures.mjs shared`), `LoadBar.tsx`, `Stack.tsx`, `stack-art.json`, `Dive.tsx`, `TurnView.tsx`, `film.ts`, `flight.ts`, `flight-data.json`, `michroma.woff2`, and the picture folders `craft`, `ml`, `real`, `stack`, `turn` and `v5`. Keep `liquid`: the wall page uses its sofa and wall.
 - `src/components/WallView.tsx` opens the phone's camera and shows the print on the visitor's wall at true size. Its files in `public/wall` come from `../artwork/ml/wall_view.py`.
 - `SELLER_NAME` and `SELLER_ADDRESS` fill in Contact, Terms and the order email. Set them before the shop sells. They are read when the site is built.
 
@@ -70,8 +70,8 @@ Playwright starts the production server and runs the storefront checks on WebKit
 
 Copy `.env.example` to `.env.local` and set `STRIPE_SECRET_KEY`.
 
-`POST /api/checkout` accepts `{ "items": [{ "artworkId", "size", "finish", "quantity" }] }`, looks up the print, size, and finish on the server, prices in GBP pence, and returns `{ "url" }` for Stripe Checkout. Sizes are `a4` and `50x70`. If `size` is omitted, checkout defaults to 50×70 cm. SKUs are `NV-liquid-assets-a4-matte-black` and `NV-liquid-assets-50x70-matte-black`.
+`POST /api/checkout` accepts `{ "items": [{ "artworkId", "size", "finish", "quantity" }] }`, looks up the print, size, and finish on the server, prices in GBP pence, and returns `{ "url" }` for Stripe Checkout. Sizes are `a4` and `50x70`. If `size` is omitted, checkout defaults to 50×70 cm. SKUs are `NV-full-disclosure-a4-matte-black` and `NV-full-disclosure-50x70-matte-black`.
 
-Without the key, checkout returns 503 and the bag explains that Stripe is not configured. `sk_test_` and `rk_test_` keys are reported as Stripe test mode. `sk_live_` and `rk_live_` keys are reported as live mode. Checkout Sessions disable Adaptive Pricing so totals stay in GBP, and line items include the Liquid Assets artwork image. `GET /api/health` returns `{ "ok": true }` for Render health checks.
+Without the key, checkout returns 503 and the bag explains that Stripe is not configured. `sk_test_` and `rk_test_` keys are reported as Stripe test mode. `sk_live_` and `rk_live_` keys are reported as live mode. Checkout Sessions disable Adaptive Pricing so totals stay in GBP, and line items include the Full Disclosure artwork image. `GET /api/health` returns `{ "ok": true }` for Render health checks.
 
 Customer order confirmation does not expose a fulfilment CSV. Internal workshop export helpers, if used, stay off the public storefront.

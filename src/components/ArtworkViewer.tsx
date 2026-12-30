@@ -84,11 +84,11 @@ export default function ArtworkViewer() {
       <button
         ref={trigger}
         type="button"
-        aria-label="Enlarge artwork"
         aria-haspopup="dialog"
-        className={styles.expand}
+        className="quiet-btn"
         onClick={openViewer}
       >
+        Look closer
       </button>
       <dialog
         ref={dialog}

@@ -5,16 +5,16 @@
 }
 
 .questions h2 {
-  font-size: clamp(34px, 4.4vw, 72px);
+  font-size: clamp(52px, 7.4vw, 124px);
 }
 
 .list {
   interpolate-size: allow-keywords;
-  border-bottom: var(--thick) solid var(--ink);
+  border-bottom: 1px solid var(--line);
 }
 
 .list details {
-  border-top: var(--thick) solid var(--ink);
+  border-top: 1px solid var(--line);
 }
 
 /* Slides open where the browser can, and simply opens where it can't. */

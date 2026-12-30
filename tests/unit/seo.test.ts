@@ -8,30 +8,30 @@ import { CANONICAL_SITE_URL, canonicalUrl, isSearchIndexable, OLD_SITE_URL, shop
 const root = path.resolve(__dirname, "../..");
 
 describe("hero poster variants", () => {
-  it("exposes four WebP files for the LCP poster", () => {
+  it("exposes four WebP files of the poster, and a light first picture", () => {
     expect(HERO_POSTER_WIDTHS).toEqual([640, 800, 960, 1280]);
     expect(IMAGE_WIDTHS).toContain(960);
     expect(heroPosterSrcSet()).toBe(
-      "/images/stack/millionaire-loading-640.webp 640w, /images/stack/millionaire-loading-800.webp 800w, /images/stack/millionaire-loading-960.webp 960w, /images/stack/millionaire-loading-1280.webp 1280w",
+      "/images/xray/full-disclosure-640.webp 640w, /images/xray/full-disclosure-800.webp 800w, /images/xray/full-disclosure-960.webp 960w, /images/xray/full-disclosure-1280.webp 1280w",
     );
-    expect(artworkSrcSet("millionaire-loading", "webp")).toContain("millionaire-loading-960.webp 960w");
-    expect(artworkSrcSet("millionaire-loading", "avif")).toContain("millionaire-loading-960.avif 960w");
+    expect(artworkSrcSet("full-disclosure", "webp")).toContain("full-disclosure-960.webp 960w");
+    expect(artworkSrcSet("full-disclosure", "avif")).toContain("full-disclosure-960.avif 960w");
 
     for (const width of HERO_POSTER_WIDTHS) {
-      const file = path.join(root, `public/images/stack/millionaire-loading-${width}.webp`);
+      const file = path.join(root, `public/images/xray/full-disclosure-${width}.webp`);
       expect(existsSync(file), file).toBe(true);
     }
 
-    const poster1280 = statSync(path.join(root, "public/images/stack/millionaire-loading-1280.webp")).size;
-    const poster960 = statSync(path.join(root, "public/images/stack/millionaire-loading-960.webp")).size;
-    const poster640 = statSync(path.join(root, "public/images/stack/millionaire-loading-640.webp")).size;
+    const poster1280 = statSync(path.join(root, "public/images/xray/full-disclosure-1280.webp")).size;
+    const poster960 = statSync(path.join(root, "public/images/xray/full-disclosure-960.webp")).size;
+    const poster640 = statSync(path.join(root, "public/images/xray/full-disclosure-640.webp")).size;
     // WebP is only the spare for old browsers.
-    expect(poster1280).toBeLessThan(80_000);
+    expect(poster1280).toBeLessThan(220_000);
     expect(poster960).toBeLessThan(poster1280);
     expect(poster640).toBeLessThan(poster960);
-    // These are the ones a modern iPhone loads first.
-    expect(statSync(path.join(root, "public/images/stack/millionaire-loading-800.avif")).size).toBeLessThan(40_000);
-    expect(statSync(path.join(root, "public/images/stack/millionaire-loading-960.avif")).size).toBeLessThan(50_000);
+    // These are the ones a phone or a computer shows first, before the live X-ray is ready.
+    expect(statSync(path.join(root, "public/images/xray/front-1000.avif")).size).toBeLessThan(45_000);
+    expect(statSync(path.join(root, "public/images/xray/front-2000.avif")).size).toBeLessThan(100_000);
   });
 });
 
@@ -65,12 +65,12 @@ describe("moving to a real domain", () => {
 });
 
 describe("product JSON-LD", () => {
-  it("describes Millionaire Loading with two GBP offers, shipping, and returns", () => {
+  it("describes Full Disclosure with two GBP offers, shipping, and returns", () => {
     const schema = productJsonLd();
     expect(schema["@type"]).toBe("Product");
-    expect(schema.name).toBe("Millionaire Loading");
+    expect(schema.name).toBe("Full Disclosure");
     expect(schema.brand).toEqual({ "@type": "Brand", name: "Noir Vault" });
-    expect(schema.image[0]).toBe("https://noir-vault-cemc.onrender.com/images/stack/millionaire-loading-1280.webp");
+    expect(schema.image[0]).toBe("https://noir-vault-cemc.onrender.com/images/xray/full-disclosure-1280.webp");
     for (const image of schema.image) expect(existsSync(path.join(root, "public", new URL(image).pathname)), image).toBe(true);
     expect(schema.offers).toHaveLength(2);
     expect(schema.offers.map((offer) => [offer.name, offer.price, offer.priceCurrency, offer.availability])).toEqual([

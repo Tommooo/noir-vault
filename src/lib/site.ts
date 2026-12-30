@@ -1,7 +1,7 @@
 export const SITE_NAME = "Noir Vault";
-export const SITE_TITLE = "Millionaire Loading, framed money art print — Noir Vault";
+export const SITE_TITLE = "Full Disclosure, X-ray vault art print, framed — Noir Vault";
 export const SITE_DESCRIPTION =
-  "Millionaire Loading, a framed art print of a loading bar filled to 63% with cash. Black wood frame. Small A4 £59 or Large 50 × 70 cm £169, with free UK mainland delivery.";
+  "A locked vault, drawn like an airport X-ray: rolls of cash, gold bars, a passport and a watch. Framed in black wood. Small A4 £59, Large 50 × 70 cm £169, free UK mainland delivery.";
 export const PROVENANCE = "Framed to order in the UK. Free tracked UK mainland delivery.";
 export const DELIVERY_DAYS = { min: 3, max: 5 } as const;
 export const DELIVERY_TIME = `${DELIVERY_DAYS.min}–${DELIVERY_DAYS.max} working days`;

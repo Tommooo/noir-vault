@@ -23,7 +23,7 @@ const SESSION = {
   metadata: { order_id: "NV-204518" }, amount_subtotal: 16900, amount_total: 16900, shipping_cost: { amount_total: 0 },
   customer_details: { email: "sam@example.com", name: "Sam Carter", phone: "+447700900123" },
   collected_information: { shipping_details: { name: "Sam <b>Carter</b>", address: { line1: "14 Mill Lane", city: "Leeds", postal_code: "LS1 4AB", country: "GB" } } },
-  line_items: { data: [{ quantity: 1, price: { unit_amount: 16900, product: { name: "Millionaire Loading", metadata: { artwork_id: "millionaire-loading", size_id: "50x70", finish_id: "matte-black", artwork_title: "Millionaire Loading" } } } }] },
+  line_items: { data: [{ quantity: 1, price: { unit_amount: 16900, product: { name: "Full Disclosure", metadata: { artwork_id: "full-disclosure", size_id: "50x70", finish_id: "matte-black", artwork_title: "Full Disclosure" } } } }] },
 };
 const SECRET = "whsec_test";
 const send = vi.fn();
@@ -61,7 +61,7 @@ it("emails the buyer and the shop once an order is paid", async () => {
   const shop = sent.find((email) => email.to[0] === "thomas@shop.test");
   expect(sent).toHaveLength(2);
   expect(buyer).toMatchObject({ key: "cs_test_1-buyer", subject: "It’s yours: order NV-204518" });
-  expect(buyer.text).toContain("1 × Millionaire Loading, Large 50 × 70 cm, framed in matte black: £169");
+  expect(buyer.text).toContain("1 × Full Disclosure, Large 50 × 70 cm, framed in matte black: £169");
   expect(buyer.text).toContain("Expect it by Mon 8 Feb");
   expect(buyer.html).not.toContain("<b>Carter");
   expect(`${buyer.text}${buyer.html}`).not.toMatch(/eframe/i);
@@ -102,7 +102,7 @@ const ask = (order: string, email: string, from = `10.0.0.${++visitor}`) =>
   track(new Request("https://shop.test/api/orders/track", { method: "POST", body: JSON.stringify({ order, email }), headers: { "x-forwarded-for": from } }));
 
 it("shows an order only to someone who knows its number and email", async () => {
-  const payment = { id: "pi_1", created: SESSION.created, metadata: { items: "Millionaire Loading Large × 1", tracking: "" }, latest_charge: { refunded: false } };
+  const payment = { id: "pi_1", created: SESSION.created, metadata: { items: "Full Disclosure Large × 1", tracking: "" }, latest_charge: { refunded: false } };
   stripe.search.mockResolvedValue({ data: [payment] });
   stripe.list.mockResolvedValue({ data: [SESSION] });
   expect(await (await ask("nv-204518", " SAM@example.com ")).json()).toMatchObject({ state: "framing", due: "Mon 8 Feb", trackingUrl: null });

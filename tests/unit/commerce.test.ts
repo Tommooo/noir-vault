@@ -24,13 +24,13 @@ describe("stripe mode", () => {
 });
 
 describe("single product", () => {
-  it("offers Millionaire Loading in A4 and 50 × 70 cm only", () => {
-    expect(PRODUCT.slug).toBe("millionaire-loading");
-    expect(isSizeAvailable("millionaire-loading", "a4")).toBe(true);
-    expect(isSizeAvailable("millionaire-loading", "50x70")).toBe(true);
-    expect(isSizeAvailable("millionaire-loading", "A3")).toBe(false);
-    expect(isSizeAvailable("millionaire-loading", "A2")).toBe(false);
-    expect(isSizeAvailable("millionaire-loading", "A1")).toBe(false);
+  it("offers Full Disclosure in A4 and 50 × 70 cm only", () => {
+    expect(PRODUCT.slug).toBe("full-disclosure");
+    expect(isSizeAvailable("full-disclosure", "a4")).toBe(true);
+    expect(isSizeAvailable("full-disclosure", "50x70")).toBe(true);
+    expect(isSizeAvailable("full-disclosure", "A3")).toBe(false);
+    expect(isSizeAvailable("full-disclosure", "A2")).toBe(false);
+    expect(isSizeAvailable("full-disclosure", "A1")).toBe(false);
     expect(isSizeAvailable("fog-study-toronto-dominion", "50x70")).toBe(false);
   });
 });
@@ -47,32 +47,32 @@ describe("bag restore", () => {
   it("keeps A4 and 50 × 70 lines and drops retired sizes and editions", () => {
     const lines = restoreBag(
       JSON.stringify([
-        { artworkId: "millionaire-loading", size: "A4", quantity: 1 },
-        { artworkId: "millionaire-loading", size: "50x70", quantity: 1 },
-        { artworkId: "millionaire-loading", size: "A3", quantity: 1 },
+        { artworkId: "full-disclosure", size: "A4", quantity: 1 },
+        { artworkId: "full-disclosure", size: "50x70", quantity: 1 },
+        { artworkId: "full-disclosure", size: "A3", quantity: 1 },
         { artworkId: "fog-study-toronto-dominion", size: "A3", quantity: 1 },
       ]),
     );
     expect(lines).toEqual([
-      { artworkId: "millionaire-loading", size: "a4", finish: "matte-black", quantity: 1 },
-      { artworkId: "millionaire-loading", size: "50x70", finish: "matte-black", quantity: 1 },
+      { artworkId: "full-disclosure", size: "a4", finish: "matte-black", quantity: 1 },
+      { artworkId: "full-disclosure", size: "50x70", finish: "matte-black", quantity: 1 },
     ]);
   });
 
   it("does not add unknown finishes", () => {
     const next = addBagLine(
-      [{ artworkId: "millionaire-loading", size: "50x70", finish: "matte-black", quantity: 1 }],
-      { artworkId: "millionaire-loading", size: "50x70", finish: "natural-oak" as "matte-black", quantity: 1 },
+      [{ artworkId: "full-disclosure", size: "50x70", finish: "matte-black", quantity: 1 }],
+      { artworkId: "full-disclosure", size: "50x70", finish: "natural-oak" as "matte-black", quantity: 1 },
     );
     expect(next).toHaveLength(1);
-    expect(lineKey(next[0])).toBe("millionaire-loading:50x70:matte-black");
+    expect(lineKey(next[0])).toBe("full-disclosure:50x70:matte-black");
   });
 });
 
 describe("checkout payload", () => {
   it("defaults to 50 × 70 cm, prices both sizes server-side, and maps SKUs", () => {
     const blocked = normalizeCheckoutItems([
-      { artworkId: "millionaire-loading", size: "A2", finish: "matte-black", quantity: 1 },
+      { artworkId: "full-disclosure", size: "A2", finish: "matte-black", quantity: 1 },
     ]);
     expect(blocked.ok).toBe(false);
 
@@ -82,8 +82,8 @@ describe("checkout payload", () => {
     expect(retired.ok).toBe(false);
 
     const built = normalizeCheckoutItems([
-      { artworkId: "millionaire-loading", finish: "matte-black", quantity: 1, lighting: "led" },
-      { artworkId: "millionaire-loading", size: "A4", finish: "matte-black", quantity: 1 },
+      { artworkId: "full-disclosure", finish: "matte-black", quantity: 1, lighting: "led" },
+      { artworkId: "full-disclosure", size: "A4", finish: "matte-black", quantity: 1 },
     ]);
     expect(built.ok).toBe(true);
     if (!built.ok) return;
@@ -95,11 +95,11 @@ describe("checkout payload", () => {
     expect(built.quote.shippingPence).toBe(0);
     const items = stripeLineItems(built.quote);
     expect(items.map((item) => item.price_data.product_data.metadata.sku)).toEqual([
-      skuFor("millionaire-loading", "50x70", "matte-black"),
-      skuFor("millionaire-loading", "a4", "matte-black"),
+      skuFor("full-disclosure", "50x70", "matte-black"),
+      skuFor("full-disclosure", "a4", "matte-black"),
     ]);
-    expect(skuFor("millionaire-loading", "a4", "matte-black")).toBe("NV-millionaire-loading-a4-matte-black");
-    expect(skuFor("millionaire-loading", "50x70", "matte-black")).toBe("NV-millionaire-loading-50x70-matte-black");
+    expect(skuFor("full-disclosure", "a4", "matte-black")).toBe("NV-full-disclosure-a4-matte-black");
+    expect(skuFor("full-disclosure", "50x70", "matte-black")).toBe("NV-full-disclosure-50x70-matte-black");
     const payload = JSON.stringify(items);
     expect(payload).not.toMatch(/led|lighting/i);
     expect(payload.toLowerCase()).not.toContain("eframe");
@@ -107,7 +107,7 @@ describe("checkout payload", () => {
 
   it("keeps free UK delivery on a single A4 print", () => {
     const built = normalizeCheckoutItems([
-      { artworkId: "millionaire-loading", size: "a4", finish: "matte-black", quantity: 1 },
+      { artworkId: "full-disclosure", size: "a4", finish: "matte-black", quantity: 1 },
     ]);
     expect(built.ok).toBe(true);
     if (!built.ok) return;
@@ -127,10 +127,10 @@ describe("fulfilment CSV helper", () => {
       totalPence: 22800,
       lines: [
         {
-          slug: "millionaire-loading",
+          slug: "full-disclosure",
           sizeId: "50x70",
           finishId: "matte-black",
-          name: "Millionaire Loading",
+          name: "Full Disclosure",
           sizeLabel: "50×70",
           finishLabel: "Matte Black",
           widthMm: 500,
@@ -140,10 +140,10 @@ describe("fulfilment CSV helper", () => {
           linePence: 16900,
         },
         {
-          slug: "millionaire-loading",
+          slug: "full-disclosure",
           sizeId: "a4",
           finishId: "matte-black",
-          name: "Millionaire Loading",
+          name: "Full Disclosure",
           sizeLabel: "A4",
           finishLabel: "Matte Black",
           widthMm: 210,
@@ -154,8 +154,8 @@ describe("fulfilment CSV helper", () => {
         },
       ],
     });
-    expect(csv).toContain("NV-millionaire-loading-50x70-matte-black");
-    expect(csv).toContain("NV-millionaire-loading-a4-matte-black");
+    expect(csv).toContain("NV-full-disclosure-50x70-matte-black");
+    expect(csv).toContain("NV-full-disclosure-a4-matte-black");
     expect(csv).toContain("Matte black wood gallery moulding");
     expect(csv.toLowerCase()).not.toContain("led");
     expect(csv.toLowerCase()).not.toContain("lighting");

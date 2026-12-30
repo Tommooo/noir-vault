@@ -15,21 +15,21 @@ export function GET() {
     const fields = {
       id: skuFor(PRODUCT.slug, size.id, DEFAULT_FINISH_ID),
       item_group_id: PRODUCT.slug,
-      title: `${PRODUCT.name} framed art print, loading bar and cash, ${dimensions}`,
-      description: `A framed art print of a tall loading bar filled to 63% with banded cash, with one more strap falling in, in black, red and off-white. Archival pigment print on fine-art paper, ${dimensions}, in a 20 mm matte black wood frame behind clear acrylic. Framed to order in the UK.`,
+      title: `${PRODUCT.name} framed art print, X-ray of a vault full of cash, ${dimensions}`,
+      description: `A framed art print of a locked bank vault, drawn like an airport X-ray: rolls and stacks of cash in orange behind blue bolts and gears, on black. Archival pigment print on fine-art paper, ${dimensions}, in a 20 mm matte black wood frame behind clear acrylic. Framed to order in the UK.`,
       link: canonicalUrl(`/?size=${size.id}&from=google-shopping`),
-      image_link: canonicalUrl("/images/stack/order.jpg"),
+      image_link: canonicalUrl("/images/xray/order.jpg"),
       availability: "in_stock",
       price: `${(size.pricePence / 100).toFixed(2)} GBP`,
       brand: SITE_NAME,
       condition: "new",
       identifier_exists: "no",
       size: dimensions,
-      color: "Black/Red/White",
+      color: "Black/Orange/Blue",
       material: "Wood",
       google_product_category: "Home & Garden > Decor > Artwork > Posters, Prints, & Visual Artwork",
     };
-    const more = ["desk-1400.webp", "bed-1400.webp", "corner-1400.webp"].map((file) => `<g:additional_image_link>${esc(canonicalUrl(`/images/stack/${file}`))}</g:additional_image_link>`).join("");
+    const more = ["desk-1400.webp", "bed-1400.webp", "corner-1400.webp"].map((file) => `<g:additional_image_link>${esc(canonicalUrl(`/images/xray/${file}`))}</g:additional_image_link>`).join("");
     const tags = Object.entries(fields).map(([name, value]) => `<g:${name}>${esc(value)}</g:${name}>`);
     return `<item>${tags.join("")}${more}<g:shipping><g:country>GB</g:country><g:price>0.00 GBP</g:price></g:shipping></item>`;
   });

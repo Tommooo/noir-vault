@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 const axe = readFileSync(createRequire(__filename).resolve("axe-core/axe.min.js"), "utf8");
 
@@ -20,7 +20,13 @@ test("every page passes the accessibility checker", async ({ page }) => {
     const problems = await page.evaluate(async () => {
       const checker = (window as unknown as { axe: { run: (options: object) => Promise<{ violations: { id: string; nodes: { target: string[] }[] }[] }> } }).axe;
       const { violations } = await checker.run({ runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] });
-      return violations.map((v) => `${v.id}: ${v.nodes.map((node) => node.target.join(" ")).join(", ")}`);
+      // It can't see the drawn picture behind the words of the ride, so it calls them white on white. Their contrast is
+      // measured from real pixels by scripts/check-contrast.mjs instead.
+      const ride = (rule: string, target: string[]) => rule === "color-contrast" && Boolean(document.querySelector(target.join(" "))?.closest("[data-beat]:not(:first-child)"));
+      return violations
+        .map((v) => ({ id: v.id, nodes: v.nodes.map((node) => node.target).filter((target) => !ride(v.id, target)) }))
+        .filter((v) => v.nodes.length)
+        .map((v) => `${v.id}: ${v.nodes.map((target) => target.join(" ")).join(", ")}`);
     });
     found.push(...problems.map((problem) => `${path} ${problem}`));
   }
@@ -41,28 +47,49 @@ test("the first screen stays under its weight limit", async ({ browser, browserN
   await context.close();
 });
 
-test("the cash drops into the bar once, and stays there", async ({ page }) => {
+/** How far down the page each stop of the ride is. */
+const stopAt = (page: Page, i: number) =>
+  page.evaluate((n) => {
+    const box = document.querySelectorAll("[data-beat]")[n].getBoundingClientRect();
+    scrollTo({ top: scrollY + box.top + box.height / 2 - innerHeight / 2, behavior: "instant" });
+  }, i);
+
+test("the vault opens on the way down, and its contents can be picked out", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
-  const bar = page.getByTestId("stack");
-  await expect(bar).toHaveAttribute("data-state", "empty");
-  await bar.evaluate((node) => node.scrollIntoView({ block: "center", behavior: "instant" }));
-  await expect(bar).toHaveAttribute("data-state", "filling");
-  await expect.poll(() => bar.evaluate((node) => node.getAnimations({ subtree: true }).filter((one) => one.playState === "running").length)).toBe(0);
-  await expect(bar.locator("g[style]").first()).toBeVisible();
-  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
-  await expect(bar).toHaveAttribute("data-state", "filling");
+  for (const [i, name] of ["Locked", "Loaded", "Declared", "Framed"].entries()) {
+    await stopAt(page, i + 1);
+    await expect(page.getByRole("heading", { name })).toBeInViewport({ ratio: 1 });
+  }
+  await stopAt(page, 3);
+  const watch = page.getByRole("button", { name: "1 watch, still going" });
+  await expect(watch).toBeInViewport({ ratio: 1 });
+  await watch.click();
+  await expect(watch).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "10 gold bars" }).click();
+  await expect(watch).toHaveAttribute("aria-pressed", "false");
+  // Scrolling on puts everything back.
+  await stopAt(page, 4);
+  await expect(page.getByRole("button", { name: "10 gold bars" })).toHaveAttribute("aria-pressed", "false");
+  expect(errors).toEqual([]);
 });
 
-test("asking for less movement shows the bar already filled", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
+test("a browser that can't draw the X-ray keeps the picture and the words", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = () => null;
+  });
   await page.goto("/");
-  const bar = page.getByTestId("stack");
-  await bar.scrollIntoViewIfNeeded();
-  await expect(bar).not.toHaveAttribute("data-state", /.*/);
-  await expect(bar.locator("g[style]")).toHaveCount(9);
+  await expect.poll(() => page.locator("[data-beat]").first().locator("xpath=../..").locator("picture img").first().evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  await stopAt(page, 4);
+  await expect(page.getByRole("heading", { name: "Framed" })).toBeInViewport({ ratio: 1 });
+  await expect(page.locator("canvas")).not.toHaveAttribute("data-live", "true");
+  expect(errors).toEqual([]);
 });
 
-test("nothing keeps running while the page is still", async ({ page }) => {
+test("nothing keeps running once the vault is out of sight", async ({ page }) => {
   await page.addInitScript(() => {
     const ask = window.requestAnimationFrame.bind(window);
     Object.assign(window, { asked: 0 });
@@ -72,7 +99,7 @@ test("nothing keeps running while the page is still", async ({ page }) => {
     };
   });
   await page.goto("/");
-  await page.getByTestId("stack").scrollIntoViewIfNeeded();
+  await page.locator("#questions").scrollIntoViewIfNeeded();
   const asked = () => page.evaluate(() => (window as unknown as { asked: number }).asked);
   await expect
     .poll(async () => {
@@ -93,7 +120,7 @@ test("the print can be tried on a paint colour and a photo, then bought", async 
   await page.getByRole("button", { name: /Small A4/ }).click();
   await expect.poll(async () => (await print.boundingBox())!.width).toBeLessThan(large * 0.6);
 
-  await page.getByTestId("wall-photo").setInputFiles("public/images/stack/bed-800.webp");
+  await page.getByTestId("wall-photo").setInputFiles("public/images/xray/bed-800.webp");
   await expect(page.getByTestId("wall-stage")).toHaveAttribute("data-photo", "true");
   const before = (await print.boundingBox())!.x;
   await print.focus();
@@ -116,7 +143,7 @@ test("tracking an order says what to do when it can't be found", async ({ page }
 test("a page that doesn't exist says so and leads back to the print", async ({ page }) => {
   const response = await page.goto("/no-such-page");
   expect(response?.status()).toBe(404);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("This one won’t load");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("This vault is empty");
   await page.locator("main").getByRole("link").click();
   await expect(page).toHaveURL(/\/$/);
 });
@@ -124,7 +151,7 @@ test("a page that doesn't exist says so and leads back to the print", async ({ p
 test("the product feed and downloads are there", async ({ page }) => {
   const feed = await page.request.get("/feed.xml");
   expect(await feed.text()).toContain("169.00 GBP");
-  for (const file of ["/downloads/millionaire-loading-phone.jpg", "/downloads/millionaire-loading-computer.jpg", "/images/stack/order.jpg", "/images/stack/og.jpg"]) {
+  for (const file of ["/downloads/full-disclosure-phone.jpg", "/downloads/full-disclosure-computer.jpg", "/images/xray/order.jpg", "/images/xray/og.jpg"]) {
     expect((await page.request.get(file)).ok(), file).toBeTruthy();
   }
   // Without the email keys the sign-up stays off instead of losing people's addresses.

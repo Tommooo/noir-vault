@@ -57,7 +57,7 @@ export default function HangingPage() {
         <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>, and we’ll repair, replace or refund it.
       </p>
       <Link className="cta" href="/">
-        See Millionaire Loading
+        See Full Disclosure
       </Link>
     </GuidePage>
   );

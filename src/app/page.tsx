@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function Home() {
   return (
-    <main id="main" tabIndex={-1}>
+    <main id="main" className="home" tabIndex={-1}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: productJsonLdScript() }} />
       <ProductShowcase questions={<Questions />} phoneCode={<PhoneCode path="/?from=code#size-guide" />} />
     </main>

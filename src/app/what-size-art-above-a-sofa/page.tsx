@@ -82,7 +82,7 @@ export default function SofaGuidePage() {
         renders, with the print at its true size.
       </p>
       <Link className="cta" href="/">
-        See Millionaire Loading
+        See Full Disclosure
       </Link>
     </GuidePage>
   );

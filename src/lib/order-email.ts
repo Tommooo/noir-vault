@@ -43,16 +43,16 @@ export function buyerEmail(order: PaidOrder): Email {
   ].join("\n\n");
 
   const row = (left: string, right: string, strong = false) =>
-    `<tr><td style="padding:12px 0;border-top:1px solid #c3cabc;${strong ? "font-weight:600" : ""}">${left}</td><td style="padding:12px 0;border-top:1px solid #c3cabc;text-align:right;white-space:nowrap;${strong ? "font-weight:600" : ""}">${right}</td></tr>`;
-  const link = (href: string, label: string) => `<a href="${href}" style="color:#10211a">${label}</a>`;
+    `<tr><td style="padding:12px 0;border-top:1px solid #d5d8d3;${strong ? "font-weight:600" : ""}">${left}</td><td style="padding:12px 0;border-top:1px solid #d5d8d3;text-align:right;white-space:nowrap;${strong ? "font-weight:600" : ""}">${right}</td></tr>`;
+  const link = (href: string, label: string) => `<a href="${href}" style="color:#000000">${label}</a>`;
   const html = `<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Your order ${esc(order.id)}</title></head>
-<body style="margin:0;background:#e4e8dc;color:#10211a;font:17px/1.55 'Helvetica Neue',Arial,sans-serif">
+<body style="margin:0;background:#fbfbf7;color:#000000;font:17px/1.55 'Helvetica Neue',Arial,sans-serif">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 20px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;text-align:left"><tr><td>
 <p style="margin:0 0 28px;font-size:19px;font-weight:800;letter-spacing:-0.03em">Noir Vault</p>
 <h1 style="margin:0 0 20px;font-size:46px;line-height:1;letter-spacing:-0.045em">It’s yours.</h1>
 ${parts.map((part) => `<p style="margin:0 0 14px">${esc(part)}</p>`).join("\n")}
-<img src="${canonicalUrl("/images/stack/order.jpg")}" width="560" alt="Millionaire Loading in its matte black frame" style="display:block;width:100%;height:auto;margin:26px 0">
+<img src="${canonicalUrl("/images/xray/order.jpg")}" width="560" alt="Full Disclosure in its matte black frame" style="display:block;width:100%;height:auto;margin:26px 0">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
 ${order.lines.map((line) => row(esc(lineText(line)), formatGBP(line.linePence))).join("\n")}
 ${row("Tracked UK delivery", order.shippingPence ? formatGBP(order.shippingPence) : "Free")}
@@ -62,7 +62,7 @@ ${row("Total paid", formatGBP(order.totalPence), true)}
 <p style="margin:0 0 14px">${link(track, "Track your order")} &nbsp; ${link(hang, "How to hang it")}</p>
 <p style="margin:0 0 14px">You can change your mind for any reason until ${RETURN_DAYS} days after it arrives. ${link(canonicalUrl("/returns"), "How returns work")}</p>
 <p style="margin:0 0 28px">${damage}</p>
-<p style="margin:0;color:#4b5a51;font-size:15px">Noir Vault, ${esc(CONTACT_EMAIL)}${seller ? `<br>${esc(seller)}` : ""}</p>
+<p style="margin:0;color:#545a60;font-size:15px">Noir Vault, ${esc(CONTACT_EMAIL)}${seller ? `<br>${esc(seller)}` : ""}</p>
 </td></tr></table></td></tr></table></body></html>`;
   return { to: order.customer.email, subject: `It’s yours: order ${order.id}`, text, html };
 }

@@ -17,13 +17,13 @@ export type Artwork = {
 };
 
 export const PRODUCT = {
-  slug: "millionaire-loading",
-  name: "Millionaire Loading",
+  slug: "full-disclosure",
+  name: "Full Disclosure",
   medium: "Archival pigment print",
   orientation: "portrait",
   width: ART_WIDTH,
   height: ART_HEIGHT,
-  alt: "Millionaire Loading: a tall loading bar on off-white paper, filled to 63% with banded cash, and one more strap falling in. Heavy black lettering, red bands.",
+  alt: "Full Disclosure: a locked bank vault drawn like an X-ray on black. Behind blue bolts, gears and wheels, rolls and stacks of cash glow orange above gold bars, a passport and a wristwatch.",
   sizes: ["a4", "50x70"],
 } as const satisfies Artwork;
 
@@ -44,7 +44,7 @@ function fileWidth(width: number) {
 }
 
 export function artworkFile(slug: string, width: number, format: "avif" | "webp") {
-  return `/images/stack/${slug}-${fileWidth(width)}.${format}`;
+  return `/images/xray/${slug}-${fileWidth(width)}.${format}`;
 }
 
 export function artworkSrcSet(slug: string, format: "avif" | "webp") {
@@ -52,7 +52,7 @@ export function artworkSrcSet(slug: string, format: "avif" | "webp") {
 }
 
 export function heroPosterSrcSet() {
-  return HERO_POSTER_WIDTHS.map((width) => `/images/stack/${PRODUCT.slug}-${width}.webp ${width}w`).join(", ");
+  return HERO_POSTER_WIDTHS.map((width) => `/images/xray/${PRODUCT.slug}-${width}.webp ${width}w`).join(", ");
 }
 
 export function artworkSrc(slug: string, size: "full" | "sm" = "full") {

@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import LoadBar from "@/components/LoadBar";
 import { writeStoredBag } from "@/lib/bag";
 import { formatGBP } from "@/lib/pricing";
 import { CONTACT_EMAIL, DELIVERY_TIME } from "@/lib/site";
@@ -67,7 +66,7 @@ export function SuccessView() {
         <h1>No order here yet.</h1>
         <p>You’ll see your order on this page once you’ve paid.</p>
         <Link className="cta" href="/">
-          See Millionaire Loading
+          See Full Disclosure
         </Link>
       </main>
     );
@@ -75,9 +74,7 @@ export function SuccessView() {
 
   return (
     <main id="main" tabIndex={-1} className="confirm">
-      {/* The one place the bar ever fills. */}
-      <LoadBar value={paid ? 1 : 0.63} />
-      <h1>{paid ? "Loaded. It’s yours." : error ? "Order not loaded." : order ? "Payment not finished." : "Finding your order…"}</h1>
+      <h1>{paid ? "It’s yours." : error ? "We couldn’t open your order." : order ? "Payment not finished." : "Finding your order…"}</h1>
       {error && (
         <p role="alert">
           {error} Email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> and we’ll check it for you.
@@ -95,7 +92,7 @@ export function SuccessView() {
             {order.lines.map((line) => (
               <li key={`${line.name}-${line.sizeLabel}-${line.finishLabel ?? ""}`}>
                 <span className="confirm-print">
-                  <img src="/images/stack/front-sm.webp" alt="" width={72} height={99} />
+                  <img src="/images/xray/front-sm.webp" alt="" width={72} height={99} />
                 </span>
                 <span>
                   {line.name}
