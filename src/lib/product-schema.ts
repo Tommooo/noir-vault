@@ -1,11 +1,11 @@
 import { PRODUCT } from "@/lib/artworks";
 import { skuFor } from "@/lib/checkout";
 import { DEFAULT_FINISH_ID } from "@/lib/finishes";
-import { CANONICAL_SITE_URL, DELIVERY_DAYS, RETURN_DAYS, SITE_DESCRIPTION, SITE_NAME, canonicalUrl } from "@/lib/site";
+import { CANONICAL_SITE_URL, CONTACT_EMAIL, DELIVERY_DAYS, RETURN_DAYS, SITE_DESCRIPTION, SITE_NAME, canonicalUrl } from "@/lib/site";
 import { SIZES, formatDimensions } from "@/lib/sizes";
 
 /** The poster first, then the product photo and two rooms. */
-const PRODUCT_IMAGES = ["nice-try-1280.webp", "order.jpg", "desk-1400.webp", "sofa-large-1400.webp"].map(
+const PRODUCT_IMAGES = ["nice-try-1280.webp", "order.jpg", "desk-noir-1400.webp", "sofa-large-noir-1400.webp"].map(
   (file) => `${CANONICAL_SITE_URL}/images/nice/${file}`,
 );
 const RETURNS_URL = canonicalUrl("/returns");
@@ -78,6 +78,19 @@ export function productJsonLd() {
   };
 }
 
+/** The shop itself, so search engines can tie the name, the logo and the address together. */
+export function storeJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "OnlineStore",
+    name: SITE_NAME,
+    url: canonicalUrl("/"),
+    logo: canonicalUrl("/icon.png"),
+    email: CONTACT_EMAIL,
+    hasMerchantReturnPolicy: merchantReturnPolicy(),
+  };
+}
+
 export function productJsonLdScript() {
-  return JSON.stringify(productJsonLd()).replace(/</g, "\\u003c");
+  return JSON.stringify([productJsonLd(), storeJsonLd()]).replace(/</g, "\\u003c");
 }

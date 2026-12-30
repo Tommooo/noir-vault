@@ -28,10 +28,11 @@ const jobs = {
     for (const width of [640, 800, 960, 1280, 1636, 2500]) await both(open("art-lg.jpg").resize({ width, kernel: "lanczos3" }), `nice-try-${width}`, { avif: 44, webp: 60 });
   },
   async rooms() {
-    for (const [file, name] of [["desk-wide/050", "desk"], ["corner", "corner"]]) {
-      for (const width of [800, 1400, 2400]) await both(open(`out/${file}.png`).resize({ width, kernel: "lanczos3" }), `${name}-${width}`, { avif: 62, webp: 84, full: true });
+    // The renders after ../artwork/nice/grade_rooms.py has pulled them into black, bone and copper.
+    for (const name of ["desk-noir", "corner-noir"]) {
+      for (const width of [800, 1400, 2400]) await both(open(`out/${name}.png`).resize({ width, kernel: "lanczos3" }), `${name}-${width}`, { avif: 62, webp: 84, full: true });
     }
-    await both(open("out/desk-wide/050.png").extract({ left: 1010, top: 0, width: 1280, height: 1600 }).resize({ width: 1200 }), "desk-tall", { avif: 62, webp: 84, full: true });
+    await both(open("out/desk-noir.png").extract({ left: 1010, top: 0, width: 1280, height: 1600 }).resize({ width: 1200 }), "desk-noir-tall", { avif: 62, webp: 84, full: true });
   },
   /** The wall the live glass shrinks into. src/lib/glass/wall.ts says where the print hangs in each. */
   async wall() {
@@ -51,7 +52,7 @@ const jobs = {
   },
   /** Both sizes over the same sofa, wide for computers and cropped upright for phones. */
   async sofa() {
-    for (const name of ["sofa-large", "sofa-small"]) {
+    for (const name of ["sofa-large-noir", "sofa-small-noir"]) {
       for (const width of [1400, 2400]) await both(open(`out/${name}.png`).resize({ width, kernel: "lanczos3" }), `${name}-${width}`, { avif: 60, webp: 82, full: true });
       const { width, height } = await open(`out/${name}.png`).metadata();
       const across = Math.round((1.86 / 3.4) * width);

@@ -1,6 +1,8 @@
 import type { BagLine } from "@/lib/bag";
 import { visitSource } from "@/lib/steps";
 
+export const STRIPE_CHECKOUT = "https://checkout.stripe.com";
+
 export async function checkout(items: BagLine[]) {
   const response = await fetch("/api/checkout", {
     method: "POST",
@@ -23,7 +25,7 @@ export async function checkout(items: BagLine[]) {
     throw Error(data?.error || "Checkout unavailable. Your bag is saved. Please retry.");
   }
   const url = new URL(data.url);
-  if (url.origin !== "https://checkout.stripe.com") {
+  if (url.origin !== STRIPE_CHECKOUT) {
     throw Error("Checkout unavailable. Your bag is saved. Please retry.");
   }
   window.location.assign(url.href);

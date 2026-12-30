@@ -1,7 +1,7 @@
 .questions {
   display: grid;
   gap: clamp(36px, 6svh, 64px);
-  padding: clamp(80px, 11vw, 170px) var(--right) 0 var(--left);
+  padding: clamp(64px, 7vw, 120px) var(--right) 0 var(--left);
 }
 
 .questions h2 {
@@ -33,8 +33,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  min-height: 72px;
-  padding-block: 18px;
+  min-height: 64px;
+  padding-block: 14px;
   cursor: pointer;
   list-style: none;
   touch-action: manipulation;

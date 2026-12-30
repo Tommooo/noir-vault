@@ -57,7 +57,7 @@ test.describe("storefront", () => {
     await expect(large).toHaveAttribute("aria-pressed", "true");
     await expect(small).toHaveText("Small A4 £59");
     await expect(large).toHaveText("Large £169");
-    await expect(page.getByTestId("buy-dock")).toContainText("framed in matte black");
+    await expect(page.getByTestId("buy-dock")).toContainText("matte black wood frame");
     await expect(page.getByTestId("finish-matte-black")).toHaveCount(0);
     await expect(page.getByTestId("size-A3")).toHaveCount(0);
     for (const suffix of ["", "-final"]) {
@@ -145,8 +145,23 @@ test.describe("storefront", () => {
     await bag.getByRole("button", { name: /decrease/i }).press("Enter");
     await expect(bag).toContainText("£169");
     await bag.getByRole("button", { name: /remove/i }).press("Enter");
-    await bag.getByRole("button", { name: /continue shopping/i }).press("Enter");
+    await bag.getByRole("button", { name: /back to the print/i }).press("Enter");
     await expect(bag).toBeHidden();
+  });
+
+  test("a small print in the bag can be swapped for the large, without losing one already there", async ({ page }) => {
+    await openGallery(page);
+    await page.getByTestId("add-to-bag").click();
+    await page.getByRole("button", { name: "Close", exact: true }).click();
+    await page.getByTestId("size-a4").click();
+    await page.getByTestId("add-to-bag").click();
+    await expect(page.getByTestId("checkout-btn")).toHaveText("Pay £228");
+    await expect(page.getByTestId("go-large")).toHaveText("Go Large for £110 more");
+    await page.getByTestId("go-large").click();
+    await expect(page.getByTestId("go-large")).toHaveCount(0);
+    await expect(page.getByTestId("bag-drawer").getByRole("article")).toHaveCount(1);
+    await expect(page.getByTestId("checkout-btn")).toHaveText("Pay £338");
+    await expect(page.getByTestId("checkout-btn")).toBeFocused();
   });
 
   test("adding again at the very moment the bag closes still opens it", async ({ page }) => {
@@ -244,7 +259,7 @@ test.describe("storefront", () => {
     await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     await expect(sticky).toHaveAttribute("data-visible", "true");
     const bar = await sticky.boundingBox();
-    const title = await page.getByRole("heading", { name: "In the box" }).boundingBox();
+    const title = await page.getByRole("heading", { name: "What you get" }).boundingBox();
     // The bar is under it on a phone, and up in the menu bar on a computer.
     expect(title!.y + title!.height <= bar!.y || bar!.y + bar!.height <= title!.y).toBe(true);
     await expectStripeRedirect(page, "buy-now-sticky", "a4");
@@ -296,8 +311,10 @@ test.describe("storefront", () => {
 
   test("the full-screen artwork zooms and closes with Escape", async ({ page }) => {
     await openGallery(page);
-    await page.getByRole("button", { name: "Look closer" }).click();
+    await page.getByRole("button", { name: "Zoom in" }).click();
     const viewer = page.getByRole("dialog", { name: "Nice Try" });
+    // The whole poster is on screen before anyone zooms.
+    await expect(viewer.getByRole("button", { name: "Zoom in" })).toBeInViewport({ ratio: 0.99 });
     await expect(viewer).toBeVisible();
     await expect(viewer.locator("img")).toBeVisible();
     await viewer.getByRole("button", { name: "Zoom in" }).click();
@@ -327,9 +344,9 @@ test.describe("storefront", () => {
   test("questions open, close, and lead to the returns page", async ({ page }) => {
     await page.goto("/");
     const questions = page.getByTestId("questions");
-    await expect(questions.locator("details")).toHaveCount(6);
-    await expect(questions).toContainText("Allow 3–5 working days.");
-    const answer = questions.getByText("You have 14 days from delivery to cancel for any reason.");
+    await expect(questions.locator("details")).toHaveCount(8);
+    await expect(questions).toContainText("3–5 working days, framing included.");
+    const answer = questions.getByText("You have 14 days from delivery to cancel, for any reason.");
     await expect(answer).toBeHidden();
     await questions.getByText("What if I change my mind?").click();
     await expect(answer).toBeVisible();

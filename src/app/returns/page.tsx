@@ -1,10 +1,11 @@
 import LegalPage from "@/components/LegalPage";
+import { PRODUCT } from "@/lib/artworks";
 import { pageMetadata } from "@/lib/metadata";
 import { CONTACT_EMAIL, RETURN_DAYS } from "@/lib/site";
 
 export const metadata = pageMetadata({
   title: "Returns",
-  description: "14 days to change your mind, and cover for damaged or faulty Noir Vault prints.",
+  description: "14 days from delivery to send your Noir Vault print back, and what happens if it arrives damaged.",
   path: "/returns",
 });
 
@@ -48,8 +49,8 @@ export default function ReturnsPage() {
       <h2>Cancellation form</h2>
       <p>You don’t have to use this wording, but you can copy it into your email if it helps.</p>
       <blockquote>
-        To Noir Vault, {CONTACT_EMAIL}. I give notice that I cancel my contract of sale for the following goods: Millionaire
-        Loading framed print, [size]. Ordered on [date], received on [date]. [Your name], [your address], [today’s date].
+        To Noir Vault, {CONTACT_EMAIL}. I give notice that I cancel my contract of sale for the following goods: {PRODUCT.name}{" "}
+        framed print, [size]. Ordered on [date], received on [date]. [Your name], [your address], [today’s date].
       </blockquote>
     </LegalPage>
   );

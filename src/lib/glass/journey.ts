@@ -73,6 +73,6 @@ export function follow(now: Stop, speed: Stop, to: Stop, stiff: number, dt: numb
   return moving;
 }
 
-/** What he has to say about each hit you land. After the last one the glass is replaced. */
-export const REPLIES = ["Nice try.", "Two. Still smirking.", "Three. He’s seen worse.", "Four. Bless you.", "Five. That’s all this glass can take."] as const;
-export const NEW_GLASS = "New glass. Go again.";
+/** What the counter says after each hit you land. After the last one the glass is replaced. */
+export const REPLIES = ["4 shots left", "3 shots left", "2 shots left", "Last shot", "Still standing."] as const;
+export const NEW_GLASS = "Reloaded.";

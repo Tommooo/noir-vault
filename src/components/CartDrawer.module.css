@@ -89,10 +89,11 @@
 }
 
 .line img {
-  grid-row: span 3;
+  grid-row: 1 / span 5;
   width: 100%;
   height: auto;
-  border: 3px solid var(--ink);
+  border: 3px solid #15171a;
+  outline: 1px solid var(--line);
 }
 
 .line strong {
@@ -116,7 +117,8 @@
   opacity: 0.4;
 }
 
-.remove {
+.remove,
+.swap {
   min-height: 44px;
   padding: 0;
   color: var(--muted);
@@ -125,9 +127,16 @@
   text-underline-offset: 4px;
 }
 
+.swap {
+  justify-self: start;
+  color: var(--ink);
+  font-weight: 600;
+}
+
 .header button:active,
 .qty button:active,
-.remove:active {
+.remove:active,
+.swap:active {
   opacity: 0.6;
 }
 
@@ -158,6 +167,10 @@
 .summary button,
 .empty button {
   margin-top: 12px;
+}
+
+.summary button + p {
+  text-align: center;
 }
 
 @media (min-width: 800px) {

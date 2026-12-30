@@ -10,5 +10,5 @@ const never = () => () => {};
 export default function ArrivalDate() {
   // Pages are built once and served for weeks, so the date has to come from the visitor's own clock.
   const by = useSyncExternalStore(never, () => arrivalLabel(new Date()), () => "");
-  return <span data-testid="arrival">{by ? `by ${by}` : `in ${DELIVERY_TIME}`}</span>;
+  return <span data-testid="arrival" style={{ whiteSpace: "nowrap" }}>{by ? `by ${by}` : `in ${DELIVERY_TIME}`}</span>;
 }

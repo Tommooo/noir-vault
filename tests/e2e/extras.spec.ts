@@ -64,27 +64,42 @@ test("the glass leads down to the print on its wall, and opens it", async ({ pag
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
-  for (const [i, name] of ["It’s flat", "Not a blink", "Hang him up"].entries()) {
+  for (const [i, name] of ["One shot", "Stone cold", "Dead centre"].entries()) {
     await stopAt(page, i + 1);
     await expect(page.getByRole("heading", { name })).toBeInViewport({ ratio: 1 });
   }
-  await expect(page.getByRole("button", { name: "Look closer" })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("button", { name: "Zoom in" })).toBeInViewport({ ratio: 1 });
   expect(errors).toEqual([]);
+});
+
+test("the shade is only up while there are words to read over the glass", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("[data-state=live]")).toBeVisible({ timeout: 20000 });
+  const shade = () => page.getByTestId("shade").evaluate((node) => Number(getComputedStyle(node).opacity));
+  await expect.poll(shade).toBe(0);
+  await stopAt(page, 1);
+  await expect.poll(shade).toBeGreaterThan(0.95);
+  // Halfway between two stops the words are gone, so the picture has the screen to itself.
+  const from = await page.evaluate(() => scrollY);
+  await stopAt(page, 2);
+  await page.evaluate((top) => scrollTo({ top: (top + scrollY) / 2, behavior: "instant" }), from);
+  await expect.poll(shade).toBeLessThan(0.3);
 });
 
 // The WebKit runs here cannot open AVIF, so they also prove the glass works from the WebP copies.
 test("the glass can be hit, answers back, and gets replaced", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("[data-state=live]")).toBeVisible({ timeout: 20000 });
-  const hit = page.getByRole("button", { name: "Hit the glass" });
+  // After the last hit the same button swaps the glass.
+  const hit = page.getByRole("button", { name: /^(Hit the glass|New glass)$/ });
   await expect(hit).toBeVisible();
-  for (const words of ["Nice try.", "Two.", "Three.", "Four.", "Five.", "New glass."]) {
+  for (const words of ["4 shots left", "3 shots left", "2 shots left", "Last shot", "Still standing.", "Reloaded."]) {
     await hit.click();
     await expect(page.getByRole("status").filter({ hasText: words })).toBeVisible();
   }
   // The glass itself takes a tap too.
   await page.mouse.click(60, 260);
-  await expect(page.getByRole("status").filter({ hasText: "Nice try." })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "4 shots left" })).toBeVisible();
 });
 
 test("a browser that can't draw the glass keeps the picture and the words", async ({ page }) => {
@@ -100,7 +115,7 @@ test("a browser that can't draw the glass keeps the picture and the words", asyn
   await expect(page.getByRole("heading", { name: "Nice Try" }).first()).toHaveCSS("opacity", "1");
   await expect(page.getByRole("button", { name: "Hit the glass" })).toBeHidden();
   await stopAt(page, 3);
-  await expect(page.getByRole("heading", { name: "Hang him up" })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("heading", { name: "Dead centre" })).toBeInViewport({ ratio: 1 });
   expect(errors).toEqual([]);
 });
 

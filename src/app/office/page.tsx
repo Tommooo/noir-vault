@@ -8,7 +8,7 @@ import { getSize } from "@/lib/sizes";
 
 export const metadata = pageMetadata({
   title: "Framed art for offices",
-  description: "Nice Try for offices, studios and reception walls. Framed in the UK, delivered ready to hang. Ask about five or more.",
+  description: "Nice Try for offices, studios and receptions. A banknote portrait, framed in the UK and ready to hang. Ask about five or more.",
   path: "/office",
 });
 
@@ -19,16 +19,16 @@ const ORDER = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Office orde
 export default function OfficePage() {
   return (
     <GuidePage
-      title="For the wall behind the desk"
-      lead="A banknote portrait that took a bullet and didn’t blink. Put him where the hard meetings happen."
+      title="Behind the desk"
+      lead="Black frame, hard stare. He’ll be over your shoulder on every call."
       picture={
-        <Photo name="desk" width={2400} height={1600} sizes="100vw" alt="The Large print on a dark wall above a desk, with books and a black lamp" />
+        <Photo name="desk-noir" width={2400} height={1600} sizes="100vw" alt="The Large print on a dark wall above a desk, with books and a black lamp" />
       }
     >
       <h2>Where it works</h2>
       <p>
-        Behind a desk it shows up on every video call. In reception or a meeting room, the Large holds a wall by itself. It
-        sits behind clear acrylic in a black wood frame.
+        Behind a desk, in reception or in a meeting room, the Large holds a wall on its own. Black wood frame, clear acrylic
+        front.
       </p>
       <h2>One to four</h2>
       <p>
@@ -37,7 +37,7 @@ export default function OfficePage() {
       </p>
       <h2>Five or more</h2>
       <p>
-        Email us how many, which sizes, where they’re going and when you need them. We’ll reply with a price and a date.
+        Tell us how many, which sizes, where they’re going and when you need them. We’ll come back with a price and a date.
       </p>
       <a className="cta" href={ORDER}>
         Email about five or more

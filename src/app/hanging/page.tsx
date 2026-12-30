@@ -14,9 +14,9 @@ export default function HangingPage() {
   return (
     <GuidePage
       title="How to hang it"
-      lead="Ten minutes, a pencil, a tape measure and a level. The one in your phone is fine."
+      lead="Ten minutes, a pencil, a tape measure and the level on your phone."
       picture={
-        <Photo name="desk" tall width={2400} height={1600} sizes="100vw" alt="The Large print on a dark wall over a desk, under a black lamp" />
+        <Photo name="corner-noir" width={2400} height={1350} sizes="100vw" alt="A corner of the black frame against a concrete wall" />
       }
     >
       <h2>How high</h2>

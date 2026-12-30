@@ -83,7 +83,7 @@ export default function WallView({ sizeId, name, onBuy }: { sizeId: SizeId; name
       >
         See it on your wall
       </button>
-      <p>Opens your camera and shows the {name} at true size.</p>
+      <p>Opens your camera. Shows the {name} at true size.</p>
       {/* iPhones only open the camera view from a link with a picture in it. */}
       <a ref={link} rel="ar" href="#size-guide" hidden aria-hidden="true" tabIndex={-1}>
         <img alt="" />

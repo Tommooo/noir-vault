@@ -4,7 +4,7 @@ const srcSet = (name: string, format: "avif" | "webp", widths: readonly number[]
   widths.map((width) => `/images/nice/${name}-${width}.${format} ${width}w`).join(", ");
 
 /** The upright crops for phones, and their shapes, so the page keeps the right space for them while they load. */
-const TALL: Record<string, readonly [number, number]> = { desk: [1200, 1500], "sofa-large": [1100, 1390], "sofa-small": [1100, 1390] };
+const TALL: Record<string, readonly [number, number]> = { "desk-noir": [1200, 1500], "sofa-large-noir": [1100, 1390], "sofa-small-noir": [1100, 1390] };
 
 /** One of the site's photos. `tall` means there is a second, upright crop for phones. */
 export default function Photo({

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import LegalPage from "@/components/LegalPage";
 import { pageMetadata } from "@/lib/metadata";
 import { CONTACT_EMAIL, SELLER } from "@/lib/site";
@@ -12,12 +13,24 @@ export default function ContactPage() {
   return (
     <LegalPage title="Contact">
       <p>
-        For orders, shipping, damaged frames, or privacy requests, email{" "}
-        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+        Email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. We aim to reply within two UK working days. Include your order
+        number if you have one.
       </p>
-      <p>
-        Include your order number if you have one. We aim to reply within two UK working days.
-      </p>
+      <h2>Faster than email</h2>
+      <ul>
+        <li>
+          <Link href="/orders">Track an order</Link>
+        </li>
+        <li>
+          <Link href="/returns#damage">Report damage</Link>
+        </li>
+        <li>
+          <Link href="/returns">Send something back</Link>
+        </li>
+        <li>
+          <Link href="/#questions">Read the common questions</Link>
+        </li>
+      </ul>
       {SELLER.name && SELLER.address ? (
         <p>
           Noir Vault is run by {SELLER.name}, {SELLER.address}.

@@ -10,45 +10,44 @@ import { RETURN_DAYS } from "@/lib/site";
 import { getSize } from "@/lib/sizes";
 
 export const metadata = pageMetadata({
-  title: "A framed gift for someone with money on the mind",
-  description: "Give Nice Try, a framed art print of a banknote portrait that took a bullet and kept smirking. £59 or £169, already framed, with free UK mainland delivery.",
+  title: "Money art gifts, framed",
+  description: "Give Nice Try, a framed banknote portrait with a bullet stopped on the glass, all of it printed. £59 or £169, ready to hang, free UK mainland delivery.",
   path: "/gifts",
 });
 
 export default function GiftsPage() {
   return (
     <GuidePage
-      title="For someone with a plan"
-      lead="A new flat, a new business, or a friend who won’t stop talking about the plan. It arrives framed, so all they have to do is hang it."
+      title="A gift with nerve"
+      lead="New flat, new business, big birthday. It arrives framed, so all they do is hang it."
       picture={
-        <Photo name="desk" tall width={2400} height={1600} sizes="100vw" alt="The Large print on a dark wall over a desk, under a black lamp" />
+        <Photo name="desk-noir" tall width={2400} height={1600} sizes="100vw" alt="The Large print on a dark wall over a desk, under a black lamp" />
       }
     >
       <h2>Which size to give</h2>
       <p>
-        Give the Small A4 at {formatGBP(getSize("a4").pricePence)} if you don’t know their walls. It suits a shelf, a desk or a narrow
-        space. Give the Large at {formatGBP(getSize("50x70").pricePence)} when you know where it’s going.
+        Don’t know their walls? Go Small A4 at {formatGBP(getSize("a4").pricePence)}. It fits a shelf, a desk or a narrow space. Know
+        exactly where it’s going? Go Large at {formatGBP(getSize("50x70").pricePence)}.
       </p>
-      <h2>Sending it straight to them</h2>
+      <h2>Send it straight to them</h2>
       <p>
-        Put their address in at checkout and your own email. The receipt goes to you. We deliver to UK mainland addresses,
-        free.
+        Use their address and your email at checkout. The receipt goes to you. Delivery is free to the UK mainland.
       </p>
       <h2>Need it by a date?</h2>
       <p>
-        Order today and it should arrive <ArrivalDate />. <LastOrder /> If your date is tighter than that, <Link href="/contact">ask us</Link>{" "}
+        Order today and it should arrive <ArrivalDate />. <LastOrder /> Cutting it closer than that? <Link href="/contact">Ask us</Link>{" "}
         before you order.
       </p>
-      <h2>If they’d rather choose</h2>
+      <h2>If it’s not their thing</h2>
       <p>
-        You have {RETURN_DAYS} days from delivery to change your mind, so there’s time to find out.{" "}
+        You have {RETURN_DAYS} days from delivery to send it back.{" "}
         <Link href="/returns">How returns work</Link>
       </p>
       <Link className="cta" href="/">
         See Nice Try
       </Link>
       <p>
-        Hoping someone buys it for you? <ShareButton label="Send them the link" />
+        Want it yourself? <ShareButton label="Send them the link" />
       </p>
     </GuidePage>
   );

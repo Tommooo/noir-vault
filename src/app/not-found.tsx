@@ -9,7 +9,7 @@ export default function NotFound() {
     <main id="main" tabIndex={-1} className={styles.lost}>
       <div>
         <h1 className="cut">Nice try</h1>
-        <p>That page isn’t here. The link is old, or there’s a typo in the address.</p>
+        <p>Nothing here. The link is old, or there’s a typo in the address.</p>
         <Link className="cta" href="/">
           Back to the shop
         </Link>

@@ -1,13 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { preconnect } from "react-dom";
+import ArrivalDate from "@/components/ArrivalDate";
 import { artworkSrc, getArtwork } from "@/lib/artworks";
-import { lineKey, type BagLine } from "@/lib/bag";
+import { addBagLine, lineKey, type BagLine } from "@/lib/bag";
 import { getFinish } from "@/lib/finishes";
 import { formatGBP } from "@/lib/pricing";
-import { PROVENANCE } from "@/lib/site";
+import { RETURN_DAYS } from "@/lib/site";
 import { formatDimensions, getSize, MAX_QTY } from "@/lib/sizes";
-import { checkout, stripeStatus } from "@/lib/client-checkout";
+import { checkout, STRIPE_CHECKOUT, stripeStatus } from "@/lib/client-checkout";
 import { noteStep } from "@/lib/steps";
 import { useBag } from "@/components/BagProvider";
 import styles from "./CartDrawer.module.css";
@@ -24,6 +26,8 @@ export default function CartDrawer() {
     const node = dialog.current;
     if (!node) return;
     node.showModal();
+    // Paying is the next step from here, so Stripe's page gets a head start.
+    preconnect(STRIPE_CHECKOUT);
     return () => node.close();
   }, []);
 
@@ -57,6 +61,13 @@ export default function CartDrawer() {
         )
         .filter((line) => line.quantity > 0),
     );
+  }
+
+  function goLarge(target: BagLine) {
+    setError("");
+    update(addBagLine(lines.filter((line) => lineKey(line) !== lineKey(target)), { ...target, size: "50x70" }));
+    // The button that was pressed goes away, so the keyboard moves on to paying.
+    panel.current?.querySelector<HTMLElement>("[data-testid=checkout-btn]")?.focus();
   }
 
   async function startCheckout() {
@@ -125,8 +136,13 @@ export default function CartDrawer() {
               <p>
                 {size.name.replace(" · ", " ")}, {formatDimensions(size, artwork.orientation)}
                 <br />
-                {finish.label}
+                {finish.label} frame
               </p>
+              {line.size === "a4" ? (
+                <button type="button" className={styles.swap} data-testid="go-large" disabled={busy} onClick={() => goLarge(line)}>
+                  Go Large for {formatGBP((getSize("50x70").pricePence - size.pricePence) * line.quantity)} more
+                </button>
+              ) : null}
               <div className={styles.row}>
                 <div className={styles.qty}>
                   <button
@@ -163,21 +179,24 @@ export default function CartDrawer() {
 
         {lines.length === 0 ? (
           <div className={styles.empty}>
-            <p role="status">Nothing taken yet.</p>
+            <p role="status">Your bag is empty.</p>
             <button type="button" className="cta" onClick={close}>
-              Continue shopping
+              Back to the print
             </button>
           </div>
         ) : (
           <div className={styles.summary}>
             <div className={styles.row} aria-live="polite" aria-atomic="true">
-              Subtotal <strong>{formatGBP(goods)}</strong>
+              Total <strong>{formatGBP(goods)}</strong>
             </div>
-            <p>{PROVENANCE}</p>
+            <p>
+              Free tracked UK mainland delivery <ArrivalDate />. {RETURN_DAYS} days to return it.
+            </p>
             {error ? <p role="alert" className="alert">{error}</p> : modeNote && <p>{modeNote}</p>}
             <button type="button" className="cta" data-testid="checkout-btn" disabled={busy} onClick={startCheckout}>
-              {busy ? "Connecting…" : "Checkout with Stripe"}
+              {busy ? "Connecting…" : `Pay ${formatGBP(goods)}`}
             </button>
+            <p>Card, Apple Pay or Google Pay, through Stripe.</p>
           </div>
         )}
       </div>

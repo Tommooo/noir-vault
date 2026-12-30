@@ -4,7 +4,7 @@ import { useState } from "react";
 import { PRODUCT } from "@/lib/artworks";
 
 /** Opens the phone's own share sheet, or copies the link where there isn't one. */
-export default function ShareButton({ path = "/", label = "Send it to someone" }: { path?: string; label?: string }) {
+export default function ShareButton({ path = "/", label = "Share it" }: { path?: string; label?: string }) {
   const [said, setSaid] = useState("");
 
   async function share() {

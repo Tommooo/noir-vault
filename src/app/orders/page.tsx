@@ -13,10 +13,10 @@ export const metadata = pageMetadata({
 export default function OrdersPage() {
   return (
     <LegalPage title="Track an order">
-      <p>Your order number starts with NV and is on your confirmation page.</p>
+      <p>Your order number starts with NV. It’s on your confirmation page.</p>
       <OrderTracker />
       <p>
-        Can’t find it, or something’s wrong? <Link href="/contact">Contact us</Link>.
+        Can’t find it, or something’s wrong? <Link href="/contact">Get in touch</Link>.
       </p>
     </LegalPage>
   );

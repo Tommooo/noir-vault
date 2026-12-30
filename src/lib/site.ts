@@ -1,7 +1,7 @@
 export const SITE_NAME = "Noir Vault";
-export const SITE_TITLE = "Nice Try, framed banknote art print — Noir Vault";
+export const SITE_TITLE = "Nice Try, framed banknote art print | Noir Vault";
 export const SITE_DESCRIPTION =
-  "Benjamin Franklin, engraved like a banknote, behind glass that stopped a bullet. An art print framed in black wood. Small A4 £59, Large 50 × 70 cm £169, free UK mainland delivery.";
+  "Framed art print of Benjamin Franklin, engraved like a banknote, with a bullet stopped on the glass. All of it printed. Small A4 £59, Large 50 × 70 cm £169, free UK mainland delivery.";
 export const PROVENANCE = "Framed to order in the UK. Free tracked UK mainland delivery.";
 export const DELIVERY_DAYS = { min: 3, max: 5 } as const;
 export const DELIVERY_TIME = `${DELIVERY_DAYS.min}–${DELIVERY_DAYS.max} working days`;

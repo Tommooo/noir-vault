@@ -115,7 +115,7 @@ const CHIP = `#version 300 es
 precision mediump float; in float vTurn, vLight; out vec4 o;
 void main(){ vec2 p = gl_PointCoord - .5; float c = cos(vTurn), s = sin(vTurn); p = mat2(c, -s, s, c) * p; float e = max(max(-p.y - .22, p.x * .9 + p.y * .45 - .20), -p.x * 1.3 + p.y * .4 - .22);
   o = vec4(vec3(.86, .96, .94) * vLight * smoothstep(.06, -.04, e), 1.); }`;
-const CHIPS = 90;
+const CHIPS = 150;
 /** How long a hit keeps the picture moving, in seconds. */
 export const SETTLE = 1.3;
 

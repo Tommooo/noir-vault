@@ -116,19 +116,23 @@ export default function Glass({ first, closer }: { first: ReactNode; closer: Rea
       }
       const moving = !calm && follow(now, speed, to, 10, dt);
       // Words show while the camera holds, and are gone before they reach the top of the screen.
+      let shade = 0;
       words.forEach((word, i) => {
         const near = (0.46 - Math.abs(at - i)) / 0.12;
         const edge = Math.min(w > h ? 92 : h * 0.42, tops[i] - marks[i] - 8);
         const clear = i + 1 === words.length || !i ? 1 : (tops[i] - window.scrollY - edge + 40) / 40;
-        if (i) word.style.opacity = String(Math.min(1, Math.max(0, Math.min(near, clear))));
+        if (!i) return;
+        word.style.opacity = String(Math.min(1, Math.max(0, Math.min(near, clear))));
+        // Comes up just ahead of the words and goes just after them. The wall is dark already, so it needs less.
+        const ahead = Math.min((0.56 - Math.abs(at - i)) / 0.22, (h - tops[i] + window.scrollY) / (h * 0.2) + 0.4, clear + 0.6);
+        shade = Math.max(shade, Math.min(1, Math.max(0, ahead)) * (i + 1 === words.length ? 0.55 : 1));
       });
       // The order fades before it slides under the see-through header.
       order.style.opacity = w > h ? String(Math.min(1, Math.max(0, (orderTop - window.scrollY + 60) / (Math.min(90, orderTop) + 60)))) : "";
       const seat = placeOf(now, w, h);
       const leaving = Math.min(1, Math.max(0, at - 2) * 12);
       const settled = leaving && print.unit / seat.unit > 0.97 ? Math.min(1, (print.unit / seat.unit - 0.97) / 0.025) : 0;
-      // The wall is dark already, so the print hanging on it needs less shade over it.
-      dark.current!.style.opacity = String(Math.min(1, at * 2.4) - Math.min(1, Math.max(0, at - 2)) * 0.45);
+      dark.current!.style.opacity = String(shade);
       room.style.visibility = leaving ? "visible" : "hidden";
       if (leaving) {
         room.style.transform = `translate(${(seat.x - print.x).toFixed(2)}px, ${(seat.y - print.y).toFixed(2)}px) scale(${(seat.unit / print.unit).toFixed(4)})`;
@@ -296,13 +300,13 @@ export default function Glass({ first, closer }: { first: ReactNode; closer: Rea
           </div>
           <canvas ref={canvas} aria-hidden="true" />
         </div>
-        <div className={styles.dark} ref={dark} />
+        <div className={styles.dark} ref={dark} data-testid="shade" />
       </div>
       <div className={styles.beats}>
         <div className={styles.first} data-beat>
           <p className={styles.dare}>
             <button type="button" onClick={() => hit()}>
-              Hit the glass
+              {count === REPLIES.length ? "New glass" : "Hit the glass"}
             </button>
             <span role="status">{count === null ? "" : count ? REPLIES[count - 1] : NEW_GLASS}</span>
           </p>
@@ -310,20 +314,20 @@ export default function Glass({ first, closer }: { first: ReactNode; closer: Rea
         </div>
         <div className={styles.beat} data-beat>
           <div>
-            <h2 className="cut">It’s flat</h2>
-            <p>The bullet, the cracks and the dust are all ink on paper. The real front is clear acrylic, and there’s nothing wrong with it.</p>
+            <h2 className="cut">One shot</h2>
+            <p>The bullet and every crack are printed, flat on the paper. The real front is clear acrylic, and it arrives whole.</p>
           </div>
         </div>
         <div className={styles.beat} data-beat>
           <div>
-            <h2 className="cut">Not a blink</h2>
-            <p>His face is built from lines, the way a banknote does it. Across the room he’s watching you. Up close he’s all pattern.</p>
+            <h2 className="cut">Stone cold</h2>
+            <p>Engraved in lines, the way banknotes are. From across the room he stares you down. Up close, it’s pure line work.</p>
           </div>
         </div>
         <div className={`${styles.beat} ${styles.last}`} data-beat>
           <div>
-            <h2 className="cut">Hang him up</h2>
-            <p>Framed in matte black wood, and ready for the wall when he lands.</p>
+            <h2 className="cut">Dead centre</h2>
+            <p>Matte black wood, clear front, ready to hang.</p>
             {closer}
           </div>
         </div>

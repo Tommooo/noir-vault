@@ -19,7 +19,7 @@ export function pageMetadata({
   path: string;
   index?: boolean;
 }): Metadata {
-  const fullTitle = title === SITE_NAME || title === SITE_TITLE ? SITE_TITLE : `${title} — ${SITE_NAME}`;
+  const fullTitle = title === SITE_NAME || title === SITE_TITLE ? SITE_TITLE : `${title} | ${SITE_NAME}`;
   return {
     title,
     description,

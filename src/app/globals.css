@@ -36,10 +36,16 @@ html {
   font: 400 17px/1.5 var(--sans), "Helvetica Neue", Arial, sans-serif;
   -webkit-text-size-adjust: 100%;
   -webkit-font-smoothing: antialiased;
+  scrollbar-color: #4b524a var(--bg);
   overflow-x: clip;
   scroll-padding-top: calc(var(--header) + var(--safe-top) + 12px);
   /* Keeps whatever the keyboard lands on clear of the buy bar. */
   scroll-padding-bottom: 100px;
+}
+
+::selection {
+  background: var(--ink);
+  color: var(--bg);
 }
 
 html:has(dialog[open]) {
@@ -52,6 +58,10 @@ h2,
 h3,
 p {
   margin: 0;
+}
+
+p {
+  text-wrap: pretty;
 }
 
 body {
@@ -315,20 +325,19 @@ main.home {
 }
 
 .site-footer {
-  flex-direction: column;
-  gap: 10px;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  align-items: start;
+  gap: 28px 24px;
   margin-top: auto;
-  padding-block: 28px calc(32px + var(--safe-bottom));
+  padding-block: 40px calc(18px + var(--safe-bottom));
   border-top: 1px solid var(--line);
   color: var(--muted);
   font-size: 15px;
 }
 
 .site-footer nav {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0 24px;
+  display: grid;
   color: var(--ink);
 }
 
@@ -337,7 +346,21 @@ main.home {
 }
 
 .site-footer p {
-  order: 1;
+  grid-column: 1 / -1;
+  line-height: 1.7;
+}
+
+.site-footer p a {
+  color: var(--ink);
+}
+
+/* The shop's name across the bottom, in the poster's lettering. */
+.site-footer .sign {
+  margin-top: 8px;
+  font: 900 calc((100vw - var(--left) - var(--right)) / 7.05) / 0.94 var(--note), "Bodoni 72", Didot, Georgia, serif;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .legal-page,
@@ -454,23 +477,22 @@ main.home {
   }
 
   .site-footer {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-    gap: 0 34px;
-  }
-
-  .site-footer p {
-    order: 0;
-  }
-
-  .site-footer nav {
-    justify-content: flex-end;
+    grid-template-columns: 1fr auto auto;
+    gap: 48px clamp(48px, 7vw, 120px);
+    padding-top: 56px;
   }
 
   .site-footer nav:first-of-type {
-    grid-column: 1 / -1;
-    justify-content: flex-start;
+    grid-template-columns: auto auto;
+    column-gap: clamp(36px, 4vw, 72px);
+  }
+
+  .site-footer nav a {
+    min-height: 38px;
+  }
+
+  .site-footer p:not(.sign) {
+    grid-area: 1 / 1;
   }
 }
 
@@ -520,7 +542,7 @@ main.home {
 }
 
 .guide-page h1 {
-  font-size: clamp(40px, 5.4vw, 84px);
+  font-size: clamp(44px, 5.4vw, 96px);
 }
 
 .guide-page > header p {
@@ -540,6 +562,33 @@ main.home {
   max-height: 88svh;
   object-fit: cover;
   object-position: 50% 24%;
+}
+
+/* On a wide screen the picture sits beside the heading, so both are on the first screen. */
+@media (min-width: 900px) {
+  .guide-page[data-picture] {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: center;
+  }
+
+  .guide-page[data-picture] > header {
+    width: auto;
+    margin: 0;
+    padding-block: 0;
+  }
+
+  .guide-page[data-picture] .guide-picture img {
+    height: 74svh;
+  }
+
+  /* The words line up under the picture's left edge. */
+  .guide-page[data-picture] > .legal-copy {
+    grid-column: 2;
+    width: min(100%, 40rem + var(--right));
+    margin: 0;
+    padding-left: 0;
+  }
 }
 
 .legal-copy ol,

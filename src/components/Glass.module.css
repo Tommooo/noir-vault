@@ -37,10 +37,10 @@
 
 /*
  * This box is the poster: the live glass reads its place from here, so the still picture and the live one line up.
- * On a phone the face, down to the mouth, fits between the header and the name.
+ * On a phone the face, down to the mouth, fits between the header and the name. Tall phones get a bigger face.
  */
 .sheet {
-  --unit: min(100vw, (100svh - 330px) * 1.11);
+  --unit: min(128vw, (100svh - 336px) * 1.11);
   position: absolute;
   left: calc(50vw - 0.53 * var(--unit));
   top: calc(var(--header) - 0.15 * var(--unit) + 6px);
@@ -106,8 +106,8 @@
   position: relative;
   display: flex;
   align-items: flex-end;
-  height: 180svh;
-  padding: 0 var(--right) calc(40svh + var(--sticky-buy-bar) + var(--safe-bottom) + 24px) var(--left);
+  height: 155svh;
+  padding: 0 var(--right) calc(30svh + var(--sticky-buy-bar) + var(--safe-bottom) + 24px) var(--left);
 }
 
 .last {
@@ -129,9 +129,10 @@
   margin-top: 14px;
   font-size: clamp(18px, 1.5vw, 24px);
   line-height: 1.4;
+  text-shadow: 0 0 14px #000, 0 0 4px #000;
 }
 
-.beat button {
+.beat > div > button {
   margin-top: 18px;
   pointer-events: auto;
 }
@@ -200,7 +201,12 @@
   .beat,
   .last {
     align-items: center;
+    height: 170svh;
     padding-bottom: 0;
+  }
+
+  .last {
+    height: 150svh;
   }
 
   .last {
@@ -218,7 +224,7 @@
     margin-top: 22px;
   }
 
-  .beat button {
+  .beat > div > button {
     margin-top: 28px;
   }
 
@@ -256,7 +262,7 @@
     font-size: 17px;
   }
 
-  .beat button {
+  .beat > div > button {
     margin-top: 12px;
   }
 
@@ -267,6 +273,10 @@
 
 /* A short phone keeps the print clear by dropping the line under the heading. */
 @media (max-aspect-ratio: 1) and (max-height: 600px) {
+  .dark {
+    background: linear-gradient(transparent 26%, rgb(0 0 0 / 82%) 46%, #000 76%);
+  }
+
   .last p {
     display: none;
   }

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ReactNode, type Ref } from "react";
+import { preconnect } from "react-dom";
 import ArrivalDate from "@/components/ArrivalDate";
 import ArtworkViewer from "@/components/ArtworkViewer";
 import { useBag } from "@/components/BagProvider";
@@ -10,7 +11,7 @@ import Photo from "@/components/Photo";
 import ShareButton from "@/components/ShareButton";
 import WallView from "@/components/WallView";
 import { PRODUCT } from "@/lib/artworks";
-import { checkout } from "@/lib/client-checkout";
+import { checkout, STRIPE_CHECKOUT } from "@/lib/client-checkout";
 import { DEFAULT_FINISH_ID } from "@/lib/finishes";
 import { haptic } from "@/lib/haptics";
 import { formatGBP } from "@/lib/pricing";
@@ -22,6 +23,9 @@ import styles from "./ProductShowcase.module.css";
 type BuySource = "hero" | "guide" | "sticky" | "final";
 
 const SIZE_NAMES: Record<SizeId, string> = { a4: "Small A4", "50x70": "Large" };
+const SIZE_FOR: Record<SizeId, string> = { a4: "Desk, shelf, hallway.", "50x70": "Owns the wall." };
+/** Opens the line to Stripe's page as a hand reaches for the button. */
+const warm = () => preconnect(STRIPE_CHECKOUT);
 type Controls = {
   sizeId: SizeId;
   buying: boolean;
@@ -68,6 +72,8 @@ function PurchaseControls({
           data-testid={`buy-now${suffix}`}
           data-busy={buying || undefined}
           disabled={buying}
+          onPointerEnter={warm}
+          onFocus={warm}
           onClick={() => buyNow(final ? "final" : "hero")}
         >
           <span>{buying ? "Connecting…" : "Buy now"}</span>
@@ -91,10 +97,12 @@ function PurchaseControls({
           {notice}
         </p>
       ) : null}
-      <p className={styles.dims}>{children}</p>
       <Link className={styles.delivery} href="/shipping">
         Free UK mainland delivery <ArrivalDate />
       </Link>
+      <p className={styles.dims}>
+        {children} <Link href="/returns">{RETURN_DAYS} days to return it</Link>.
+      </p>
     </>
   );
 }
@@ -108,6 +116,7 @@ export default function ProductShowcase({ questions, phoneCode }: { questions: R
   const [cancelled, setCancelled] = useState(false);
   const heroBuy = useRef<HTMLButtonElement>(null);
   const closing = useRef<HTMLHeadingElement>(null);
+  const lamp = useRef<HTMLSpanElement>(null);
   const { add } = useBag();
   const size = getSize(sizeId);
   const item = { artworkId: PRODUCT.slug, size: sizeId, finish: DEFAULT_FINISH_ID, quantity: 1 };
@@ -155,6 +164,7 @@ export default function ProductShowcase({ questions, phoneCode }: { questions: R
     buyNow,
     onSelect(id) {
       haptic("select", true);
+      warm();
       setError(null);
       setSizeId(id);
       noteStep("size", id);
@@ -182,6 +192,22 @@ export default function ProductShowcase({ questions, phoneCode }: { questions: R
     };
   }, []);
 
+  // The desk lamp comes on once, as the last picture arrives.
+  useEffect(() => {
+    const shade = lamp.current!;
+    shade.dataset.lamp = "off";
+    const arrives = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        shade.dataset.lamp = "on";
+        arrives.disconnect();
+      },
+      { rootMargin: "0px 0px -38% 0px" },
+    );
+    arrives.observe(shade);
+    return () => arrives.disconnect();
+  }, []);
+
   const sticky = pastHero && !nearClose;
 
   return (
@@ -194,14 +220,16 @@ export default function ProductShowcase({ questions, phoneCode }: { questions: R
               <span className={styles.base} data-base aria-hidden="true" />
             </h1>
             <div className={styles.label} data-testid="buy-dock" data-order>
-              <p className={styles.lead}>Benjamin Franklin, one bullet, and the glass that stopped it. A framed art print.</p>
+              <p className={styles.lead}>
+                <strong>Shot at. Still standing.</strong> Framed art print, ready to hang.
+              </p>
               <PurchaseControls
                 {...controls}
                 buyRef={heroBuy}
                 error={error?.source === "hero" ? error.message : undefined}
                 notice={cancelled ? "Checkout closed. You haven’t been charged." : undefined}
               >
-                <span data-testid="dimension-indicator">{formatDimensions(size, PRODUCT.orientation)}</span>, framed in matte black wood
+                <span data-testid="dimension-indicator">{formatDimensions(size, PRODUCT.orientation)}</span> in a matte black wood frame.
               </PurchaseControls>
             </div>
           </div>
@@ -211,33 +239,33 @@ export default function ProductShowcase({ questions, phoneCode }: { questions: R
 
       <section id="craft" className={styles.craft} data-testid="details-specs" aria-labelledby="craft-title">
         <Photo
-          name="corner"
+          name="corner-noir"
           width={2400}
           height={1350}
           sizes="(max-width: 899px) 100vw, 50vw"
           alt="A corner of the frame up close: black wood, clear acrylic, and the fine lines of the engraving behind it"
         />
         <div>
-          <h2 id="craft-title" className="cut">In the box</h2>
+          <h2 id="craft-title" className="cut">What you get</h2>
           <dl className={styles.facts}>
             <div>
               <dt>The print</dt>
-              <dd>Our own engraving of Franklin, after the painting by Duplessis. The glass and the bullet are made in 3D and printed with him, in archival pigment ink on fine-art paper.</dd>
+              <dd>Our own engraving of Franklin, after the painting by Duplessis. The glass and the bullet are built in 3D. It’s all printed together, in archival pigment ink on fine-art paper.</dd>
             </div>
             <div>
               <dt>The frame</dt>
-              <dd>Matte black wood, 20&nbsp;mm wide, with a clear acrylic front that arrives in one piece. Ready to hang.</dd>
+              <dd>Matte black wood, 20&nbsp;mm wide. Clear acrylic front, no cracks. Ready to hang.</dd>
             </div>
             <div>
-              <dt>The wait</dt>
+              <dt>Delivery</dt>
               <dd>
-                Framed to order in the UK. Allow <span className={styles.whole}>{DELIVERY_TIME}</span>, tracked, and free to the UK mainland.
+                Framed to order in the UK. <span className={styles.whole}>{DELIVERY_TIME}</span>, tracked, free to the UK mainland.
               </dd>
             </div>
             <div>
-              <dt>The way back</dt>
+              <dt>Returns</dt>
               <dd>
-                You have {RETURN_DAYS} days from delivery to change your mind. <Link href="/returns">How returns work</Link>
+                {RETURN_DAYS} days from delivery to change your mind. <Link href="/returns">How returns work</Link>
               </dd>
             </div>
           </dl>
@@ -250,7 +278,7 @@ export default function ProductShowcase({ questions, phoneCode }: { questions: R
             {(["50x70", "a4"] as const).map((id) => (
               <div key={id} className={styles.hung} data-size={id} data-on={sizeId === id} aria-hidden={sizeId !== id}>
                 <Photo
-                  name={id === "a4" ? "sofa-small" : "sofa-large"}
+                  name={id === "a4" ? "sofa-small-noir" : "sofa-large-noir"}
                   tall
                   width={2400}
                   height={1659}
@@ -270,7 +298,7 @@ export default function ProductShowcase({ questions, phoneCode }: { questions: R
         </div>
         <div className={styles.choose}>
           <h2 id="size-title" className="cut">
-            How big?
+            Two sizes
           </h2>
           <div className={styles.options} role="group" aria-label="Compare sizes">
             {SIZES.map((option) => (
@@ -282,7 +310,9 @@ export default function ProductShowcase({ questions, phoneCode }: { questions: R
                 onClick={() => controls.onSelect(option.id)}
               >
                 <strong>{SIZE_NAMES[option.id]}</strong>
-                <span>{formatDimensions(option, PRODUCT.orientation)}</span>
+                <span>
+                  {formatDimensions(option, PRODUCT.orientation)}. {SIZE_FOR[option.id]}
+                </span>
                 <span>{formatGBP(option.pricePence)}</span>
               </button>
             ))}
@@ -290,13 +320,13 @@ export default function ProductShowcase({ questions, phoneCode }: { questions: R
           <WallView sizeId={sizeId} name={SIZE_NAMES[sizeId]} onBuy={buyFromWall} />
           <div className={styles.phoneCode} data-testid="phone-code">
             {phoneCode}
-            <p>Point your phone’s camera here to see it on your own wall, at true size.</p>
+            <p>Scan this to see it on your own wall, at true size.</p>
           </div>
           <p className={styles.more}>
-            <Link href="/wall">Try it on a coloured wall</Link>
+            <Link href="/wall">Try it on your wall colour</Link>
             <ShareButton />
           </p>
-          <p className={styles.note}>The room pictures are computer renders, with the print at its true size.</p>
+          <p className={styles.note}>Rooms are computer renders. The print is shown at true size.</p>
           {error?.source === "guide" ? (
             <p role="alert" className={`alert ${styles.guideAlert}`}>
               {error.message}
@@ -308,14 +338,15 @@ export default function ProductShowcase({ questions, phoneCode }: { questions: R
       {questions}
 
       <section className={styles.close} data-testid="closing-cta" aria-labelledby="close-title">
-        <Photo name="desk" tall width={2400} height={1600} sizes="100vw" alt="" />
+        <Photo name="desk-noir" tall width={2400} height={1600} sizes="100vw" alt="" />
+        <span className={styles.lamp} ref={lamp} aria-hidden="true" />
         <div className={styles.closing}>
           <h2 id="close-title" className="cut" ref={closing}>
-            Go on then
+            Your move
           </h2>
           <div className={styles.order}>
             <PurchaseControls {...controls} final error={error?.source === "final" ? error.message : undefined}>
-              The price covers the print, the frame and delivery. Pay by card, Apple Pay or Google Pay.
+              Print, frame and delivery, all in the price. Card, Apple Pay or Google Pay.
             </PurchaseControls>
           </div>
         </div>
@@ -324,6 +355,7 @@ export default function ProductShowcase({ questions, phoneCode }: { questions: R
       <div className={styles.sticky} data-testid="sticky-buy" data-visible={sticky} inert={!sticky}>
         <p>
           {SIZE_NAMES[sizeId]}, {formatGBP(size.pricePence)}
+          <a href="#size-guide">Change size</a>
         </p>
         <button type="button" className="cta" data-testid="buy-now-sticky" data-busy={buying || undefined} disabled={buying} onClick={() => buyNow("sticky")}>
           <span>{buying ? "Connecting…" : "Buy now"}</span>

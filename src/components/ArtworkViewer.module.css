@@ -8,6 +8,8 @@
   border: none;
   background: #000;
   color: #fff;
+  /* It opens from inside the words over the glass, which let taps through to the glass. */
+  pointer-events: auto;
 }
 
 .viewer[open] {
@@ -23,6 +25,15 @@
   font-weight: 600;
   letter-spacing: -0.025em;
   padding: 8px var(--edge);
+}
+
+.toolbar span {
+  margin-left: auto;
+  padding-right: 18px;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0;
 }
 
 .toolbar button {

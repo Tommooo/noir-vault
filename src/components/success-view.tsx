@@ -63,8 +63,8 @@ export function SuccessView() {
   if (!sessionId) {
     return (
       <main id="main" tabIndex={-1} className="confirm">
-        <h1>No order here yet.</h1>
-        <p>You’ll see your order on this page once you’ve paid.</p>
+        <h1 className="cut">No order here</h1>
+        <p>Your order shows up on this page once you’ve paid.</p>
         <Link className="cta" href="/">
           See Nice Try
         </Link>
@@ -74,7 +74,7 @@ export function SuccessView() {
 
   return (
     <main id="main" tabIndex={-1} className="confirm">
-      <h1>{paid ? "It’s yours." : error ? "We couldn’t open your order." : order ? "Payment not finished." : "Finding your order…"}</h1>
+      <h1 className="cut">{paid ? "It’s yours." : error ? "We couldn’t open your order." : order ? "Payment not finished." : "Finding your order…"}</h1>
       {error && (
         <p role="alert">
           {error} Email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> and we’ll check it for you.
@@ -124,7 +124,7 @@ export function SuccessView() {
               </ol>
               <p>
                 <Link href="/orders">Track your order</Link> any time, and see <Link href="/hanging">how to hang it</Link>{" "}
-                before it lands.
+                before it arrives.
               </p>
               <p>
                 Something wrong? Email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> with your order number.

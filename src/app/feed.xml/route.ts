@@ -29,7 +29,7 @@ export function GET() {
       material: "Wood",
       google_product_category: "Home & Garden > Decor > Artwork > Posters, Prints, & Visual Artwork",
     };
-    const more = ["desk-1400.webp", "sofa-large-1400.webp", "corner-1400.webp"].map((file) => `<g:additional_image_link>${esc(canonicalUrl(`/images/nice/${file}`))}</g:additional_image_link>`).join("");
+    const more = ["desk-noir-1400.webp", "sofa-large-noir-1400.webp", "corner-noir-1400.webp"].map((file) => `<g:additional_image_link>${esc(canonicalUrl(`/images/nice/${file}`))}</g:additional_image_link>`).join("");
     const tags = Object.entries(fields).map(([name, value]) => `<g:${name}>${esc(value)}</g:${name}>`);
     return `<item>${tags.join("")}${more}<g:shipping><g:country>GB</g:country><g:price>0.00 GBP</g:price></g:shipping></item>`;
   });

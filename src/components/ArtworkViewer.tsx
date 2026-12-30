@@ -17,6 +17,7 @@ export default function ArtworkViewer() {
   const drag = useRef<{ x: number; y: number; ox: number; oy: number } | null>(null);
   const view = useRef({ scale: 1, offset: { x: 0, y: 0 } });
   const [open, setOpen] = useState(false);
+  const [mouse, setMouse] = useState(false);
   const [scale, setScale] = useState(1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
 
@@ -32,6 +33,7 @@ export default function ArtworkViewer() {
 
   function openViewer() {
     resetView();
+    setMouse(window.matchMedia("(pointer: fine)").matches);
     dialog.current?.showModal();
     setOpen(true);
   }
@@ -88,7 +90,7 @@ export default function ArtworkViewer() {
         className="quiet-btn"
         onClick={openViewer}
       >
-        Look closer
+        Zoom in
       </button>
       <dialog
         ref={dialog}
@@ -98,6 +100,7 @@ export default function ArtworkViewer() {
       >
         <div className={styles.toolbar}>
           {PRODUCT.name}
+          <span>{zoomed ? "Drag to move" : mouse ? "Click or scroll to zoom" : "Tap or pinch to zoom"}</span>
           <button type="button" onClick={() => dialog.current?.close()} aria-label="Close artwork">
             <svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
               <path d="m5 5 14 14M19 5 5 19" />

@@ -6,14 +6,14 @@ import { emailReady } from "@/lib/order-email";
 import styles from "./page.module.css";
 
 export const metadata = pageMetadata({
-  title: "Free money wallpaper for your phone",
-  description: "Nice Try as a free wallpaper for your phone or computer. No sign-up.",
+  title: "Free money wallpaper for phone and computer",
+  description: "Nice Try as a free wallpaper for your phone or computer. Benjamin Franklin, cracked glass, one bullet. No sign-up.",
   path: "/wallpaper",
 });
 
 export default function WallpaperPage() {
   return (
-    <GuidePage title="Him, on your phone" lead="Nice Try as a wallpaper. It’s free, and there’s no sign-up.">
+    <GuidePage title="Free wallpaper" lead="Nice Try for your phone and your computer. No sign-up.">
       <div className={styles.pair}>
         <figure>
           <img src="/images/nice/wallpaper-phone.webp" width={600} height={1300} alt="Nice Try as a phone wallpaper, with plain black above it for the clock" />
@@ -32,9 +32,9 @@ export default function WallpaperPage() {
         On an iPhone, the picture may open in a new page. Touch and hold it, then choose Save to Photos.
       </p>
       <p>Yours to use on your own screens. Please don’t print or sell it.</p>
-      <p>
-        <Link href="/">See the real thing, framed</Link>
-      </p>
+      <Link className="quiet-btn" href="/">
+        See the framed print
+      </Link>
       {emailReady() && process.env.ORDER_ALERT_TO?.trim() ? <NextPrint /> : null}
     </GuidePage>
   );

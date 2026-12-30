@@ -14,16 +14,20 @@ const QUESTIONS: Array<{ q: string; a: ReactNode }> = [
     q: "When will it arrive?",
     a: (
       <>
-        Allow {DELIVERY_TIME}. That covers framing and tracked delivery, which is free to UK mainland addresses. We’ll
-        email your tracking details when it leaves the workshop.
+        {DELIVERY_TIME}, framing included. Delivery is tracked and free to the UK mainland. We email the tracking when it
+        leaves the workshop.
       </>
     ),
+  },
+  {
+    q: "Is the glass really broken?",
+    a: <>No. The bullet and the cracks are part of the print. The front is clear acrylic and arrives whole.</>,
   },
   {
     q: "What if I change my mind?",
     a: (
       <>
-        You have {RETURN_DAYS} days from delivery to cancel for any reason. You pay the return postage and we refund the
+        You have {RETURN_DAYS} days from delivery to cancel, for any reason. You pay the return postage and we refund the
         full price. <Link href="/returns">How returns work</Link>
       </>
     ),
@@ -32,20 +36,24 @@ const QUESTIONS: Array<{ q: string; a: ReactNode }> = [
     q: "Which size should I get?",
     a: (
       <>
-        With its frame, the Large is about {framed("50x70")}, big enough to hang alone over a sofa or a desk. The Small A4
-        is about {framed("a4")} and suits a shelf or a narrow wall.
+        Go Large for a sofa, a bed or a bare wall. It’s about {framed("50x70")} with the frame. The Small A4 is about{" "}
+        {framed("a4")}, right for a desk, a shelf or a narrow wall.
       </>
     ),
   },
   {
     q: "Is it ready to hang?",
-    a: <>Yes. It arrives in its black wood frame, behind clear acrylic.</>,
+    a: (
+      <>
+        Yes. It arrives framed. You need a hook that suits your wall. <Link href="/hanging">How to hang it</Link>
+      </>
+    ),
   },
   {
     q: "What if it arrives damaged?",
     a: (
       <>
-        Email a photo to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> and we’ll repair, replace, or refund it.
+        Send a photo to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. We’ll repair, replace or refund it.
       </>
     ),
   },
@@ -53,10 +61,13 @@ const QUESTIONS: Array<{ q: string; a: ReactNode }> = [
     q: "How do I pay?",
     a: (
       <>
-        By card, or with Apple Pay or Google Pay if your device has it. Stripe takes the payment, so we never see your card
-        number.
+        Card, Apple Pay or Google Pay. Stripe takes the payment, so we never see your card number.
       </>
     ),
+  },
+  {
+    q: "Is it a real banknote?",
+    a: <>No. It’s original artwork, engraved in the style of one. It doesn’t copy any banknote.</>,
   },
 ];
 
@@ -64,7 +75,7 @@ export default function Questions() {
   return (
     <section id="questions" className={styles.questions} aria-labelledby="questions-title" data-testid="questions">
       <h2 id="questions-title" className="cut">
-        Before you buy
+        Straight answers
       </h2>
       <div className={styles.list}>
         {QUESTIONS.map(({ q, a }, index) => (
