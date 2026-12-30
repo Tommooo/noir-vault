@@ -123,6 +123,8 @@ test("keyboard users never lose the button they are on", async ({ page }) => {
 async function expectStill(page: Page) {
   await expect(page.getByTestId("film")).toHaveAttribute("data-live", "off");
   await expect(canvas(page)).toHaveCount(0);
+  await expect(page.locator("html")).toHaveAttribute("data-shot", "still");
+  await expect(page.getByTestId("sound")).toBeHidden();
   await expect(page.getByTestId("buy-now")).toBeInViewport({ ratio: 1 });
   const { width, height } = page.viewportSize()!;
   expect((await page.getByTestId("film").boundingBox())!.height).toBeLessThan(height + width * 2.6);
@@ -130,6 +132,8 @@ async function expectStill(page: Page) {
   await room.scrollIntoViewIfNeeded();
   await expect(room).toBeVisible();
   await expect.poll(() => room.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(300);
+  await page.locator("#craft").evaluate((section) => section.scrollIntoView({ block: "start", behavior: "instant" }));
+  await expect(page.locator("html")).not.toHaveAttribute("data-shot");
 }
 
 test("with reduced motion the film becomes two still pictures", async ({ page }) => {

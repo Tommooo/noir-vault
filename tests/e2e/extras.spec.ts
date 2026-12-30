@@ -49,7 +49,10 @@ test("the first screen stays under its weight limit", async ({ browser, browserN
 
 test("the film rests when nobody is touching it", async ({ page }) => {
   await openFilm(page);
+  // Each room picture needs one more frame when it lands, and they can land after the film first rests.
+  await expect(page.getByTestId("film-canvas")).toHaveAttribute("data-room", "true", { timeout: 25000 });
   await expect(page.getByTestId("film-canvas")).toHaveAttribute("data-still", "true", { timeout: 25000 });
+  await page.waitForTimeout(300);
   const drawn = await page.evaluate(async () => {
     let frames = 0;
     const seen = new MutationObserver((changes) => (frames += changes.length));

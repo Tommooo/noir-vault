@@ -126,17 +126,28 @@ export default function GoldFilm({
     if (!shotEl || !stageEl || !screenEl || !slotEl || !hintEl || !skipEl || !loadingEl || !orderEl) return;
     const root = document.documentElement;
 
+    // Without the film the first screen is a still on black, so the header goes white on black over it too.
+    const header = document.querySelector<HTMLElement>(".site-header");
+    const matchHeader = () => {
+      if (screenEl.getBoundingClientRect().bottom > (header?.offsetHeight ?? 60)) root.dataset.shot = "still";
+      else delete root.dataset.shot;
+    };
+    const letGo = () => {
+      window.removeEventListener("scroll", matchHeader);
+      delete root.dataset.shot;
+    };
     const giveUp = () => {
       shotEl.dataset.live = "off";
       delete shotEl.dataset.wall;
       orderEl.style.cssText = "";
       slotEl.style.cssText = "";
-      delete root.dataset.shot;
+      window.addEventListener("scroll", matchHeader, { passive: true });
+      matchHeader();
       hiddenChanged.current(false);
     };
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       giveUp();
-      return;
+      return letGo;
     }
 
     const canvas = document.createElement("canvas");
@@ -151,7 +162,7 @@ export default function GoldFilm({
     }
     if (!made) {
       giveUp();
-      return;
+      return letGo;
     }
     const scene = made;
     const touch = window.matchMedia("(pointer: coarse)").matches;
@@ -546,7 +557,7 @@ export default function GoldFilm({
     return () => {
       stop();
       delete shotEl.dataset.live;
-      delete root.dataset.shot;
+      letGo();
     };
   }, [take]);
 

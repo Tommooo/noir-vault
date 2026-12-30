@@ -262,7 +262,7 @@ html[data-shot] .site-header .bag-count {
   margin-right: 26px;
 }
 
-html[data-shot] .sound-btn {
+html[data-shot]:not([data-shot="still"]) .sound-btn {
   display: inline-flex;
   align-items: center;
 }
