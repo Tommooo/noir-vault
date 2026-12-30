@@ -39,57 +39,71 @@ test("the first screen stays under its weight limit", async ({ browser, browserN
   const page = await context.newPage();
   const session = await context.newCDPSession(page);
   await session.send("Network.enable");
-  let bytes = 0;
-  session.on("Network.loadingFinished", (event) => (bytes += event.encodedDataLength));
+  // The live glass and the wall come after the page is up and buyable, so they have a limit of their own.
+  const later = new Set<string>();
+  const kb = { page: 0, later: 0 };
+  session.on("Network.requestWillBeSent", (event) => /nice\/(glass|wall)/.test(event.request.url) && later.add(event.requestId));
+  session.on("Network.loadingFinished", (event) => (kb[later.has(event.requestId) ? "later" : "page"] += event.encodedDataLength / 1024));
   await page.goto("/", { waitUntil: "load" });
-  await page.waitForTimeout(1000);
-  expect(Math.round(bytes / 1024)).toBeLessThan(420);
+  await expect(page.locator("[data-state=live]")).toBeVisible({ timeout: 20000 });
+  expect(Math.round(kb.page)).toBeLessThan(420);
+  expect(Math.round(kb.later)).toBeLessThan(1100);
   await context.close();
 });
 
-/** How far down the page each stop of the ride is. */
+/** How far down the page each stop of the ride is. The last one is where the picture lets go. */
 const stopAt = (page: Page, i: number) =>
   page.evaluate((n) => {
-    const box = document.querySelectorAll("[data-beat]")[n].getBoundingClientRect();
-    scrollTo({ top: scrollY + box.top + box.height / 2 - innerHeight / 2, behavior: "instant" });
+    const beats = document.querySelectorAll("[data-beat]");
+    const box = beats[n].getBoundingClientRect();
+    const top = n === beats.length - 1 ? box.bottom - innerHeight : box.top + box.height / 2 - innerHeight / 2;
+    scrollTo({ top: scrollY + top, behavior: "instant" });
   }, i);
 
-test("the vault opens on the way down, and its contents can be picked out", async ({ page }) => {
+test("the glass leads down to the print on its wall, and opens it", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
-  for (const [i, name] of ["Locked", "Loaded", "Declared", "Framed"].entries()) {
+  for (const [i, name] of ["It’s flat", "Not a blink", "Hang him up"].entries()) {
     await stopAt(page, i + 1);
     await expect(page.getByRole("heading", { name })).toBeInViewport({ ratio: 1 });
   }
-  await stopAt(page, 3);
-  const watch = page.getByRole("button", { name: "1 watch, still going" });
-  await expect(watch).toBeInViewport({ ratio: 1 });
-  await watch.click();
-  await expect(watch).toHaveAttribute("aria-pressed", "true");
-  await page.getByRole("button", { name: "10 gold bars" }).click();
-  await expect(watch).toHaveAttribute("aria-pressed", "false");
-  // Scrolling on puts everything back.
-  await stopAt(page, 4);
-  await expect(page.getByRole("button", { name: "10 gold bars" })).toHaveAttribute("aria-pressed", "false");
+  await expect(page.getByRole("button", { name: "Look closer" })).toBeInViewport({ ratio: 1 });
   expect(errors).toEqual([]);
 });
 
-test("a browser that can't draw the X-ray keeps the picture and the words", async ({ page }) => {
+test("the glass can be hit, answers back, and gets replaced", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium", "The test machine's other browsers cannot draw it.");
+  await page.goto("/");
+  await expect(page.locator("[data-state=live]")).toBeVisible({ timeout: 20000 });
+  const hit = page.getByRole("button", { name: "Hit the glass" });
+  await expect(hit).toBeVisible();
+  for (const words of ["Nice try.", "Two.", "Three.", "Four.", "Five.", "New glass."]) {
+    await hit.click();
+    await expect(page.getByRole("status").filter({ hasText: words })).toBeVisible();
+  }
+  // The glass itself takes a tap too.
+  await page.mouse.click(60, 260);
+  await expect(page.getByRole("status").filter({ hasText: "Nice try." })).toBeVisible();
+});
+
+test("a browser that can't draw the glass keeps the picture and the words", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.addInitScript(() => {
     HTMLCanvasElement.prototype.getContext = () => null;
   });
   await page.goto("/");
-  await expect.poll(() => page.locator("[data-beat]").first().locator("xpath=../..").locator("picture img").first().evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
-  await stopAt(page, 4);
-  await expect(page.getByRole("heading", { name: "Framed" })).toBeInViewport({ ratio: 1 });
-  await expect(page.locator("canvas")).not.toHaveAttribute("data-live", "true");
+  const picture = page.locator("[data-state=still] img[fetchpriority=high]");
+  await expect.poll(() => picture.evaluate((img: HTMLImageElement) => [img.naturalWidth > 0, img.currentSrc.includes("shot")])).toEqual([true, true]);
+  await expect(page.getByRole("heading", { name: "Nice Try" }).first()).toHaveCSS("opacity", "1");
+  await expect(page.getByRole("button", { name: "Hit the glass" })).toBeHidden();
+  await stopAt(page, 3);
+  await expect(page.getByRole("heading", { name: "Hang him up" })).toBeInViewport({ ratio: 1 });
   expect(errors).toEqual([]);
 });
 
-test("nothing keeps running once the vault is out of sight", async ({ page }) => {
+test("nothing keeps running once the glass is out of sight", async ({ page }) => {
   await page.addInitScript(() => {
     const ask = window.requestAnimationFrame.bind(window);
     Object.assign(window, { asked: 0 });
@@ -120,7 +134,7 @@ test("the print can be tried on a paint colour and a photo, then bought", async 
   await page.getByRole("button", { name: /Small A4/ }).click();
   await expect.poll(async () => (await print.boundingBox())!.width).toBeLessThan(large * 0.6);
 
-  await page.getByTestId("wall-photo").setInputFiles("public/images/xray/bed-800.webp");
+  await page.getByTestId("wall-photo").setInputFiles("public/images/nice/desk-800.webp");
   await expect(page.getByTestId("wall-stage")).toHaveAttribute("data-photo", "true");
   const before = (await print.boundingBox())!.x;
   await print.focus();
@@ -143,7 +157,7 @@ test("tracking an order says what to do when it can't be found", async ({ page }
 test("a page that doesn't exist says so and leads back to the print", async ({ page }) => {
   const response = await page.goto("/no-such-page");
   expect(response?.status()).toBe(404);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("This vault is empty");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nice try");
   await page.locator("main").getByRole("link").click();
   await expect(page).toHaveURL(/\/$/);
 });
@@ -151,7 +165,7 @@ test("a page that doesn't exist says so and leads back to the print", async ({ p
 test("the product feed and downloads are there", async ({ page }) => {
   const feed = await page.request.get("/feed.xml");
   expect(await feed.text()).toContain("169.00 GBP");
-  for (const file of ["/downloads/full-disclosure-phone.jpg", "/downloads/full-disclosure-computer.jpg", "/images/xray/order.jpg", "/images/xray/og.jpg"]) {
+  for (const file of ["/downloads/nice-try-phone.jpg", "/downloads/nice-try-computer.jpg", "/images/nice/order.jpg", "/images/nice/og.jpg"]) {
     expect((await page.request.get(file)).ok(), file).toBeTruthy();
   }
   // Without the email keys the sign-up stays off instead of losing people's addresses.

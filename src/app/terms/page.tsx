@@ -5,7 +5,7 @@ import { CONTACT_EMAIL, RETURN_DAYS, SELLER } from "@/lib/site";
 
 export const metadata = pageMetadata({
   title: "Terms",
-  description: "Terms of sale for the Noir Vault Full Disclosure framed print.",
+  description: "Terms of sale for the Noir Vault Nice Try framed print.",
   path: "/terms",
 });
 
@@ -20,7 +20,7 @@ export default function TermsPage() {
       ) : null}
       <h2>The print</h2>
       <p>
-        The current piece is Full Disclosure, an archival print framed in 20 mm matte-black wood. It is sold as Small
+        The current piece is Nice Try, an archival print framed in 20 mm matte-black wood. It is sold as Small
         A4 (21 × 30 cm) or Large 50 × 70 cm, and made to order in the UK.
       </p>
       <h2>Prices and payment</h2>

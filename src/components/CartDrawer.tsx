@@ -163,7 +163,7 @@ export default function CartDrawer() {
 
         {lines.length === 0 ? (
           <div className={styles.empty}>
-            <p role="status">Your bag is empty.</p>
+            <p role="status">Nothing taken yet.</p>
             <button type="button" className="cta" onClick={close}>
               Continue shopping
             </button>

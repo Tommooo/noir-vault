@@ -8,7 +8,7 @@ import { formatDimensions, getSize, type SizeId } from "@/lib/sizes";
 import styles from "./ProductShowcase.module.css";
 
 /** True-size models, made by artwork/wall_view.py. */
-const MODEL: Record<SizeId, string> = { a4: "/wall/full-disclosure-small", "50x70": "/wall/full-disclosure-large" };
+const MODEL: Record<SizeId, string> = { a4: "/wall/nice-try-small", "50x70": "/wall/nice-try-large" };
 
 /** Which camera viewer this device has. Browsers inside other iPhone apps say yes and then do nothing. */
 function cameraViewer(): "apple" | "android" | null {

@@ -66,7 +66,7 @@ export function SuccessView() {
         <h1>No order here yet.</h1>
         <p>You’ll see your order on this page once you’ve paid.</p>
         <Link className="cta" href="/">
-          See Full Disclosure
+          See Nice Try
         </Link>
       </main>
     );
@@ -92,7 +92,7 @@ export function SuccessView() {
             {order.lines.map((line) => (
               <li key={`${line.name}-${line.sizeLabel}-${line.finishLabel ?? ""}`}>
                 <span className="confirm-print">
-                  <img src="/images/xray/front-sm.webp" alt="" width={72} height={99} />
+                  <img src="/images/nice/front-sm.webp" alt="" width={72} height={99} />
                 </span>
                 <span>
                   {line.name}

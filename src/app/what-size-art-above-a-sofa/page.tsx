@@ -47,8 +47,8 @@ export default function SofaGuidePage() {
       <h2>Above a bed</h2>
       <p>The same rule works, with the width of the headboard in place of the sofa.</p>
       <figure>
-        <Photo name="bed" width={2400} height={1323} sizes="(max-width: 760px) 100vw, 672px" alt="The Large print over a bed at night, with a small lamp above it" />
-        <figcaption>The Large, hung on its own over a bed.</figcaption>
+        <Photo name="desk" width={2400} height={1600} sizes="(max-width: 760px) 100vw, 672px" alt="The Large print on a dark wall over a desk, under a black lamp" />
+        <figcaption>The Large, hung on its own over a desk.</figcaption>
       </figure>
       <h2>Above a desk or in a hallway</h2>
       <p>
@@ -82,7 +82,7 @@ export default function SofaGuidePage() {
         renders, with the print at its true size.
       </p>
       <Link className="cta" href="/">
-        See Full Disclosure
+        See Nice Try
       </Link>
     </GuidePage>
   );

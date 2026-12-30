@@ -63,7 +63,9 @@ const QUESTIONS: Array<{ q: string; a: ReactNode }> = [
 export default function Questions() {
   return (
     <section id="questions" className={styles.questions} aria-labelledby="questions-title" data-testid="questions">
-      <h2 id="questions-title">Before you buy</h2>
+      <h2 id="questions-title" className="cut">
+        Before you buy
+      </h2>
       <div className={styles.list}>
         {QUESTIONS.map(({ q, a }, index) => (
           <details key={q} open={index === 0}>

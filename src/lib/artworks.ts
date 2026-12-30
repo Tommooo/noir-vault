@@ -1,9 +1,9 @@
 import type { SizeId } from "@/lib/sizes";
 
-export const IMAGE_WIDTHS = [640, 800, 960, 1280, 1636, 2454] as const;
+export const IMAGE_WIDTHS = [640, 800, 960, 1280, 1636, 2500] as const;
 export const HERO_POSTER_WIDTHS = [640, 800, 960, 1280] as const;
-export const ART_WIDTH = 2454;
-export const ART_HEIGHT = 3460;
+export const ART_WIDTH = 2500;
+export const ART_HEIGHT = 3500;
 
 export type Artwork = {
   slug: string;
@@ -17,13 +17,13 @@ export type Artwork = {
 };
 
 export const PRODUCT = {
-  slug: "full-disclosure",
-  name: "Full Disclosure",
+  slug: "nice-try",
+  name: "Nice Try",
   medium: "Archival pigment print",
   orientation: "portrait",
   width: ART_WIDTH,
   height: ART_HEIGHT,
-  alt: "Full Disclosure: a locked bank vault drawn like an X-ray on black. Behind blue bolts, gears and wheels, rolls and stacks of cash glow orange above gold bars, a passport and a wristwatch.",
+  alt: "Nice Try: Benjamin Franklin engraved in fine lines like a banknote, on black, behind a sheet of cracked glass. A copper bullet has stopped flat on the glass at his forehead. The words Nice Try run along the bottom.",
   sizes: ["a4", "50x70"],
 } as const satisfies Artwork;
 
@@ -40,11 +40,11 @@ export function getArtwork(slug: string) {
 }
 
 function fileWidth(width: number) {
-  return IMAGE_WIDTHS.find((made) => width <= made) ?? 2454;
+  return IMAGE_WIDTHS.find((made) => width <= made) ?? 2500;
 }
 
 export function artworkFile(slug: string, width: number, format: "avif" | "webp") {
-  return `/images/xray/${slug}-${fileWidth(width)}.${format}`;
+  return `/images/nice/${slug}-${fileWidth(width)}.${format}`;
 }
 
 export function artworkSrcSet(slug: string, format: "avif" | "webp") {
@@ -52,7 +52,7 @@ export function artworkSrcSet(slug: string, format: "avif" | "webp") {
 }
 
 export function heroPosterSrcSet() {
-  return HERO_POSTER_WIDTHS.map((width) => `/images/xray/${PRODUCT.slug}-${width}.webp ${width}w`).join(", ");
+  return HERO_POSTER_WIDTHS.map((width) => `/images/nice/${PRODUCT.slug}-${width}.webp ${width}w`).join(", ");
 }
 
 export function artworkSrc(slug: string, size: "full" | "sm" = "full") {

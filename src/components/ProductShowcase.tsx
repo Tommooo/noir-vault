@@ -5,9 +5,9 @@ import { useCallback, useEffect, useRef, useState, type ReactNode, type Ref } fr
 import ArrivalDate from "@/components/ArrivalDate";
 import ArtworkViewer from "@/components/ArtworkViewer";
 import { useBag } from "@/components/BagProvider";
+import Glass from "@/components/Glass";
 import Photo from "@/components/Photo";
 import ShareButton from "@/components/ShareButton";
-import Vault from "@/components/Vault";
 import WallView from "@/components/WallView";
 import { PRODUCT } from "@/lib/artworks";
 import { checkout } from "@/lib/client-checkout";
@@ -107,7 +107,7 @@ export default function ProductShowcase({ questions, phoneCode }: { questions: R
   const [error, setError] = useState<{ source: BuySource; message: string } | null>(null);
   const [cancelled, setCancelled] = useState(false);
   const heroBuy = useRef<HTMLButtonElement>(null);
-  const closeOrder = useRef<HTMLDivElement>(null);
+  const closing = useRef<HTMLHeadingElement>(null);
   const { add } = useBag();
   const size = getSize(sizeId);
   const item = { artworkId: PRODUCT.slug, size: sizeId, finish: DEFAULT_FINISH_ID, quantity: 1 };
@@ -166,10 +166,10 @@ export default function ProductShowcase({ questions, phoneCode }: { questions: R
     },
   };
 
-  // The bar steps in only while neither set of purchase buttons is on screen.
+  // The bar steps in only while neither set of purchase buttons is on screen, and leaves before the closing heading arrives.
   useEffect(() => {
     const first = heroBuy.current;
-    const last = closeOrder.current;
+    const last = closing.current;
     if (!first || !last) return;
     // The far margins make a jump straight past the buttons count, not only a slow scroll. Buttons behind the header count as gone.
     const above = new IntersectionObserver((entries) => setPastHero(!entries.at(-1)!.isIntersecting), { rootMargin: "-76px 0px 99999px" });
@@ -186,12 +186,15 @@ export default function ProductShowcase({ questions, phoneCode }: { questions: R
 
   return (
     <>
-      <Vault
+      <Glass
         first={
           <div id="product" className={styles.hero} data-testid="product-hero">
-            <h1 id="print-title">{PRODUCT.name}</h1>
+            <h1 id="print-title" className="cut" data-title>
+              {PRODUCT.name}
+              <span className={styles.base} data-base aria-hidden="true" />
+            </h1>
             <div className={styles.label} data-testid="buy-dock">
-              <p className={styles.lead}>A locked vault, seen the way an airport scanner would see it. Printed and framed.</p>
+              <p className={styles.lead}>Benjamin Franklin, one bullet, and the glass that stopped it. A framed art print.</p>
               <PurchaseControls
                 {...controls}
                 buyRef={heroBuy}
@@ -206,28 +209,24 @@ export default function ProductShowcase({ questions, phoneCode }: { questions: R
         closer={<ArtworkViewer />}
       />
 
-      <figure className={styles.room}>
-        <Photo name="bed" tall width={2400} height={1323} sizes="100vw" alt="The Large print glowing blue and orange over a bed at night" />
-      </figure>
-
       <section id="craft" className={styles.craft} data-testid="details-specs" aria-labelledby="craft-title">
         <Photo
           name="corner"
           width={2400}
           height={1350}
           sizes="(max-width: 899px) 100vw, 50vw"
-          alt="A corner of the frame up close: black wood, clear acrylic, and the blue rim of the vault behind it"
+          alt="A corner of the frame up close: black wood, clear acrylic, and the fine lines of the engraving behind it"
         />
         <div>
-          <h2 id="craft-title">What turns up at your door</h2>
+          <h2 id="craft-title" className="cut">In the box</h2>
           <dl className={styles.facts}>
             <div>
               <dt>The print</dt>
-              <dd>Our own drawing, made in 3D and coloured the way airport scanners do it. Archival pigment ink on fine-art paper.</dd>
+              <dd>Our own engraving of Franklin, after the painting by Duplessis. The glass and the bullet are made in 3D and printed with him, in archival pigment ink on fine-art paper.</dd>
             </div>
             <div>
               <dt>The frame</dt>
-              <dd>Matte black wood, 20&nbsp;mm wide, with a clear acrylic front. It arrives ready to hang.</dd>
+              <dd>Matte black wood, 20&nbsp;mm wide, with a clear acrylic front that arrives in one piece. Ready to hang.</dd>
             </div>
             <div>
               <dt>The wait</dt>
@@ -270,7 +269,9 @@ export default function ProductShowcase({ questions, phoneCode }: { questions: R
           </div>
         </div>
         <div className={styles.choose}>
-          <h2 id="size-title">How big do you want it?</h2>
+          <h2 id="size-title" className="cut">
+            How big?
+          </h2>
           <div className={styles.options} role="group" aria-label="Compare sizes">
             {SIZES.map((option) => (
               <button
@@ -306,11 +307,13 @@ export default function ProductShowcase({ questions, phoneCode }: { questions: R
 
       {questions}
 
-      <section className={`${styles.close} night`} data-testid="closing-cta" aria-labelledby="close-title">
-        <Photo name="side" tall width={2400} height={1500} sizes="100vw" alt="" />
+      <section className={styles.close} data-testid="closing-cta" aria-labelledby="close-title">
+        <Photo name="desk" tall width={2400} height={1600} sizes="100vw" alt="" />
         <div className={styles.closing}>
-          <h2 id="close-title">Nothing left to hide</h2>
-          <div className={styles.order} ref={closeOrder}>
+          <h2 id="close-title" className="cut" ref={closing}>
+            Go on then
+          </h2>
+          <div className={styles.order}>
             <PurchaseControls {...controls} final error={error?.source === "final" ? error.message : undefined}>
               The price covers the print, the frame and delivery. Pay by card, Apple Pay or Google Pay.
             </PurchaseControls>

@@ -8,10 +8,10 @@ export default function NotFound() {
   return (
     <main id="main" tabIndex={-1} className={styles.lost}>
       <div>
-        <h1>This vault is empty</h1>
-        <p>The link is old, or there’s a typo in the address.</p>
+        <h1 className="cut">Nice try</h1>
+        <p>That page isn’t here. The link is old, or there’s a typo in the address.</p>
         <Link className="cta" href="/">
-          See Full Disclosure
+          Back to the shop
         </Link>
       </div>
     </main>

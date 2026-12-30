@@ -5,7 +5,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const origin = siteUrl();
   const lastModified = new Date();
   return [
-    { url: origin, lastModified, changeFrequency: "weekly", priority: 1, images: ["full-disclosure-1280.webp", "desk-1400.webp", "bed-1400.webp"].map((file) => `${origin}/images/xray/${file}`) },
+    { url: origin, lastModified, changeFrequency: "weekly", priority: 1, images: ["nice-try-1280.webp", "desk-1400.webp", "sofa-large-1400.webp"].map((file) => `${origin}/images/nice/${file}`) },
     ...HELP_LINKS.filter((link) => link.href !== "/orders").map((link) => ({
       url: `${origin}${link.href}`,
       lastModified,

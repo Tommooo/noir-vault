@@ -34,15 +34,15 @@ async function expectStripeRedirect(page: Page, button: string, size: "a4" | "50
   const checkout = page.waitForRequest((r) => r.url().endsWith("/api/checkout") && r.method() === "POST");
   await page.getByTestId(button).click();
   expect((await checkout).postDataJSON().items).toEqual([
-    { artworkId: "full-disclosure", size, finish: "matte-black", quantity: 1 },
+    { artworkId: "nice-try", size, finish: "matte-black", quantity: 1 },
   ]);
   await expect(page).toHaveURL(url);
 }
 
 test.describe("storefront", () => {
-  test("home paints Full Disclosure as the only product", async ({ page }) => {
+  test("home paints Nice Try as the only product", async ({ page }) => {
     await openGallery(page);
-    await expect(page.getByRole("heading", { name: "Full Disclosure" }).first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Nice Try" }).first()).toBeVisible();
     for (const words of ["Small A4", "21 × 30 cm", "£59", "Large", "50 × 70 cm", "£169"]) {
       await expect(page.locator("#size-guide")).toContainText(words);
     }
@@ -98,20 +98,20 @@ test.describe("storefront", () => {
     const request = await buyRequest;
     const body = request.postDataJSON() as { items: Array<Record<string, unknown>> };
     expect(body.items).toEqual([
-      { artworkId: "full-disclosure", size: "a4", finish: "matte-black", quantity: 1 },
+      { artworkId: "nice-try", size: "a4", finish: "matte-black", quantity: 1 },
     ]);
     await expect(page.locator("p.alert")).toBeVisible();
 
     await page.getByTestId("add-to-bag").click();
     await expect(page.getByTestId("bag-drawer")).toBeVisible();
-    await expect(page.getByTestId("bag-line-full-disclosure-a4-matte-black")).toBeVisible();
+    await expect(page.getByTestId("bag-line-nice-try-a4-matte-black")).toBeVisible();
     await closeBag(page);
 
     await page.locator("#size-guide").getByRole("button", { name: /Large/ }).click();
     await expect(page.getByTestId("sticky-buy")).toContainText("Large, £169");
     await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
     await page.getByTestId("add-to-bag").click();
-    await expect(page.getByTestId("bag-line-full-disclosure-50x70-matte-black")).toBeVisible();
+    await expect(page.getByTestId("bag-line-nice-try-50x70-matte-black")).toBeVisible();
     await closeBag(page);
 
     const checkoutRequest = page.waitForRequest(
@@ -207,7 +207,7 @@ test.describe("storefront", () => {
     await expect(page.getByTestId("sticky-buy")).toContainText("Small A4, £59");
     await expectNoOverflow(page);
     await page.getByTestId("add-to-bag-final").click();
-    await expect(page.getByTestId("bag-line-full-disclosure-a4-matte-black")).toBeVisible();
+    await expect(page.getByTestId("bag-line-nice-try-a4-matte-black")).toBeVisible();
     await closeBag(page);
     await expectStripeRedirect(page, "buy-now-final", "a4");
   });
@@ -244,7 +244,7 @@ test.describe("storefront", () => {
     await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     await expect(sticky).toHaveAttribute("data-visible", "true");
     const bar = await sticky.boundingBox();
-    const title = await page.getByRole("heading", { name: "What turns up at your door" }).boundingBox();
+    const title = await page.getByRole("heading", { name: "In the box" }).boundingBox();
     expect(title!.y + title!.height).toBeLessThanOrEqual(bar!.y);
     await expectStripeRedirect(page, "buy-now-sticky", "a4");
   });
@@ -296,7 +296,7 @@ test.describe("storefront", () => {
   test("the full-screen artwork zooms and closes with Escape", async ({ page }) => {
     await openGallery(page);
     await page.getByRole("button", { name: "Look closer" }).click();
-    const viewer = page.getByRole("dialog", { name: "Full Disclosure" });
+    const viewer = page.getByRole("dialog", { name: "Nice Try" });
     await expect(viewer).toBeVisible();
     await expect(viewer.locator("img")).toBeVisible();
     await viewer.getByRole("button", { name: "Zoom in" }).click();
@@ -357,22 +357,22 @@ test.describe("storefront", () => {
     const button = page.getByTestId("wall-view");
     await button.click();
     let model = await opened();
-    expect(model.pathname).toBe("/wall/full-disclosure-large.usdz");
+    expect(model.pathname).toBe("/wall/nice-try-large.usdz");
     const banner = new URLSearchParams(model.hash.slice(1));
     expect(Object.fromEntries(banner)).toEqual({
       allowsContentScaling: "0",
       callToAction: "Buy now",
-      checkoutTitle: "Full Disclosure",
+      checkoutTitle: "Nice Try",
       checkoutSubtitle: "Large, 50 × 70 cm, framed",
       price: "£169",
     });
     await page.locator("#size-guide").getByRole("button", { name: /Small A4/ }).click();
     await button.click();
     model = await opened();
-    expect(model.pathname).toBe("/wall/full-disclosure-small.usdz");
+    expect(model.pathname).toBe("/wall/nice-try-small.usdz");
 
     for (const [file, type] of [["large.usdz", "model/vnd.usdz+zip"], ["small.usdz", "model/vnd.usdz+zip"], ["large.glb", "model/gltf-binary"], ["small.glb", "model/gltf-binary"]]) {
-      const response = await page.request.get(`/wall/full-disclosure-${file}`);
+      const response = await page.request.get(`/wall/nice-try-${file}`);
       expect(response.ok(), file).toBeTruthy();
       expect(response.headers()["content-type"], file).toContain(type);
     }
@@ -405,7 +405,7 @@ test.describe("storefront", () => {
           paid: true,
           orderId: "NV-204518",
           customer: { name: "Sam Carter", line1: "14 Mill Lane", city: "Leeds", postcode: "LS1 4AB" },
-          lines: [{ name: "Full Disclosure", sizeLabel: "50×70", finishLabel: "Matte Black", quantity: 1, linePence: 16900 }],
+          lines: [{ name: "Nice Try", sizeLabel: "50×70", finishLabel: "Matte Black", quantity: 1, linePence: 16900 }],
           shippingPence: 0,
           totalPence: 16900,
         },
@@ -434,7 +434,7 @@ test.describe("storefront", () => {
     await page.goto("/editions/el-capitan");
     await expect(page).toHaveURL(/\/$/);
     await openGallery(page);
-    await expect(page.getByRole("heading", { name: "Full Disclosure" }).first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Nice Try" }).first()).toBeVisible();
     await page.goto("/delivery");
     await expect(page).toHaveURL(/\/shipping$/);
   });
@@ -484,7 +484,7 @@ test.describe("trust, legal, and technical pages", () => {
     expect(health.ok()).toBeTruthy();
     expect(await health.json()).toEqual({ ok: true });
 
-    const image = await page.request.get("/images/xray/full-disclosure-640.avif");
+    const image = await page.request.get("/images/nice/nice-try-640.avif");
     expect(image.ok()).toBeTruthy();
     expect(image.headers()["cache-control"]).toContain("max-age=31536000");
     expect(image.headers()["cache-control"]).toContain("immutable");

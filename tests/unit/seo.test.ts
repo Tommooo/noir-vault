@@ -12,26 +12,26 @@ describe("hero poster variants", () => {
     expect(HERO_POSTER_WIDTHS).toEqual([640, 800, 960, 1280]);
     expect(IMAGE_WIDTHS).toContain(960);
     expect(heroPosterSrcSet()).toBe(
-      "/images/xray/full-disclosure-640.webp 640w, /images/xray/full-disclosure-800.webp 800w, /images/xray/full-disclosure-960.webp 960w, /images/xray/full-disclosure-1280.webp 1280w",
+      "/images/nice/nice-try-640.webp 640w, /images/nice/nice-try-800.webp 800w, /images/nice/nice-try-960.webp 960w, /images/nice/nice-try-1280.webp 1280w",
     );
-    expect(artworkSrcSet("full-disclosure", "webp")).toContain("full-disclosure-960.webp 960w");
-    expect(artworkSrcSet("full-disclosure", "avif")).toContain("full-disclosure-960.avif 960w");
+    expect(artworkSrcSet("nice-try", "webp")).toContain("nice-try-960.webp 960w");
+    expect(artworkSrcSet("nice-try", "avif")).toContain("nice-try-960.avif 960w");
 
     for (const width of HERO_POSTER_WIDTHS) {
-      const file = path.join(root, `public/images/xray/full-disclosure-${width}.webp`);
+      const file = path.join(root, `public/images/nice/nice-try-${width}.webp`);
       expect(existsSync(file), file).toBe(true);
     }
 
-    const poster1280 = statSync(path.join(root, "public/images/xray/full-disclosure-1280.webp")).size;
-    const poster960 = statSync(path.join(root, "public/images/xray/full-disclosure-960.webp")).size;
-    const poster640 = statSync(path.join(root, "public/images/xray/full-disclosure-640.webp")).size;
-    // WebP is only the spare for old browsers.
-    expect(poster1280).toBeLessThan(220_000);
+    const poster1280 = statSync(path.join(root, "public/images/nice/nice-try-1280.webp")).size;
+    const poster960 = statSync(path.join(root, "public/images/nice/nice-try-960.webp")).size;
+    const poster640 = statSync(path.join(root, "public/images/nice/nice-try-640.webp")).size;
+    // Fine engraved lines weigh more than plain pictures. WebP is only the spare for old browsers.
+    expect(poster1280).toBeLessThan(560_000);
     expect(poster960).toBeLessThan(poster1280);
     expect(poster640).toBeLessThan(poster960);
-    // These are the ones a phone or a computer shows first, before the live X-ray is ready.
-    expect(statSync(path.join(root, "public/images/xray/front-1000.avif")).size).toBeLessThan(45_000);
-    expect(statSync(path.join(root, "public/images/xray/front-2000.avif")).size).toBeLessThan(100_000);
+    // These are the ones a phone or a computer shows first, before the live glass is ready.
+    expect(statSync(path.join(root, "public/images/nice/whole-tall.avif")).size).toBeLessThan(110_000);
+    expect(statSync(path.join(root, "public/images/nice/whole.avif")).size).toBeLessThan(150_000);
   });
 });
 
@@ -65,12 +65,12 @@ describe("moving to a real domain", () => {
 });
 
 describe("product JSON-LD", () => {
-  it("describes Full Disclosure with two GBP offers, shipping, and returns", () => {
+  it("describes Nice Try with two GBP offers, shipping, and returns", () => {
     const schema = productJsonLd();
     expect(schema["@type"]).toBe("Product");
-    expect(schema.name).toBe("Full Disclosure");
+    expect(schema.name).toBe("Nice Try");
     expect(schema.brand).toEqual({ "@type": "Brand", name: "Noir Vault" });
-    expect(schema.image[0]).toBe("https://noir-vault-cemc.onrender.com/images/xray/full-disclosure-1280.webp");
+    expect(schema.image[0]).toBe("https://noir-vault-cemc.onrender.com/images/nice/nice-try-1280.webp");
     for (const image of schema.image) expect(existsSync(path.join(root, "public", new URL(image).pathname)), image).toBe(true);
     expect(schema.offers).toHaveLength(2);
     expect(schema.offers.map((offer) => [offer.name, offer.price, offer.priceCurrency, offer.availability])).toEqual([

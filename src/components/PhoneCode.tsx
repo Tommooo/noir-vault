@@ -7,8 +7,8 @@ export default function PhoneCode({ path }: { path: string }) {
   const shape = data.flatMap((row, y) => row.map((on, x) => (on ? `M${x} ${y}h1v1h-1z` : ""))).join("");
   return (
     <svg viewBox={`0 0 ${size} ${size}`} role="img" aria-label="Code that opens this page on your phone" shapeRendering="crispEdges">
-      <path fill="#fff" d={`M0 0h${size}v${size}h-${size}z`} />
-      <path fill="#0b0b0b" d={shape} />
+      <path fill="#e6e3d3" d={`M0 0h${size}v${size}h-${size}z`} />
+      <path fill="#000" d={shape} />
     </svg>
   );
 }

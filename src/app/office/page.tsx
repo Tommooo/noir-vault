@@ -8,7 +8,7 @@ import { getSize } from "@/lib/sizes";
 
 export const metadata = pageMetadata({
   title: "Framed art for offices",
-  description: "Full Disclosure for offices, studios and reception walls. Framed in the UK, delivered ready to hang. Ask about five or more.",
+  description: "Nice Try for offices, studios and reception walls. Framed in the UK, delivered ready to hang. Ask about five or more.",
   path: "/office",
 });
 
@@ -20,9 +20,9 @@ export default function OfficePage() {
   return (
     <GuidePage
       title="For the wall behind the desk"
-      lead="A vault full of cash with nothing hidden. It says what everyone in the room is thinking."
+      lead="A banknote portrait that took a bullet and didn’t blink. Put him where the hard meetings happen."
       picture={
-        <Photo name="desk" width={2400} height={2000} sizes="100vw" alt="The Large print on a dark wall above a desk, with books and a black lamp" />
+        <Photo name="desk" width={2400} height={1600} sizes="100vw" alt="The Large print on a dark wall above a desk, with books and a black lamp" />
       }
     >
       <h2>Where it works</h2>

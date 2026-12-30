@@ -1,13 +1,12 @@
-/* The scanner's own colours: white screen, black film, paper orange, metal blue. Orange is for buying, and nothing else. */
+/* The poster's own colours: black ink, banknote paper, and the copper of the bullet. Copper is for buying, and nothing else. */
 :root {
-  --bg: #fbfbf7;
-  --ink: #000;
-  --cash: #ff7d14;
-  --steel: #1c55c4;
-  --surface: #eceee9;
-  --muted: #545a60;
-  --line: rgb(0 0 0 / 18%);
-  --alert: #b3261e;
+  --bg: #000;
+  --ink: #e6e3d3;
+  --copper: #dc7f45;
+  --surface: #131714;
+  --muted: #a3ae9f;
+  --line: rgb(226 222 200 / 24%);
+  --alert: #ff9b91;
   --round: 5px;
   --edge: clamp(22px, 3.4vw, 64px);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -21,19 +20,8 @@
   --left: calc(var(--edge) + var(--safe-left));
   --right: calc(var(--edge) + var(--safe-right));
   --sticky-buy-bar: 78px;
-  color-scheme: light;
-}
-
-/* The film side. */
-.night {
-  --bg: #000;
-  --ink: #fff;
-  --surface: #171a1f;
-  --muted: #a7afb9;
-  --line: rgb(255 255 255 / 24%);
-  --alert: #ff9b91;
-  background: var(--bg);
-  color: var(--ink);
+  --card: 340px;
+  color-scheme: dark;
 }
 
 *,
@@ -110,11 +98,20 @@ button {
 
 h1,
 h2 {
-  font-weight: 600;
-  font-stretch: 75%;
-  letter-spacing: -0.045em;
-  line-height: 0.92;
+  font: 900 1em/0.94 var(--note), "Bodoni 72", Didot, Georgia, serif;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
   text-wrap: balance;
+}
+
+/* The poster's own lettering: solid at the top, lines ruled through the lower part. Each line of a heading gets its own. */
+.cut {
+  background:
+    linear-gradient(var(--ink) 48%, transparent 48%) 0 0 / 100% 0.94em,
+    repeating-linear-gradient(var(--ink) 0 0.0235em, rgb(230 227 211 / 26%) 0.0235em 0.036em) 0 0 / 100% 0.94em;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 h3 {
@@ -146,7 +143,7 @@ h3 {
 }
 
 .cta {
-  background-color: var(--cash);
+  background-color: var(--copper);
   color: #000;
 }
 
@@ -163,9 +160,9 @@ h3 {
   cursor: default;
 }
 
-/* While checkout opens, the scan runs across the button. */
+/* While checkout opens, the button fills. */
 .cta[data-busy] {
-  background: linear-gradient(var(--cash), var(--cash)) 0 0 / 100% 100% no-repeat #ffc48f;
+  background: linear-gradient(var(--copper), var(--copper)) 0 0 / 100% 100% no-repeat #f0b48f;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -260,20 +257,13 @@ main:focus {
   background: var(--bg);
 }
 
-/* Over the X-ray it is see-through, and always the opposite of whatever is behind it. */
+/* Over the glass it is see-through. */
 main.home {
   margin-top: calc(-1 * (var(--header) + var(--safe-top)));
 }
 
 body:has(main.home):not([data-past]) .site-header {
   background: none;
-  color: #fff;
-  mix-blend-mode: difference;
-}
-
-body:has(main.home):not([data-past]) .bag-count {
-  background: #fff;
-  color: #000;
 }
 
 /* Keeps links clear of the floating buy bar when they are reached by keyboard. */
@@ -290,10 +280,9 @@ body:has(main.home):not([data-past]) .bag-count {
 
 .brand {
   margin-right: auto;
-  font-size: 23px;
-  font-weight: 650;
-  font-stretch: 75%;
-  letter-spacing: -0.03em;
+  font: 900 21px/1 var(--note), "Bodoni 72", Didot, Georgia, serif;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
 }
 
 .site-header nav {
@@ -328,8 +317,8 @@ body:has(main.home):not([data-past]) .bag-count {
   gap: 10px;
   margin-top: auto;
   padding-block: 28px calc(32px + var(--safe-bottom));
-  background: #000;
-  color: #a7afb9;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
   font-size: 15px;
 }
 
@@ -338,7 +327,7 @@ body:has(main.home):not([data-past]) .bag-count {
   flex-wrap: wrap;
   justify-content: center;
   gap: 0 24px;
-  color: #fff;
+  color: var(--ink);
 }
 
 .site-footer nav ~ nav {
@@ -359,7 +348,7 @@ body:has(main.home):not([data-past]) .bag-count {
 
 .legal-page h1,
 .confirm h1 {
-  font-size: clamp(48px, 7vw, 104px);
+  font-size: clamp(40px, 5.4vw, 84px);
 }
 
 .legal-page h1 {
@@ -376,9 +365,9 @@ body:has(main.home):not([data-past]) .bag-count {
 .legal-copy h2,
 .confirm-card h2 {
   color: var(--ink);
-  font: 650 27px/1.12 var(--sans), "Helvetica Neue", Arial, sans-serif;
-  font-stretch: 84%;
-  letter-spacing: -0.025em;
+  font: 650 23px/1.2 var(--sans), "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: -0.02em;
+  text-transform: none;
   margin-top: 22px;
 }
 
@@ -453,6 +442,7 @@ body:has(main.home):not([data-past]) .bag-count {
 @media (min-width: 900px) {
   :root {
     --header: 76px;
+    --card: 400px;
   }
 
   .site-header nav {
@@ -484,7 +474,7 @@ body:has(main.home):not([data-past]) .bag-count {
 
 @media (hover: hover) and (pointer: fine) {
   .cta:hover {
-    background-color: #ff9238;
+    background-color: #ec9459;
   }
 
   .quiet-btn:hover {
@@ -528,7 +518,7 @@ body:has(main.home):not([data-past]) .bag-count {
 }
 
 .guide-page h1 {
-  font-size: clamp(48px, 7vw, 104px);
+  font-size: clamp(40px, 5.4vw, 84px);
 }
 
 .guide-page > header p {
@@ -604,7 +594,7 @@ body:has(main.home):not([data-past]) .bag-count {
   width: 100%;
   min-height: 54px;
   padding: 0 16px;
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid var(--line);
   border-radius: var(--round);
   background: transparent;
   color: var(--ink);
@@ -626,7 +616,7 @@ body:has(main.home):not([data-past]) .bag-count {
 }
 
 .wide-page h1 {
-  font-size: clamp(48px, 7vw, 104px);
+  font-size: clamp(40px, 5.4vw, 84px);
 }
 
 .wide-page > header p {

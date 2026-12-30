@@ -1,6 +1,6 @@
 # NOIR VAULT
 
-Full Disclosure: a framed art print of a locked vault full of cash, coloured the way an airport scanner would see it, in 20 mm matte-black wood. The artwork is drawn in 3D; it is not a real X-ray, and the site must never say it is.
+Nice Try: a framed art print of Benjamin Franklin, engraved the way a banknote is, behind glass that has just stopped a bullet. The bullet, the cracks and the dust are all printed. The real front is clear acrylic and arrives whole, and the site must always make that plain.
 
 Sizes: Small A4 (21 × 30 cm) £59, Large 50 × 70 cm £169. Large is the default. Framed to order with free tracked UK mainland delivery in 3–5 working days.
 
@@ -14,25 +14,25 @@ npm start
 
 Open [http://localhost:3000](http://localhost:3000). Development uses `npm run dev`. `npm start` needs a Unix shell; on Windows use `npx next start --port 3000`.
 
-Responsive AVIF and WebP files live in `public/images/xray/`. To rebuild them from the artwork next to this folder:
+Responsive AVIF and WebP files live in `public/images/nice/`. To rebuild them from the artwork next to this folder:
 
 ```bash
-node scripts/build-pictures.mjs          # everything, or name jobs: poster rooms sofa fronts stills shared wallpapers
-python scripts/build-font.py             # the text typeface, cut to the letters used here
-node scripts/check-contrast.mjs          # measures the words over the live X-ray, from real pixels
+node scripts/build-pictures.mjs          # everything, or name jobs: poster rooms wall glass sofa fronts stills shared wallpapers
+python scripts/build-font.py             # the typefaces, cut to the letters used here
+node scripts/check-contrast.mjs          # measures the words over the live glass, from real pixels
 ```
 
 ## The shop page
 
-The page opens on the X-ray itself, drawn live. Scrolling flies round it: locked, loaded, declared (a list of what is inside; tap one to go to it), then framed on a wall. Below that: a bedroom, what turns up at the door, both sizes over one sofa, questions, and a last chance to order. Scanners colour paper orange and metal blue, so the money is orange, and so is anything you buy with.
+The page is the sheet of glass, drawn live. A shot lands as you arrive; click or tap and it cracks there too, up to five more times. Scrolling moves in on the bullet, then an eye, then the glass shrinks into its frame on a concrete wall. Below that: what is in the box, both sizes over one sofa, questions, and a last chance to order. Copper is the bullet, and the only other things in that colour are the buy buttons.
 
-- `src/lib/vault/` is the X-ray. `shapes.ts` and `scene.ts` model the vault, `worker.ts` builds it off the main thread, `xray.ts` draws it, and `journey.ts` holds the camera stops and the list of contents.
-- `src/components/Vault.tsx` runs the ride. It only draws while something moves or a clock ticks, and stops when scrolled away. A slow graphics chip gets fewer dots, not fewer frames. Without WebGL the still picture stays; with Reduce Motion the camera cuts between stops.
-- The poster is the same model, drawn bigger: `node art.cjs <long edge in pixels>` in `../artwork/quiet`. The rooms come from `rooms.sh` there.
+- `src/lib/glass/engine.ts` draws the print and the glass over it. `journey.ts` holds the camera stops and what the shop says back to each hit. `wall.ts` says where the print hangs in the wall photos; measure it again if those are ever re-rendered, or the glass will miss its frame.
+- `src/components/Glass.tsx` runs the ride. It only draws while something moves, and stops when scrolled away. A slow graphics chip gets fewer dots, not fewer frames. Without WebGL the still picture stays; with Reduce Motion the camera cuts between stops and the shot has already landed.
+- The poster is made in `../artwork/nice`: `engrave.py` cuts the lines, `cracks.py` and `glass.py` make the glass, `rooms.sh` renders the rooms, `pack.py` packs the pieces the live glass uses.
 - Restart the shop after adding pictures: Next.js only serves files that were there when it started.
-- Colours are at the top of `globals.css`; `.night` turns them round for a dark section.
-- All lettering is Mona Sans, cut down. Its licence is in `src/fonts`.
-- No longer used, and safe to remove: `scripts/build-preview.mjs` (the link preview now comes from `build-pictures.mjs shared`), `LoadBar.tsx`, `Stack.tsx`, `stack-art.json`, `Dive.tsx`, `TurnView.tsx`, `film.ts`, `flight.ts`, `flight-data.json`, `michroma.woff2`, and the picture folders `craft`, `ml`, `real`, `stack`, `turn` and `v5`. Keep `liquid`: the wall page uses its sofa and wall.
+- Colours are at the top of `globals.css`. `.cut` is the banknote lettering on headings.
+- Headings are Bodoni Moda and everything else is Mona Sans, both cut down. Their licences are in `src/fonts`.
+- No longer used, and safe to remove: `scripts/build-preview.mjs` (the link preview now comes from `build-pictures.mjs shared`), `LoadBar.tsx`, `Stack.tsx`, `stack-art.json`, `Dive.tsx`, `TurnView.tsx`, `film.ts`, `flight.ts`, `flight-data.json`, `michroma.woff2`, `Vault.tsx`, `src/lib/vault`, `tests/unit/vault.test.ts`, the `full-disclosure` files in `public/wall` and `public/downloads`, and the picture folders `craft`, `ml`, `real`, `stack`, `turn`, `v5` and `xray`. Keep `liquid`: the wall page uses its sofa and wall.
 - `src/components/WallView.tsx` opens the phone's camera and shows the print on the visitor's wall at true size. Its files in `public/wall` come from `../artwork/ml/wall_view.py`.
 - `SELLER_NAME` and `SELLER_ADDRESS` fill in Contact, Terms and the order email. Set them before the shop sells. They are read when the site is built.
 
@@ -70,8 +70,8 @@ Playwright starts the production server and runs the storefront checks on WebKit
 
 Copy `.env.example` to `.env.local` and set `STRIPE_SECRET_KEY`.
 
-`POST /api/checkout` accepts `{ "items": [{ "artworkId", "size", "finish", "quantity" }] }`, looks up the print, size, and finish on the server, prices in GBP pence, and returns `{ "url" }` for Stripe Checkout. Sizes are `a4` and `50x70`. If `size` is omitted, checkout defaults to 50×70 cm. SKUs are `NV-full-disclosure-a4-matte-black` and `NV-full-disclosure-50x70-matte-black`.
+`POST /api/checkout` accepts `{ "items": [{ "artworkId", "size", "finish", "quantity" }] }`, looks up the print, size, and finish on the server, prices in GBP pence, and returns `{ "url" }` for Stripe Checkout. Sizes are `a4` and `50x70`. If `size` is omitted, checkout defaults to 50×70 cm. SKUs are `NV-nice-try-a4-matte-black` and `NV-nice-try-50x70-matte-black`.
 
-Without the key, checkout returns 503 and the bag explains that Stripe is not configured. `sk_test_` and `rk_test_` keys are reported as Stripe test mode. `sk_live_` and `rk_live_` keys are reported as live mode. Checkout Sessions disable Adaptive Pricing so totals stay in GBP, and line items include the Full Disclosure artwork image. `GET /api/health` returns `{ "ok": true }` for Render health checks.
+Without the key, checkout returns 503 and the bag explains that Stripe is not configured. `sk_test_` and `rk_test_` keys are reported as Stripe test mode. `sk_live_` and `rk_live_` keys are reported as live mode. Checkout Sessions disable Adaptive Pricing so totals stay in GBP, and line items include the Nice Try artwork image. `GET /api/health` returns `{ "ok": true }` for Render health checks.
 
 Customer order confirmation does not expose a fulfilment CSV. Internal workshop export helpers, if used, stay off the public storefront.

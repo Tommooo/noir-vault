@@ -7,23 +7,23 @@ import styles from "./page.module.css";
 
 export const metadata = pageMetadata({
   title: "Free money wallpaper for your phone",
-  description: "Full Disclosure as a free wallpaper for your phone or computer. No sign-up.",
+  description: "Nice Try as a free wallpaper for your phone or computer. No sign-up.",
   path: "/wallpaper",
 });
 
 export default function WallpaperPage() {
   return (
-    <GuidePage title="The vault, on your phone" lead="Full Disclosure as a wallpaper. It’s free, and there’s no sign-up.">
+    <GuidePage title="Him, on your phone" lead="Nice Try as a wallpaper. It’s free, and there’s no sign-up.">
       <div className={styles.pair}>
         <figure>
-          <img src="/images/xray/wallpaper-phone.webp" width={600} height={1300} alt="The poster as a phone wallpaper, with plain black above it for the clock" />
-          <a className="cta" href="/downloads/full-disclosure-phone.jpg" download>
+          <img src="/images/nice/wallpaper-phone.webp" width={600} height={1300} alt="Nice Try as a phone wallpaper, with plain black above it for the clock" />
+          <a className="cta" href="/downloads/nice-try-phone.jpg" download>
             Save for your phone
           </a>
         </figure>
         <figure>
-          <img src="/images/xray/wallpaper-computer.webp" width={1400} height={788} alt="The poster in the middle of a wide screen" />
-          <a className="cta" href="/downloads/full-disclosure-computer.jpg" download>
+          <img src="/images/nice/wallpaper-computer.webp" width={1400} height={788} alt="Nice Try filling a wide screen" />
+          <a className="cta" href="/downloads/nice-try-computer.jpg" download>
             Save for your computer
           </a>
         </figure>

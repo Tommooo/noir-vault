@@ -1,0 +1,296 @@
+/* The page is the sheet of glass. It stays put while the words scroll past, then shrinks into its frame on the wall. */
+.journey {
+  position: relative;
+  isolation: isolate;
+  background: var(--bg);
+}
+
+.hold {
+  position: sticky;
+  top: 0;
+  height: 100lvh;
+  overflow: hidden;
+}
+
+.stage,
+.dark {
+  position: absolute;
+  inset: 0;
+}
+
+.stage {
+  overflow: hidden;
+}
+
+.stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 320ms ease;
+}
+
+[data-state="live"] .stage canvas {
+  opacity: 1;
+}
+
+/*
+ * This box is the poster: the live glass reads its place from here, so the still picture and the live one line up.
+ * On a phone the face, down to the mouth, fits between the header and the name.
+ */
+.sheet {
+  --unit: min(100vw, (100svh - 330px) * 1.11);
+  position: absolute;
+  left: calc(50vw - 0.53 * var(--unit));
+  top: calc(var(--header) - 0.15 * var(--unit) + 6px);
+  width: var(--unit);
+  aspect-ratio: 5 / 7;
+}
+
+.sheet img {
+  position: absolute;
+  top: -3.571%;
+  left: -35%;
+  width: 175%;
+  max-width: none;
+  height: auto;
+}
+
+/* Fades the sheet into black behind the header, and settles the picture down behind whatever is being read. */
+.hold::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--header) + 48px);
+  background: linear-gradient(#000 58%, transparent);
+  pointer-events: none;
+}
+
+.dark {
+  background: linear-gradient(transparent 43%, rgb(0 0 0 / 80%) 62%, #000 84%);
+  opacity: 0;
+  /* Keeps its own layer throughout: gaining and losing one drops a frame mid-scroll. */
+  will-change: opacity;
+  pointer-events: none;
+}
+
+.wall {
+  position: absolute;
+  visibility: hidden;
+}
+
+.wall img {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+}
+
+.journey[data-hung] .hold {
+  cursor: zoom-in;
+}
+
+/* ---------- The words, scrolling over it ---------- */
+
+.beats {
+  margin-top: -100lvh;
+  pointer-events: none;
+}
+
+.first {
+  position: relative;
+  min-height: 100svh;
+}
+
+.beat {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  height: 180svh;
+  padding: 0 var(--right) calc(40svh + var(--sticky-buy-bar) + var(--safe-bottom) + 24px) var(--left);
+}
+
+.last {
+  height: 150svh;
+  padding-bottom: calc(var(--sticky-buy-bar) + var(--safe-bottom) + 24px);
+}
+
+.beat h2 {
+  font-size: clamp(56px, 16.4vw, 150px);
+}
+
+.beat.last h2 {
+  font-size: 11.3vw;
+  white-space: nowrap;
+}
+
+.beat p {
+  max-width: 34ch;
+  margin-top: 14px;
+  font-size: clamp(18px, 1.5vw, 24px);
+  line-height: 1.4;
+}
+
+.beat button {
+  margin-top: 18px;
+  pointer-events: auto;
+}
+
+/* ---------- Hit it yourself ---------- */
+
+.dare {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--header) + 4px);
+  right: var(--right);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 400ms ease 1.6s, visibility 0s 1.6s;
+}
+
+[data-state="live"] .dare {
+  visibility: visible;
+  opacity: 1;
+}
+
+.dare button {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--round);
+  background: #000;
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-size: 15px;
+  font-weight: 600;
+  pointer-events: auto;
+  transition: transform 160ms var(--ease-out);
+}
+
+.dare button:active {
+  transform: scale(0.97);
+}
+
+.dare span:not(:empty) {
+  padding: 4px 10px;
+  border-radius: var(--round);
+  background: #000;
+  font-size: 15px;
+}
+
+@media (min-aspect-ratio: 1) {
+  .sheet {
+    --unit: calc(100lvh / 1.14);
+    left: min(50vw - 0.42 * var(--unit), 100vw - var(--right) - var(--card) - 0.93 * var(--unit));
+    /* Low enough for the 100 in the corner of the note to clear the header. */
+    top: calc(var(--header) + 10px - 0.056 * var(--unit));
+  }
+
+  .dark {
+    background: linear-gradient(90deg, rgb(0 0 0 / 90%) 14%, rgb(0 0 0 / 66%) 34%, transparent 56%);
+  }
+
+  .hold::after {
+    height: calc(var(--header) + 40px);
+    background: linear-gradient(rgb(0 0 0 / 88%), rgb(0 0 0 / 62%) 50%, transparent);
+  }
+
+  .beat,
+  .last {
+    align-items: center;
+    padding-bottom: 0;
+  }
+
+  .last {
+    padding-top: 50svh;
+  }
+
+  .beat h2,
+  .beat.last h2 {
+    max-width: 5.2em;
+    white-space: normal;
+    font-size: clamp(60px, min(8.6vw, 17svh), 190px);
+  }
+
+  .beat p {
+    margin-top: 22px;
+  }
+
+  .beat button {
+    margin-top: 28px;
+  }
+
+  .dare {
+    top: calc(var(--header) + 18px);
+    right: auto;
+    left: var(--left);
+    align-items: flex-start;
+  }
+}
+
+@media (min-aspect-ratio: 1) and (orientation: landscape) {
+  .sheet img {
+    left: -105%;
+    width: 280%;
+  }
+}
+
+/* A phone on its side. */
+@media (min-aspect-ratio: 1) and (max-height: 500px) {
+  .last {
+    padding-top: 58svh;
+  }
+
+  .beat h2,
+  .beat.last h2 {
+    max-width: none;
+    font-size: 13svh;
+    white-space: nowrap;
+  }
+
+  .beat p {
+    max-width: 26ch;
+    margin-top: 10px;
+    font-size: 17px;
+  }
+
+  .beat button {
+    margin-top: 12px;
+  }
+
+  .dare {
+    top: calc(var(--header) + 58px);
+  }
+}
+
+/* A short phone keeps the print clear by dropping the line under the heading. */
+@media (max-aspect-ratio: 1) and (max-height: 600px) {
+  .last p {
+    display: none;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hold {
+    cursor: crosshair;
+  }
+
+  .dare button:hover {
+    background: var(--surface);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage canvas,
+  [data-state="live"] .dare,
+  .dare,
+  .dare button {
+    transition: none;
+  }
+
+  .dare button:active {
+    transform: none;
+  }
+}

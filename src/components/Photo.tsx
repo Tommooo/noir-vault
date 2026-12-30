@@ -1,10 +1,10 @@
 const WIDTHS = [800, 1400, 2400] as const;
 
 const srcSet = (name: string, format: "avif" | "webp", widths: readonly number[]) =>
-  widths.map((width) => `/images/xray/${name}-${width}.${format} ${width}w`).join(", ");
+  widths.map((width) => `/images/nice/${name}-${width}.${format} ${width}w`).join(", ");
 
 /** The upright crops for phones, and their shapes, so the page keeps the right space for them while they load. */
-const TALL: Record<string, readonly [number, number]> = { bed: [1200, 1455], side: [1200, 1420], "sofa-large": [1100, 1390], "sofa-small": [1100, 1390] };
+const TALL: Record<string, readonly [number, number]> = { desk: [1200, 1500], "sofa-large": [1100, 1390], "sofa-small": [1100, 1390] };
 
 /** One of the site's photos. `tall` means there is a second, upright crop for phones. */
 export default function Photo({
@@ -32,14 +32,14 @@ export default function Photo({
     <picture>
       {upright ? (
         <>
-          <source media={media} width={tallWidth} height={tallHeight} type="image/avif" srcSet={`/images/xray/${name}-tall.avif`} />
-          <source media={media} width={tallWidth} height={tallHeight} type="image/webp" srcSet={`/images/xray/${name}-tall.webp`} />
+          <source media={media} width={tallWidth} height={tallHeight} type="image/avif" srcSet={`/images/nice/${name}-tall.avif`} />
+          <source media={media} width={tallWidth} height={tallHeight} type="image/webp" srcSet={`/images/nice/${name}-tall.webp`} />
         </>
       ) : null}
       <source type="image/avif" srcSet={srcSet(name, "avif", widths)} sizes={sizes} />
       <source type="image/webp" srcSet={srcSet(name, "webp", widths)} sizes={sizes} />
       <img
-        src={`/images/xray/${name}-${widths[1]}.webp`}
+        src={`/images/nice/${name}-${widths[1]}.webp`}
         alt={alt}
         width={width}
         height={height}

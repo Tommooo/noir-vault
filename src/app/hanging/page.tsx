@@ -16,7 +16,7 @@ export default function HangingPage() {
       title="How to hang it"
       lead="Ten minutes, a pencil, a tape measure and a level. The one in your phone is fine."
       picture={
-        <Photo name="bed" tall width={2400} height={1323} sizes="100vw" alt="The Large print hung over a bed, with a small lamp above it" />
+        <Photo name="desk" tall width={2400} height={1600} sizes="100vw" alt="The Large print on a dark wall over a desk, under a black lamp" />
       }
     >
       <h2>How high</h2>
@@ -57,7 +57,7 @@ export default function HangingPage() {
         <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>, and we’ll repair, replace or refund it.
       </p>
       <Link className="cta" href="/">
-        See Full Disclosure
+        See Nice Try
       </Link>
     </GuidePage>
   );

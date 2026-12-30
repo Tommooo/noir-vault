@@ -6,8 +6,7 @@
 }
 
 .lost h1 {
-  font-size: clamp(64px, 15vw, 240px);
-  line-height: 0.84;
+  font-size: clamp(60px, 14vw, 230px);
 }
 
 .lost p {
