@@ -46,7 +46,7 @@ async function hung(extract, width) {
 
 const jobs = {
   async poster() {
-    for (const width of [640, 960, 1280, 1636, 2454]) {
+    for (const width of [640, 800, 960, 1280, 1636, 2454]) {
       await both(big(LARGE).resize({ width, kernel: "lanczos3" }), `millionaire-loading-${width}`, { avif: width > 1300 ? 50 : 56, webp: 58, full: width < 1300 });
     }
   },
@@ -55,7 +55,7 @@ const jobs = {
     for (const width of [1600, 2800]) await both(sharp(plate).resize({ width }), `wall-${width}`, { avif: 48, webp: 74 });
     // Phones: the middle 1.2 m.
     const across = Math.round((1.2 / 3.4) * 4200);
-    await both(sharp(plate).extract({ left: Math.round((4200 - across) / 2), top: 0, width: across, height: 2594 }).resize({ width: 1000 }), "wall-tall", { avif: 48, webp: 74 });
+    await both(sharp(plate).extract({ left: Math.round((4200 - across) / 2), top: 0, width: across, height: 2594 }).resize({ width: 1000 }), "wall-tall", { avif: 42, webp: 70 });
   },
   async zoom() {
     for (const name of ["wide-1", "wide-2", "tall-1", "tall-2"]) await both(big(`print/zoom-${name}.png`), `zoom-${name}`, { avif: 50, webp: 80 });

@@ -38,9 +38,6 @@ export default defineConfig({
         browserName: "chromium",
         viewport: { width: 1440, height: 900 },
         deviceScaleFactor: 1,
-        launchOptions: {
-          args: ["--use-gl=angle", "--enable-webgl", "--ignore-gpu-blocklist", "--enable-unsafe-swiftshader"],
-        },
       },
     },
   ],

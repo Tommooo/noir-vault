@@ -1,7 +1,7 @@
 import type { SizeId } from "@/lib/sizes";
 
-export const IMAGE_WIDTHS = [640, 960, 1280, 1636, 2454] as const;
-export const HERO_POSTER_WIDTHS = [640, 960, 1280] as const;
+export const IMAGE_WIDTHS = [640, 800, 960, 1280, 1636, 2454] as const;
+export const HERO_POSTER_WIDTHS = [640, 800, 960, 1280] as const;
 export const ART_WIDTH = 2454;
 export const ART_HEIGHT = 3460;
 
@@ -40,11 +40,7 @@ export function getArtwork(slug: string) {
 }
 
 function fileWidth(width: number) {
-  if (width <= 640) return 640;
-  if (width <= 960) return 960;
-  if (width <= 1280) return 1280;
-  if (width <= 1636) return 1636;
-  return 2454;
+  return IMAGE_WIDTHS.find((made) => width <= made) ?? 2454;
 }
 
 export function artworkFile(slug: string, width: number, format: "avif" | "webp") {

@@ -8,10 +8,11 @@ import SiteHeader from "@/components/SiteHeader";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, isSearchIndexable, siteUrl } from "@/lib/site";
 import "./globals.css";
 
-const mona = localFont({
-  src: "../../node_modules/@fontsource-variable/mona-sans/files/mona-sans-latin-wdth-normal.woff2",
-  weight: "200 900",
-  declarations: [{ prop: "font-stretch", value: "75% 125%" }],
+/** Mona Sans, cut down to the weights and letters used here by scripts/build-font.py. */
+const text = localFont({
+  src: "../fonts/vault-sans.woff2",
+  weight: "400 800",
+  declarations: [{ prop: "font-stretch", value: "100% 125%" }],
   variable: "--sans",
   adjustFontFallback: "Arial",
   display: "swap",
@@ -70,7 +71,7 @@ export const viewport: Viewport = {
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     // The home page marks this tag before React sees it, to start with the lamp off.
-    <html className={`${mona.variable} ${michroma.variable}`} lang="en-GB" suppressHydrationWarning>
+    <html className={`${text.variable} ${michroma.variable}`} lang="en-GB" suppressHydrationWarning>
       <body>
         <BagProvider>
           <a className="skip" href="#main">

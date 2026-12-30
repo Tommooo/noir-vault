@@ -39,8 +39,18 @@
   --btn-line: rgb(242 245 255 / 42%);
   --btn-hover: #fff;
   --alert: #ff9b85;
+  color-scheme: dark;
   background: #000;
   color: var(--led);
+}
+
+/* The shop is dark to the very edges: the scrollbar, and the bounce at the top of an iPhone page. */
+html:has([data-testid="dive"]) {
+  color-scheme: dark;
+}
+
+html:has([data-testid="dive"]) :is(body, .app-shell) {
+  background: #000;
 }
 
 *,

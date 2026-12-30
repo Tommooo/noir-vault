@@ -8,11 +8,11 @@ import { CANONICAL_SITE_URL, canonicalUrl, isSearchIndexable, OLD_SITE_URL, shop
 const root = path.resolve(__dirname, "../..");
 
 describe("hero poster variants", () => {
-  it("exposes 640w, 960w, and 1280w WebP files for the LCP poster", () => {
-    expect(HERO_POSTER_WIDTHS).toEqual([640, 960, 1280]);
+  it("exposes four WebP files for the LCP poster", () => {
+    expect(HERO_POSTER_WIDTHS).toEqual([640, 800, 960, 1280]);
     expect(IMAGE_WIDTHS).toContain(960);
     expect(heroPosterSrcSet()).toBe(
-      "/images/ml/millionaire-loading-640.webp 640w, /images/ml/millionaire-loading-960.webp 960w, /images/ml/millionaire-loading-1280.webp 1280w",
+      "/images/ml/millionaire-loading-640.webp 640w, /images/ml/millionaire-loading-800.webp 800w, /images/ml/millionaire-loading-960.webp 960w, /images/ml/millionaire-loading-1280.webp 1280w",
     );
     expect(artworkSrcSet("millionaire-loading", "webp")).toContain("millionaire-loading-960.webp 960w");
     expect(artworkSrcSet("millionaire-loading", "avif")).toContain("millionaire-loading-960.avif 960w");
@@ -29,7 +29,8 @@ describe("hero poster variants", () => {
     expect(poster1280).toBeLessThan(300_000);
     expect(poster960).toBeLessThan(poster1280);
     expect(poster640).toBeLessThan(poster960);
-    // This is the one a modern iPhone loads first.
+    // These are the ones a modern iPhone loads first.
+    expect(statSync(path.join(root, "public/images/ml/millionaire-loading-800.avif")).size).toBeLessThan(115_000);
     expect(statSync(path.join(root, "public/images/ml/millionaire-loading-960.avif")).size).toBeLessThan(150_000);
   });
 });

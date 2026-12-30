@@ -11,10 +11,10 @@ const PLATE = { wide: { w: 3.4, h: 2.1 }, tall: { w: 1.2, h: 2.1 } };
 const PRINT = 0.5;
 
 const CAPTIONS = [
-  { title: "Stuck at 63%", text: "The bar on this print never fills. That’s the point of it.", still: "millionaire-loading" },
-  { title: "What it’s loading", text: "Banded cash, a car key, a gold bar and a gun, laid out on black honeycomb.", still: "still-shelf" },
-  { title: "240 notes, all ours", text: "We designed our own hundred, front and back, then buried half the poster in it.", still: "zoom-wide-1" },
-  { title: "Read the small print", text: "It admits the money’s worth nothing. On the Large, you can read it off the wall.", still: "zoom-wide-2" },
+  { title: "Stuck at 63%", text: "The bar on this print never fills. That’s the point of it.", still: "millionaire-loading-1280", width: 1280, height: 1805 },
+  { title: "What it’s loading", text: "Banded cash, a car key, a gold bar and a gun, laid out on black honeycomb.", still: "still-shelf", width: 1400, height: 868 },
+  { title: "240 notes, all ours", text: "We designed our own hundred, front and back, then buried half the poster in it.", still: "zoom-wide-1", width: 2000, height: 1143 },
+  { title: "Read the small print", text: "It admits the money’s worth nothing. On the Large, you can read it off the wall.", still: "zoom-wide-2", width: 2000, height: 1143 },
 ] as const;
 
 type Layer = { image: HTMLImageElement; x: number; y: number; w: number; h: number };
@@ -165,6 +165,11 @@ export default function Dive({ children, onHidden }: { children: ReactNode; onHi
     function onScroll() {
       read();
       void sharpen();
+      // A jump, like a link or a tap on the iPhone clock, lands at once. Only real scrolling glides.
+      if (Math.abs(want - now) > 1) {
+        now = want;
+        show();
+      }
       if (!frame && want !== now) frame = requestAnimationFrame(tick);
     }
 
@@ -219,12 +224,12 @@ export default function Dive({ children, onHidden }: { children: ReactNode; onHi
           </div>
         </div>
         <ol className={styles.captions} ref={captions} data-testid="dive-captions">
-          {CAPTIONS.map(({ title, text, still }) => (
+          {CAPTIONS.map(({ title, text, still, width, height }) => (
             <li key={title}>
               {/* Shown instead of the flight when someone has asked for less movement. */}
               <picture>
-                <source type="image/avif" srcSet={`/images/ml/${still}${still === "millionaire-loading" ? "-1280" : ""}.avif`} />
-                <img src={`/images/ml/${still}${still === "millionaire-loading" ? "-1280" : ""}.webp`} alt="" loading="lazy" decoding="async" />
+                <source type="image/avif" srcSet={`/images/ml/${still}.avif`} />
+                <img src={`/images/ml/${still}.webp`} width={width} height={height} alt="" loading="lazy" decoding="async" />
               </picture>
               <h2>{title}</h2>
               <p>{text}</p>
