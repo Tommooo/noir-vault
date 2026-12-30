@@ -72,8 +72,8 @@ test("the glass leads down to the print on its wall, and opens it", async ({ pag
   expect(errors).toEqual([]);
 });
 
-test("the glass can be hit, answers back, and gets replaced", async ({ page, browserName }) => {
-  test.skip(browserName !== "chromium", "The test machine's other browsers cannot draw it.");
+// The WebKit runs here cannot open AVIF, so they also prove the glass works from the WebP copies.
+test("the glass can be hit, answers back, and gets replaced", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("[data-state=live]")).toBeVisible({ timeout: 20000 });
   const hit = page.getByRole("button", { name: "Hit the glass" });
@@ -95,7 +95,8 @@ test("a browser that can't draw the glass keeps the picture and the words", asyn
   });
   await page.goto("/");
   const picture = page.locator("[data-state=still] img[fetchpriority=high]");
-  await expect.poll(() => picture.evaluate((img: HTMLImageElement) => [img.naturalWidth > 0, img.currentSrc.includes("shot")])).toEqual([true, true]);
+  // Upright phones need the upright crop in either format: the wide one leaves half the screen black.
+  await expect.poll(() => picture.evaluate((img: HTMLImageElement) => [img.naturalWidth > 0, img.currentSrc.includes(innerHeight > innerWidth ? "shot-tall." : "shot.")])).toEqual([true, true]);
   await expect(page.getByRole("heading", { name: "Nice Try" }).first()).toHaveCSS("opacity", "1");
   await expect(page.getByRole("button", { name: "Hit the glass" })).toBeHidden();
   await stopAt(page, 3);

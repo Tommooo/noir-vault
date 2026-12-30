@@ -41,7 +41,11 @@ const jobs = {
   /** What the live glass is drawn from: the engraving, the lettering, and the broken pane under four lights. */
   async glass() {
     const names = ["light0", "light1", "light2", "light3", "through"];
-    const grey = (name, quality) => open(`site/${name}.png`).toColourspace("b-w").avif({ quality, effort: 6 }).toFile(to(`images/nice/glass/${name}.avif`));
+    const grey = (name, quality) => Promise.all([
+      open(`site/${name}.png`).toColourspace("b-w").avif({ quality, effort: 6 }).toFile(to(`images/nice/glass/${name}.avif`)),
+      // For phones that cannot open AVIF.
+      open(`site/${name}.png`).toColourspace("b-w").webp({ quality: quality + 14, effort: 6 }).toFile(to(`images/nice/glass/${name}.webp`)),
+    ]);
     await Promise.all([grey("sheet", 46), grey("sheet-tall", 46), grey("words", 60), ...names.map((name) => grey(`wide-${name}`, 50)), ...[...names, "copper"].map((name) => grey(`near-${name}`, 50))]);
     await open("site/tilt.png").webp({ lossless: true, effort: 6 }).toFile(to("images/nice/glass/tilt.webp"));
   },

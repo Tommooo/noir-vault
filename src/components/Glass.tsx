@@ -220,7 +220,7 @@ export default function Glass({ first, closer }: { first: ReactNode; closer: Rea
     const later = window.setTimeout(async () => {
       try {
         const { createGlass, loadGlass } = await import("@/lib/glass/engine");
-        const art = await loadGlass(box.clientHeight > box.clientWidth);
+        const art = await loadGlass(box.clientHeight > box.clientWidth, plate.querySelector("img")!.currentSrc.endsWith(".avif"));
         if (gone) return;
         engine = createGlass(screen, art);
       } catch {
@@ -289,6 +289,7 @@ export default function Glass({ first, closer }: { first: ReactNode; closer: Rea
           <div className={styles.sheet} ref={sheet}>
             <picture>
               <source media="(orientation: portrait)" type="image/avif" srcSet={`/images/nice/${state === "still" ? "shot" : "whole"}-tall.avif`} />
+              <source media="(orientation: portrait)" type="image/webp" srcSet={`/images/nice/${state === "still" ? "shot" : "whole"}-tall.webp`} />
               <source type="image/avif" srcSet={`/images/nice/${state === "still" ? "shot" : "whole"}.avif`} />
               <img src={`/images/nice/${state === "still" ? "shot" : "whole"}.webp`} alt="" fetchPriority="high" decoding="async" />
             </picture>

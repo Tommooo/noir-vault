@@ -138,12 +138,14 @@ const picture = async (name: string) => {
   return createImageBitmap(await response.blob(), { colorSpaceConversion: "none", premultiplyAlpha: "none" });
 };
 
-/** Everything the glass needs, fetched together. Fails as a whole, and the still picture stays. */
-export async function loadGlass(tall: boolean) {
+/** Everything the glass needs, fetched together. Fails as a whole, and the still picture stays. iPhones before iOS 16 cannot open AVIF, so they pass false. */
+export async function loadGlass(tall: boolean, avif: boolean) {
   const lights = ["light0", "light1", "light2", "light3", "through"];
-  const [sheet, words, tilt, ...rest] = await Promise.all(
-    [tall ? "sheet-tall.avif" : "sheet.avif", "words.avif", "tilt.webp", ...lights.map((n) => `wide-${n}.avif`), ...[...lights, "copper"].map((n) => `near-${n}.avif`)].map(picture),
-  );
+  const grey = (name: string) => (avif ? picture(`${name}.avif`).catch(() => picture(`${name}.webp`)) : picture(`${name}.webp`));
+  const [tilt, sheet, words, ...rest] = await Promise.all([
+    picture("tilt.webp"),
+    ...[tall ? "sheet-tall" : "sheet", "words", ...lights.map((n) => `wide-${n}`), ...[...lights, "copper"].map((n) => `near-${n}`)].map(grey),
+  ]);
   return { sheet, words, tilt, wide: rest.slice(0, 5), near: rest.slice(5), area: tall ? SHEET.tall : SHEET.wide };
 }
 
