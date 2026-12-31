@@ -1,6 +1,6 @@
 import { getArtwork } from "@/lib/artworks";
 import { DEFAULT_FINISH_ID, getFinish, isFinishId } from "@/lib/finishes";
-import { FRAME_FACE_MM } from "@/lib/sizes";
+import { FRAME_ADDS_MM, FRAME_FACE_MM } from "@/lib/sizes";
 import type { OrderSnapshot } from "@/lib/order";
 import { skuFor } from "@/lib/checkout";
 
@@ -76,8 +76,8 @@ export function toFulfilmentCsv(order: OrderSnapshot) {
       orientation,
       line.widthMm,
       line.heightMm,
-      line.widthMm + FRAME_FACE_MM * 2,
-      line.heightMm + FRAME_FACE_MM * 2,
+      line.widthMm + FRAME_ADDS_MM,
+      line.heightMm + FRAME_ADDS_MM,
       FRAME_FACE_MM,
       finish.moulding,
       "None",

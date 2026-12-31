@@ -4,7 +4,7 @@ import { normalizeCheckoutItems, stripeLineItems, skuFor, stripeMode } from "../
 import { toFulfilmentCsv } from "../../src/lib/fulfilment-csv";
 import { isPurchasableFinish } from "../../src/lib/finishes";
 import { isSizeAvailable, PRODUCT } from "../../src/lib/artworks";
-import { SIZES } from "../../src/lib/sizes";
+import { getSize, overallMm, SIZES } from "../../src/lib/sizes";
 
 describe("pricing", () => {
   it("sells Small A4 at £59 and Large 50 × 70 cm at £169", () => {
@@ -116,6 +116,13 @@ describe("checkout payload", () => {
   });
 });
 
+describe("frame size", () => {
+  it("adds 3 cm each way, because the frame sits 5 mm over the print", () => {
+    expect(overallMm(getSize("50x70"))).toEqual({ widthMm: 530, heightMm: 730 });
+    expect(overallMm(getSize("a4"))).toEqual({ widthMm: 240, heightMm: 330 });
+  });
+});
+
 describe("fulfilment CSV helper", () => {
   it("exports rows without lighting and without a public supplier name", () => {
     const csv = toFulfilmentCsv({
@@ -156,6 +163,7 @@ describe("fulfilment CSV helper", () => {
     });
     expect(csv).toContain("NV-franklin-50x70-matte-black");
     expect(csv).toContain("NV-franklin-a4-matte-black");
+    expect(csv).toContain('"500","700","530","730","20"');
     expect(csv).toContain("Satin black wood gallery moulding");
     expect(csv.toLowerCase()).not.toContain("led");
     expect(csv.toLowerCase()).not.toContain("lighting");

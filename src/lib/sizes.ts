@@ -27,6 +27,8 @@ export type Orientation = "portrait" | "landscape";
 
 export const DEFAULT_SIZE_ID: SizeId = "50x70";
 export const FRAME_FACE_MM = 20;
+/** What the frame adds to the print's width and height: 5 mm of each side's face sits over the print. */
+export const FRAME_ADDS_MM = (FRAME_FACE_MM - 5) * 2;
 export const MAX_QTY = 99;
 export const MAX_LINES = 30;
 
@@ -80,7 +82,7 @@ export function scaleAgainst(sizeId: SizeId, largestId: SizeId) {
 export function overallMm(size: FrameSize, orientation: Orientation = "portrait") {
   const oriented = orientedSize(size, orientation);
   return {
-    widthMm: oriented.widthMm + FRAME_FACE_MM * 2,
-    heightMm: oriented.heightMm + FRAME_FACE_MM * 2,
+    widthMm: oriented.widthMm + FRAME_ADDS_MM,
+    heightMm: oriented.heightMm + FRAME_ADDS_MM,
   };
 }
