@@ -36,13 +36,13 @@ await Promise.all(
           for (let x = Math.max(0, Math.ceil(box.x)); x < Math.min(width, box.x + box.w); x += 2) {
             const i = (y * info.width + x) * 3;
             const back = [data[i], data[i + 1], data[i + 2]];
-            seen.push(ratio(light(...back), light(230, 227, 211)));
+            seen.push(ratio(light(...back), box.big ? light(237, 238, 232) : light(203, 204, 199)));
           }
         }
         seen.sort((a, b) => a - b);
         const [low, middle] = [seen[Math.floor(seen.length * 0.05)], seen[seen.length >> 1]];
         const need = box.big ? 3 : 4.5;
-        // Huge letters may cross the bright part of the face, so long as most of each word stands clear.
+        // Big letters may cross the bright part of the face, so long as most of each word stands clear.
         const fine = box.big ? middle >= need : low >= need;
         if (!fine) bad++;
         console.log(fine ? "ok " : "LOW", name, label, `"${box.text}"`, "lowest", low.toFixed(1), "middle", middle.toFixed(1));

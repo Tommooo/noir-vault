@@ -6,8 +6,8 @@ import { preconnect } from "react-dom";
 import ArrivalDate from "@/components/ArrivalDate";
 import ArtworkViewer from "@/components/ArtworkViewer";
 import { useBag } from "@/components/BagProvider";
-import Glass from "@/components/Glass";
 import Photo from "@/components/Photo";
+import Room from "@/components/Room";
 import ShareButton from "@/components/ShareButton";
 import WallView from "@/components/WallView";
 import { PRODUCT } from "@/lib/artworks";
@@ -116,7 +116,6 @@ export default function ProductShowcase({ questions, phoneCode }: { questions: R
   const [cancelled, setCancelled] = useState(false);
   const heroBuy = useRef<HTMLButtonElement>(null);
   const closing = useRef<HTMLHeadingElement>(null);
-  const lamp = useRef<HTMLSpanElement>(null);
   const { add } = useBag();
   const size = getSize(sizeId);
   const item = { artworkId: PRODUCT.slug, size: sizeId, finish: DEFAULT_FINISH_ID, quantity: 1 };
@@ -192,44 +191,23 @@ export default function ProductShowcase({ questions, phoneCode }: { questions: R
     };
   }, []);
 
-  // The desk lamp comes on once, as the last picture arrives.
-  useEffect(() => {
-    const shade = lamp.current!;
-    shade.dataset.lamp = "off";
-    const arrives = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        shade.dataset.lamp = "on";
-        arrives.disconnect();
-      },
-      { rootMargin: "0px 0px -38% 0px" },
-    );
-    arrives.observe(shade);
-    return () => arrives.disconnect();
-  }, []);
-
   const sticky = pastHero && !nearClose;
 
   return (
     <>
-      <Glass
+      <Room
         first={
           <div id="product" className={styles.hero} data-testid="product-hero">
-            <h1 id="print-title" className="cut" data-title>
-              {PRODUCT.name}
-              <span className={styles.base} data-base aria-hidden="true" />
-            </h1>
-            <div className={styles.label} data-testid="buy-dock" data-order>
-              <p className={styles.lead}>
-                A framed print of Benjamin Franklin. The bullet and cracks are printed.
-              </p>
+            <div className={styles.label} data-testid="buy-dock" data-words>
+              <h1 id="print-title">{PRODUCT.name}</h1>
+              <p className={styles.lead}>A framed print of Benjamin Franklin. The bullet and the cracks are printed.</p>
               <PurchaseControls
                 {...controls}
                 buyRef={heroBuy}
                 error={error?.source === "hero" ? error.message : undefined}
                 notice={cancelled ? "Checkout closed. You haven’t been charged." : undefined}
               >
-                <span data-testid="dimension-indicator">{formatDimensions(size, PRODUCT.orientation)}</span> in a matte black wood frame, ready to hang.
+                <span data-testid="dimension-indicator">{formatDimensions(size, PRODUCT.orientation)}</span> in a matte black wood frame.
               </PurchaseControls>
             </div>
           </div>
@@ -237,54 +215,19 @@ export default function ProductShowcase({ questions, phoneCode }: { questions: R
         closer={<ArtworkViewer />}
       />
 
-      <section id="craft" className={styles.craft} data-testid="details-specs" aria-labelledby="craft-title">
-        <Photo
-          name="corner-noir"
-          width={2400}
-          height={1350}
-          sizes="(max-width: 899px) 100vw, 50vw"
-          alt="A corner of the frame up close: black wood, clear acrylic, and the fine lines of the engraving behind it"
-        />
-        <div>
-          <h2 id="craft-title">Details</h2>
-          <dl className={styles.facts}>
-            <div>
-              <dt>The print</dt>
-              <dd>Our own engraving of Franklin, after the portrait by Duplessis. The glass and the bullet were made in 3D and printed with it, in archival pigment ink on fine-art paper.</dd>
-            </div>
-            <div>
-              <dt>The frame</dt>
-              <dd>Matte black wood, 20&nbsp;mm wide, with a clear acrylic front. It arrives ready to hang.</dd>
-            </div>
-            <div>
-              <dt>Delivery</dt>
-              <dd>
-                Framed to order in the UK. <span className={styles.whole}>{DELIVERY_TIME}</span>, tracked, free to the UK mainland.
-              </dd>
-            </div>
-            <div>
-              <dt>Returns</dt>
-              <dd>
-                {RETURN_DAYS} days from delivery to change your mind. <Link href="/returns">How returns work</Link>
-              </dd>
-            </div>
-          </dl>
-        </div>
-      </section>
-
       <section id="size-guide" className={styles.guide} aria-labelledby="size-title">
         <div className={styles.sofa} data-testid="size-drawing" data-size={sizeId}>
           <div className={styles.view}>
             {(["50x70", "a4"] as const).map((id) => (
               <div key={id} className={styles.hung} data-size={id} data-on={sizeId === id} aria-hidden={sizeId !== id}>
                 <Photo
-                  name={id === "a4" ? "sofa-small-noir" : "sofa-large-noir"}
+                  name={id === "a4" ? "sofa-small" : "sofa-large"}
                   tall
                   width={2400}
                   height={1659}
                   widths={[1400, 2400]}
                   sizes="(max-width: 899px) 100vw, 64vw"
-                  alt={`The ${SIZE_NAMES[id]} print on a concrete wall above a black leather sofa, shown to scale`}
+                  alt={`The ${SIZE_NAMES[id]} print above a black leather sofa, shown to scale`}
                 />
                 <span className={styles.across} aria-hidden="true">
                   <b>{getSize(id).widthCm} cm</b>
@@ -324,7 +267,7 @@ export default function ProductShowcase({ questions, phoneCode }: { questions: R
             <Link href="/wall">Try it on your wall colour</Link>
             <ShareButton />
           </p>
-          <p className={styles.note}>The rooms are computer renders. The print is to scale.</p>
+          <p className={styles.note}>The pictures on this page are computer renders. The print is shown to scale.</p>
           {error?.source === "guide" ? (
             <p role="alert" className={`alert ${styles.guideAlert}`}>
               {error.message}
@@ -333,20 +276,43 @@ export default function ProductShowcase({ questions, phoneCode }: { questions: R
         </div>
       </section>
 
+      <section id="craft" className={styles.craft} data-testid="details-specs" aria-labelledby="craft-title">
+        <h2 id="craft-title">Details</h2>
+        <dl className={styles.facts}>
+          <div>
+            <dt>Print</dt>
+            <dd>Our own engraving, after the portrait by Duplessis. Archival pigment ink on fine-art paper.</dd>
+          </div>
+          <div>
+            <dt>Frame</dt>
+            <dd>Matte black wood, 20&nbsp;mm wide, with a clear acrylic front.</dd>
+          </div>
+          <div>
+            <dt>Delivery</dt>
+            <dd>
+              Framed to order in the UK. <span className={styles.whole}>{DELIVERY_TIME}</span>, tracked, free to the UK mainland.
+            </dd>
+          </div>
+          <div>
+            <dt>Returns</dt>
+            <dd>
+              {RETURN_DAYS} days from delivery to change your mind. <Link href="/returns">How returns work</Link>
+            </dd>
+          </div>
+        </dl>
+      </section>
+
       {questions}
 
       <section className={styles.close} data-testid="closing-cta" aria-labelledby="close-title">
-        <Photo name="desk-noir" tall width={2400} height={1600} sizes="100vw" alt="" />
-        <span className={styles.lamp} ref={lamp} aria-hidden="true" />
-        <div className={styles.closing}>
+        <Photo name="cabinet" tall width={2400} height={1500} sizes="100vw" alt="" />
+        <div className={styles.order}>
           <h2 id="close-title" ref={closing}>
             Framed and delivered for {formatGBP(size.pricePence)}
           </h2>
-          <div className={styles.order}>
-            <PurchaseControls {...controls} final error={error?.source === "final" ? error.message : undefined}>
-              Pay by card, Apple Pay or Google Pay.
-            </PurchaseControls>
-          </div>
+          <PurchaseControls {...controls} final error={error?.source === "final" ? error.message : undefined}>
+            Pay by card, Apple Pay or Google Pay.
+          </PurchaseControls>
         </div>
       </section>
 

@@ -18,9 +18,6 @@ const text = localFont({
   display: "swap",
 });
 
-/** Bodoni Moda at its fattest, the poster's own lettering, cut down by the same script. */
-const note = localFont({ src: "../fonts/vault-note.woff2", weight: "900", variable: "--note", adjustFontFallback: "Times New Roman", display: "swap" });
-
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: {
@@ -40,10 +37,10 @@ export const metadata: Metadata = {
     description: SITE_DESCRIPTION,
     images: [
       {
-        url: "/images/print/og.jpg",
+        url: "/images/franklin/og.jpg",
         width: 1200,
         height: 630,
-        alt: "Nice Try, a banknote portrait behind cracked glass, framed on a concrete wall over a black sofa",
+        alt: "The Franklin print in its black frame, on a wall in window light",
       },
     ],
   },
@@ -51,7 +48,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    images: ["/images/print/og.jpg"],
+    images: ["/images/franklin/og.jpg"],
   },
 };
 
@@ -64,7 +61,7 @@ export const viewport: Viewport = {
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html className={`${text.variable} ${note.variable}`} lang="en-GB">
+    <html className={text.variable} lang="en-GB">
       <body>
         <BagProvider>
           <a className="skip" href="#main">

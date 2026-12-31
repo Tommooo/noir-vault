@@ -109,7 +109,7 @@ export default function WallTry() {
             move(spot.x + step[0] * 0.01, spot.y + step[1] * 0.01);
           }}
         >
-          <img src={`/images/print/front-${sizeId === "a4" ? "sm" : "lg"}.webp`} alt={PRODUCT.alt} draggable={false} />
+          <img src={`/images/franklin/front-${sizeId === "a4" ? "sm" : "lg"}.webp`} alt={PRODUCT.alt} draggable={false} />
         </div>
       </div>
 

@@ -93,7 +93,7 @@ export function normalizeCheckoutItems(items: CheckoutItem[]): CheckoutBuild {
 }
 
 export function productImageUrl(origin: string) {
-  return `${origin.replace(/\/$/, "")}/images/print/order.jpg`;
+  return `${origin.replace(/\/$/, "")}/images/franklin/order.jpg`;
 }
 
 /** One line that says what to make, so an order can be read straight off the Stripe payment. */

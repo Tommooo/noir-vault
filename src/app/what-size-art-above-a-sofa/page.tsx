@@ -24,13 +24,13 @@ export default function SofaGuidePage() {
       lead="Aim for about two thirds of the sofa’s width, and leave 15 to 25 cm between the sofa and the frame. For a two-metre sofa, that’s around 130 cm of art."
       picture={
         <Photo
-          name="sofa-large-noir"
+          name="sofa-large"
           tall
           width={2400}
           height={1659}
           widths={[1400, 2400]}
           sizes="100vw"
-          alt="The Large print above a black leather sofa, on a concrete wall"
+          alt="The Large print above a black leather sofa"
         />
       }
     >
@@ -47,8 +47,8 @@ export default function SofaGuidePage() {
       <h2>Above a bed</h2>
       <p>The same rule works, with the width of the headboard in place of the sofa.</p>
       <figure>
-        <Photo name="desk-noir" width={2400} height={1600} sizes="(max-width: 760px) 100vw, 672px" alt="The Large print on a dark wall over a desk, under a black lamp" />
-        <figcaption>The Large, hung on its own over a desk.</figcaption>
+        <Photo name="cabinet" width={2400} height={1500} sizes="(max-width: 760px) 100vw, 672px" alt="The Large print above a slatted wooden cabinet" />
+        <figcaption>The Large, hung on its own over a cabinet.</figcaption>
       </figure>
       <h2>Above a desk or in a hallway</h2>
       <p>
@@ -82,7 +82,7 @@ export default function SofaGuidePage() {
         renders, with the print at its true size.
       </p>
       <Link className="cta" href="/">
-        See Nice Try
+        See the print
       </Link>
     </GuidePage>
   );

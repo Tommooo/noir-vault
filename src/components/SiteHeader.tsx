@@ -8,8 +8,8 @@ export default function SiteHeader() {
         Noir Vault
       </Link>
       <nav aria-label="Product">
-        <Link href="/#craft">Details</Link>
         <Link href="/#size-guide">Sizes</Link>
+        <Link href="/#craft">Details</Link>
         <Link href="/#questions">Questions</Link>
       </nav>
       <BagButton />

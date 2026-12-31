@@ -24,13 +24,13 @@ describe("stripe mode", () => {
 });
 
 describe("single product", () => {
-  it("offers Nice Try in A4 and 50 × 70 cm only", () => {
-    expect(PRODUCT.slug).toBe("nice-try");
-    expect(isSizeAvailable("nice-try", "a4")).toBe(true);
-    expect(isSizeAvailable("nice-try", "50x70")).toBe(true);
-    expect(isSizeAvailable("nice-try", "A3")).toBe(false);
-    expect(isSizeAvailable("nice-try", "A2")).toBe(false);
-    expect(isSizeAvailable("nice-try", "A1")).toBe(false);
+  it("offers Franklin in A4 and 50 × 70 cm only", () => {
+    expect(PRODUCT.slug).toBe("franklin");
+    expect(isSizeAvailable("franklin", "a4")).toBe(true);
+    expect(isSizeAvailable("franklin", "50x70")).toBe(true);
+    expect(isSizeAvailable("franklin", "A3")).toBe(false);
+    expect(isSizeAvailable("franklin", "A2")).toBe(false);
+    expect(isSizeAvailable("franklin", "A1")).toBe(false);
     expect(isSizeAvailable("fog-study-toronto-dominion", "50x70")).toBe(false);
   });
 });
@@ -47,32 +47,32 @@ describe("bag restore", () => {
   it("keeps A4 and 50 × 70 lines and drops retired sizes and editions", () => {
     const lines = restoreBag(
       JSON.stringify([
-        { artworkId: "nice-try", size: "A4", quantity: 1 },
-        { artworkId: "nice-try", size: "50x70", quantity: 1 },
-        { artworkId: "nice-try", size: "A3", quantity: 1 },
+        { artworkId: "franklin", size: "A4", quantity: 1 },
+        { artworkId: "franklin", size: "50x70", quantity: 1 },
+        { artworkId: "franklin", size: "A3", quantity: 1 },
         { artworkId: "fog-study-toronto-dominion", size: "A3", quantity: 1 },
       ]),
     );
     expect(lines).toEqual([
-      { artworkId: "nice-try", size: "a4", finish: "matte-black", quantity: 1 },
-      { artworkId: "nice-try", size: "50x70", finish: "matte-black", quantity: 1 },
+      { artworkId: "franklin", size: "a4", finish: "matte-black", quantity: 1 },
+      { artworkId: "franklin", size: "50x70", finish: "matte-black", quantity: 1 },
     ]);
   });
 
   it("does not add unknown finishes", () => {
     const next = addBagLine(
-      [{ artworkId: "nice-try", size: "50x70", finish: "matte-black", quantity: 1 }],
-      { artworkId: "nice-try", size: "50x70", finish: "natural-oak" as "matte-black", quantity: 1 },
+      [{ artworkId: "franklin", size: "50x70", finish: "matte-black", quantity: 1 }],
+      { artworkId: "franklin", size: "50x70", finish: "natural-oak" as "matte-black", quantity: 1 },
     );
     expect(next).toHaveLength(1);
-    expect(lineKey(next[0])).toBe("nice-try:50x70:matte-black");
+    expect(lineKey(next[0])).toBe("franklin:50x70:matte-black");
   });
 });
 
 describe("checkout payload", () => {
   it("defaults to 50 × 70 cm, prices both sizes server-side, and maps SKUs", () => {
     const blocked = normalizeCheckoutItems([
-      { artworkId: "nice-try", size: "A2", finish: "matte-black", quantity: 1 },
+      { artworkId: "franklin", size: "A2", finish: "matte-black", quantity: 1 },
     ]);
     expect(blocked.ok).toBe(false);
 
@@ -82,8 +82,8 @@ describe("checkout payload", () => {
     expect(retired.ok).toBe(false);
 
     const built = normalizeCheckoutItems([
-      { artworkId: "nice-try", finish: "matte-black", quantity: 1, lighting: "led" },
-      { artworkId: "nice-try", size: "A4", finish: "matte-black", quantity: 1 },
+      { artworkId: "franklin", finish: "matte-black", quantity: 1, lighting: "led" },
+      { artworkId: "franklin", size: "A4", finish: "matte-black", quantity: 1 },
     ]);
     expect(built.ok).toBe(true);
     if (!built.ok) return;
@@ -95,11 +95,11 @@ describe("checkout payload", () => {
     expect(built.quote.shippingPence).toBe(0);
     const items = stripeLineItems(built.quote);
     expect(items.map((item) => item.price_data.product_data.metadata.sku)).toEqual([
-      skuFor("nice-try", "50x70", "matte-black"),
-      skuFor("nice-try", "a4", "matte-black"),
+      skuFor("franklin", "50x70", "matte-black"),
+      skuFor("franklin", "a4", "matte-black"),
     ]);
-    expect(skuFor("nice-try", "a4", "matte-black")).toBe("NV-nice-try-a4-matte-black");
-    expect(skuFor("nice-try", "50x70", "matte-black")).toBe("NV-nice-try-50x70-matte-black");
+    expect(skuFor("franklin", "a4", "matte-black")).toBe("NV-franklin-a4-matte-black");
+    expect(skuFor("franklin", "50x70", "matte-black")).toBe("NV-franklin-50x70-matte-black");
     const payload = JSON.stringify(items);
     expect(payload).not.toMatch(/led|lighting/i);
     expect(payload.toLowerCase()).not.toContain("eframe");
@@ -107,7 +107,7 @@ describe("checkout payload", () => {
 
   it("keeps free UK delivery on a single A4 print", () => {
     const built = normalizeCheckoutItems([
-      { artworkId: "nice-try", size: "a4", finish: "matte-black", quantity: 1 },
+      { artworkId: "franklin", size: "a4", finish: "matte-black", quantity: 1 },
     ]);
     expect(built.ok).toBe(true);
     if (!built.ok) return;
@@ -127,10 +127,10 @@ describe("fulfilment CSV helper", () => {
       totalPence: 22800,
       lines: [
         {
-          slug: "nice-try",
+          slug: "franklin",
           sizeId: "50x70",
           finishId: "matte-black",
-          name: "Nice Try",
+          name: "Franklin",
           sizeLabel: "50×70",
           finishLabel: "Matte Black",
           widthMm: 500,
@@ -140,10 +140,10 @@ describe("fulfilment CSV helper", () => {
           linePence: 16900,
         },
         {
-          slug: "nice-try",
+          slug: "franklin",
           sizeId: "a4",
           finishId: "matte-black",
-          name: "Nice Try",
+          name: "Franklin",
           sizeLabel: "A4",
           finishLabel: "Matte Black",
           widthMm: 210,
@@ -154,8 +154,8 @@ describe("fulfilment CSV helper", () => {
         },
       ],
     });
-    expect(csv).toContain("NV-nice-try-50x70-matte-black");
-    expect(csv).toContain("NV-nice-try-a4-matte-black");
+    expect(csv).toContain("NV-franklin-50x70-matte-black");
+    expect(csv).toContain("NV-franklin-a4-matte-black");
     expect(csv).toContain("Matte black wood gallery moulding");
     expect(csv.toLowerCase()).not.toContain("led");
     expect(csv.toLowerCase()).not.toContain("lighting");

@@ -13,7 +13,7 @@ export const metadata = pageMetadata({
 export default function ShippingPage() {
   return (
     <LegalPage title="Shipping">
-      <p>Nice Try is framed to order in the UK and delivered free to the UK mainland. We don’t deliver anywhere else yet. Not sure if your address counts? <Link href="/contact">Ask us</Link> before you order.</p>
+      <p>Every print is framed to order in the UK and delivered free to the UK mainland. We don’t deliver anywhere else yet. Not sure if your address counts? <Link href="/contact">Ask us</Link> before you order.</p>
       <h2>Timing</h2>
       <p>
         Allow {DELIVERY_TIME} from payment for framing and tracked courier delivery. We’ll email your tracking

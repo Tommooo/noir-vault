@@ -11,7 +11,7 @@ import { getSize } from "@/lib/sizes";
 
 export const metadata = pageMetadata({
   title: "Money art gifts, framed",
-  description: "Give Nice Try, a framed banknote portrait with a bullet stopped on the glass, all of it printed. £59 or £169, ready to hang, free UK mainland delivery.",
+  description: "A framed print of Benjamin Franklin with a bullet stopped at his forehead, all of it printed. £59 or £169, ready to hang, free UK mainland delivery.",
   path: "/gifts",
 });
 
@@ -21,7 +21,7 @@ export default function GiftsPage() {
       title="Giving it as a gift"
       lead="It arrives framed and ready to hang. We can send it straight to them."
       picture={
-        <Photo name="desk-noir" tall width={2400} height={1600} sizes="100vw" alt="The Large print on a dark wall over a desk, under a black lamp" />
+        <Photo name="cabinet" tall width={2400} height={1500} sizes="100vw" alt="The Large print above a slatted wooden cabinet" />
       }
     >
       <h2>Which size to give</h2>
@@ -44,7 +44,7 @@ export default function GiftsPage() {
         <Link href="/returns">How returns work</Link>
       </p>
       <Link className="cta" href="/">
-        See Nice Try
+        See the print
       </Link>
       <p>
         Want it yourself? <ShareButton label="Send them the link" />

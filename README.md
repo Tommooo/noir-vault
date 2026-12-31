@@ -1,6 +1,6 @@
 # NOIR VAULT
 
-Nice Try: a framed art print of Benjamin Franklin, engraved the way a banknote is, behind glass that has just stopped a bullet. The bullet, the cracks and the dust are all printed. The real front is clear acrylic and arrives whole, and the site must always make that plain.
+Franklin: a framed art print of Benjamin Franklin, engraved the way a banknote is, with a steel bullet stopped at his forehead. The bullet and the cracks are printed. The real front is one clear sheet of acrylic, and the site must always make that plain.
 
 Sizes: Small A4 (21 × 30 cm) £59, Large 50 × 70 cm £169. Large is the default. Framed to order with free tracked UK mainland delivery in 3–5 working days.
 
@@ -14,26 +14,26 @@ npm start
 
 Open [http://localhost:3000](http://localhost:3000). Development uses `npm run dev`. `npm start` needs a Unix shell; on Windows use `npx next start --port 3000`.
 
-Responsive AVIF and WebP files live in `public/images/print/`. To rebuild them from the artwork next to this folder:
+Responsive AVIF and WebP files live in `public/images/franklin/`. To rebuild them from the artwork next to this folder:
 
 ```bash
-node scripts/build-pictures.mjs          # everything, or name jobs: poster rooms wall glass sofa fronts stills shared wallpapers
+node scripts/build-pictures.mjs          # everything, or name jobs: poster room stills photos fronts shared wallpapers
 python scripts/build-font.py             # the typefaces, cut to the letters used here
-node scripts/check-contrast.mjs          # measures the words over the live glass, from real pixels
+node scripts/check-contrast.mjs          # measures the words over the live room, from real pixels
 ```
 
 ## The shop page
 
-The page is the sheet of glass, drawn live. A shot lands as you arrive; click or tap and it cracks there too, up to five more times. Scrolling moves in on the bullet, then an eye, then the glass shrinks into its frame on a concrete wall. Below that: what you get, both sizes over one sofa, questions, and a last chance to order. Copper is the bullet, and the only other things in that colour are the buy buttons.
+The page opens on the framed print on its wall, drawn live. Scrolling walks a camera round it: the bullet, the clear front, a corner of the frame. Below that: both sizes over one sofa, details, questions, and a last chance to order. Black, bone and grey only, plain words, no slogans, and no lettering on the poster.
 
-- `src/lib/glass/engine.ts` draws the print and the glass over it. `journey.ts` holds the camera stops and what the shop says back to each hit. `wall.ts` says where the print hangs in the wall photos; measure it again if those are ever re-rendered, or the glass will miss its frame.
-- `src/components/Glass.tsx` runs the ride. It only draws while something moves, and stops when scrolled away. A slow graphics chip gets fewer dots, not fewer frames. Without WebGL the still picture stays; with Reduce Motion the camera cuts between stops and the shot has already landed.
-- The poster is made in `../artwork/nice`: `engrave.py` cuts the lines, `cracks.py` and `glass.py` make the glass, `rooms.sh` renders the rooms, `grade_rooms.py` pulls them into black and bone, with no colour (the `-noir` pictures), `pack.py` packs the pieces the live glass uses.
+- `src/lib/room/engine.ts` draws the wall, frame and print with light worked out beforehand in Blender. `ride.ts` holds the camera stops.
+- `src/components/Room.tsx` runs the ride. It only draws while something moves, and stops when scrolled away. A slow graphics chip gets fewer dots, not fewer frames. Without WebGL the still picture stays; with Reduce Motion the camera cuts between stops.
+- The poster and every photograph are made in `../artwork/franklin`. `engrave.py`, `ink.py`, `shatter.py`, `glass.py`, `grade.py` and `burn.py` make the print. `pictures.sh` takes the photographs, `pack.py` packs the pieces the live room uses, and `still.cjs` saves its first view for before it loads. Print-ready files are in `print/`.
 - Restart the shop after adding pictures: Next.js only serves files that were there when it started.
-- Colours are at the top of `globals.css`. `.cut` is the banknote lettering on headings.
-- Bodoni Moda is only for the logo and the poster’s own name. Everything else is Mona Sans. Both are cut down. Their licences are in `src/fonts`.
-- No longer used, and safe to remove: `scripts/build-preview.mjs` (the link preview now comes from `build-pictures.mjs shared`), `LoadBar.tsx`, `Stack.tsx`, `stack-art.json`, `Dive.tsx`, `TurnView.tsx`, `film.ts`, `flight.ts`, `flight-data.json`, `michroma.woff2`, `Vault.tsx`, `src/lib/vault`, `tests/unit/vault.test.ts`, the `full-disclosure` files in `public/wall` and `public/downloads`, the picture folders `craft`, `ml`, `real`, `stack`, `turn`, `v5` and `xray`, and in `images/print` the `desk`, `corner`, `sofa` and `bed` pictures without `-noir` in the name (`desk-800.webp` is still used by a test). Keep `liquid`: the wall page uses its sofa and wall.
-- `src/components/WallView.tsx` opens the phone's camera and shows the print on the visitor's wall at true size. Its files in `public/wall` come from `../artwork/ml/wall_view.py`.
+- Colours are at the top of `globals.css`.
+- Everything is set in Mona Sans, cut down to the letters used here. Its licence is in `src/fonts`.
+- No longer used, and safe to remove: `Glass.tsx`, `src/lib/glass`, `tests/unit/glass.test.ts`, `vault-note.woff2`, all of `images/print`, the `nice-try` files in `public/wall` and `public/downloads`, `scripts/build-preview.mjs` (the link preview now comes from `build-pictures.mjs shared`), `LoadBar.tsx`, `Stack.tsx`, `stack-art.json`, `Dive.tsx`, `TurnView.tsx`, `film.ts`, `flight.ts`, `flight-data.json`, `michroma.woff2`, `Vault.tsx`, `src/lib/vault`, `tests/unit/vault.test.ts`, the `full-disclosure` files in `public/wall` and `public/downloads`, the picture folders `craft`, `ml`, `real`, `stack`, `turn`, `v5` and `xray`.
+- `src/components/WallView.tsx` opens the phone's camera and shows the print on the visitor's wall at true size. Its files in `public/wall` come from `../artwork/wall_view.py`.
 - `SELLER_NAME` and `SELLER_ADDRESS` fill in Contact, Terms and the order email. Set them before the shop sells. They are read when the site is built.
 
 ## Shop pages and helpers
@@ -70,8 +70,8 @@ Playwright starts the production server and runs the storefront checks on WebKit
 
 Copy `.env.example` to `.env.local` and set `STRIPE_SECRET_KEY`.
 
-`POST /api/checkout` accepts `{ "items": [{ "artworkId", "size", "finish", "quantity" }] }`, looks up the print, size, and finish on the server, prices in GBP pence, and returns `{ "url" }` for Stripe Checkout. Sizes are `a4` and `50x70`. If `size` is omitted, checkout defaults to 50×70 cm. SKUs are `NV-nice-try-a4-matte-black` and `NV-nice-try-50x70-matte-black`.
+`POST /api/checkout` accepts `{ "items": [{ "artworkId", "size", "finish", "quantity" }] }`, looks up the print, size, and finish on the server, prices in GBP pence, and returns `{ "url" }` for Stripe Checkout. Sizes are `a4` and `50x70`. If `size` is omitted, checkout defaults to 50×70 cm. SKUs are `NV-franklin-a4-matte-black` and `NV-franklin-50x70-matte-black`.
 
-Without the key, checkout returns 503 and the bag explains that Stripe is not configured. `sk_test_` and `rk_test_` keys are reported as Stripe test mode. `sk_live_` and `rk_live_` keys are reported as live mode. Checkout Sessions disable Adaptive Pricing so totals stay in GBP, and line items include the Nice Try artwork image. `GET /api/health` returns `{ "ok": true }` for Render health checks.
+Without the key, checkout returns 503 and the bag explains that Stripe is not configured. `sk_test_` and `rk_test_` keys are reported as Stripe test mode. `sk_live_` and `rk_live_` keys are reported as live mode. Checkout Sessions disable Adaptive Pricing so totals stay in GBP, and line items include the Franklin artwork image. `GET /api/health` returns `{ "ok": true }` for Render health checks.
 
 Customer order confirmation does not expose a fulfilment CSV. Internal workshop export helpers, if used, stay off the public storefront.

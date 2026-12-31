@@ -4,6 +4,7 @@
   --ink: #edeee8;
   --surface: #1b1c1c;
   --muted: #a4a6a2;
+  --soft: #cbccc7;
   --line: rgb(237 238 232 / 20%);
   --alert: #ff9b91;
   --round: 5px;
@@ -20,6 +21,8 @@
   --right: calc(var(--edge) + var(--safe-right));
   --sticky-buy-bar: 78px;
   --card: 340px;
+  /* The space between one part of a page and the next. */
+  --gap: clamp(88px, 11vw, 190px);
   color-scheme: dark;
 }
 
@@ -107,8 +110,8 @@ button {
 
 h1,
 h2 {
-  font-weight: 600;
-  font-size: clamp(30px, 3vw, 50px);
+  font-weight: 500;
+  font-size: clamp(30px, 3.1vw, 54px);
   letter-spacing: -0.035em;
   line-height: 1.06;
   text-wrap: balance;
@@ -116,19 +119,6 @@ h2 {
 
 h1 {
   font-size: clamp(36px, 4vw, 66px);
-}
-
-/* The poster's own lettering, for the poster's own name and nowhere else: solid at the top, lines ruled through the lower part. */
-.cut {
-  font: 900 1em/0.94 var(--note), "Bodoni 72", Didot, Georgia, serif;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  background:
-    linear-gradient(var(--ink) 48%, transparent 48%) 0 0 / 100% 0.94em,
-    repeating-linear-gradient(var(--ink) 0 0.0235em, rgb(237 238 232 / 26%) 0.0235em 0.036em) 0 0 / 100% 0.94em;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
 }
 
 h3 {
@@ -273,15 +263,13 @@ main:focus {
   background: var(--bg);
 }
 
-/* It sits over the glass, and is see-through on wide screens. */
+/* It sits over the room, and is see-through until the room has gone. */
 main.home {
   margin-top: calc(-1 * (var(--header) + var(--safe-top)));
 }
 
-@media (min-aspect-ratio: 1) {
-  body:has(main.home):not([data-past]) .site-header {
-    background: none;
-  }
+body:has(main.home):not([data-past]) .site-header {
+  background: none;
 }
 
 /* Keeps links clear of the floating buy bar when they are reached by keyboard. */
@@ -298,8 +286,9 @@ main.home {
 
 .brand {
   margin-right: auto;
-  font: 900 21px/1 var(--note), "Bodoni 72", Didot, Georgia, serif;
-  letter-spacing: 0.03em;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: 0.15em;
   text-transform: uppercase;
 }
 

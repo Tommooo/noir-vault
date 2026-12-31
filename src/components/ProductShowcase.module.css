@@ -1,56 +1,34 @@
-/* ---------- First screen: the name across the picture, and a gallery label to buy from ---------- */
+/* ---------- First screen: the print on its wall, and the order under or beside it ---------- */
 
 .hero {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  /* The last two lines of the order sit just below the first screen, so the face gets the room. */
-  --name: min(15.4vw, 15svh);
-  padding-top: calc(100svh - 234px - 0.94 * var(--name));
-}
-
-/* The live glass draws these letters itself, in the same place. Until then, and where it can't, they are plain text. */
-.hero h1 {
-  font-size: var(--name);
-  letter-spacing: 0.087em;
-  margin-right: -0.087em;
-  white-space: nowrap;
-}
-
-:global([data-state="live"]) .hero h1 {
-  opacity: 0;
-}
-
-.base {
-  display: inline-block;
-  width: 0;
+  padding-top: calc(100svh - var(--order));
 }
 
 .label {
-  position: relative;
-  width: 100%;
-  margin-top: 4px;
   padding: 0 var(--right) calc(26px + var(--safe-bottom)) var(--left);
-  background: linear-gradient(transparent, rgb(0 0 0 / 88%) 26px, #000 60px);
   pointer-events: auto;
 }
 
-/* The order fades back into the picture under it, too. */
-.label::after {
-  content: "";
-  position: absolute;
-  inset: 100% 0 auto;
-  height: 90px;
-  background: linear-gradient(#000, transparent);
+/* The words fade as you scroll. They come back for anyone tabbing through them. */
+.label:has(:focus-visible) {
+  opacity: 1 !important;
+}
+
+.label h1 {
+  font-size: 38px;
+}
+
+/* Starts just past the first screen, so no line is cut in half by the edge of it. */
+.label .delivery {
+  margin-top: 34px;
 }
 
 .lead {
-  max-width: 34ch;
-  padding-top: 22px;
-  font-size: 19px;
-  font-weight: 500;
-  letter-spacing: -0.015em;
-  line-height: 1.32;
+  max-width: 38ch;
+  margin-top: 6px;
+  color: var(--soft);
+  font-size: 16px;
+  line-height: 1.4;
 }
 
 /* ---------- Choosing and buying ---------- */
@@ -142,39 +120,30 @@
 
 .craft {
   display: grid;
-  gap: 36px;
-}
-
-.craft img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.craft img {
-  aspect-ratio: 5 / 4;
-  object-fit: cover;
-  object-position: 34% 50%;
-}
-
-.craft > div {
-  padding-inline: var(--left) var(--right);
+  gap: 28px;
+  padding: var(--gap) var(--right) 0 var(--left);
 }
 
 .facts {
+  margin: 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.facts > div {
   display: grid;
-  gap: 24px 48px;
-  margin: 30px 0 0;
+  grid-template-columns: 92px 1fr;
+  gap: 4px 20px;
+  padding-block: 19px;
+  border-top: 1px solid var(--line);
 }
 
 .facts dt {
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-weight: 550;
 }
 
 .facts dd {
-  margin: 4px 0 0;
-  max-width: 42ch;
+  margin: 0;
+  max-width: 46ch;
   color: var(--muted);
 }
 
@@ -193,8 +162,8 @@
 
 .guide {
   display: grid;
-  gap: 28px;
-  padding-top: clamp(64px, 7vw, 120px);
+  gap: 34px;
+  padding-top: clamp(40px, 5vw, 90px);
 }
 
 .sofa {
@@ -236,6 +205,20 @@
   object-fit: cover;
 }
 
+/* The edges of the picture go into the page. The measuring lines stay clear of it. */
+.hung::after,
+.sofa::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#000, transparent 15%);
+  pointer-events: none;
+}
+
+.sofa::after {
+  background: linear-gradient(transparent 90%, #000);
+}
+
 .across,
 .down {
   position: absolute;
@@ -260,9 +243,9 @@
   left: calc(50% - var(--w) / 2);
   top: calc(32.9% - var(--h) / 2 - 1%);
   width: var(--w);
-  height: 42px;
-  padding-bottom: 12px;
-  background: linear-gradient(currentColor, currentColor) 50% calc(100% - 3px) / 100% 2px no-repeat;
+  height: 41px;
+  padding-bottom: 9px;
+  border-bottom: 2px solid;
   transform: translateY(calc(-100% - 6px));
 }
 
@@ -272,7 +255,7 @@
   height: var(--h);
   justify-items: start;
   padding-left: 10px;
-  background: linear-gradient(currentColor, currentColor) 0 50% / 2px 100% no-repeat;
+  border-left: 2px solid;
 }
 
 .choose {
@@ -361,70 +344,26 @@
 .close {
   position: relative;
   isolation: isolate;
-  overflow: hidden;
-  margin-top: clamp(64px, 7vw, 120px);
-  padding: 96vw var(--right) clamp(48px, 6vw, 90px) var(--left);
-}
-
-/* Shade behind the order, so the small print reads over the picture. */
-.close::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: linear-gradient(transparent 56vw, #000 97vw);
+  margin-top: var(--gap);
+  padding-bottom: clamp(56px, 6vw, 100px);
 }
 
 .close > picture img {
-  position: absolute;
-  z-index: -2;
-  top: 0;
-  left: 0;
   width: 100%;
-  height: 118vw;
-  object-fit: cover;
+  height: auto;
+  -webkit-mask-image: linear-gradient(transparent, #000 16%, #000 88%, transparent);
+  mask-image: linear-gradient(transparent, #000 16%, #000 88%, transparent);
 }
 
-/* The lamp is off until the last picture arrives, then flickers on. With no script, or less motion, it is simply on. */
-.lamp {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: #000;
-  opacity: 0;
-  pointer-events: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .lamp[data-lamp="off"] {
-    opacity: 0.94;
-  }
-
-  .lamp[data-lamp="on"] {
-    animation: strike 900ms linear;
-  }
-
-  @keyframes strike {
-    0%, 12% { opacity: 0.94; }
-    13%, 21% { opacity: 0.3; }
-    22%, 44% { opacity: 0.88; }
-    45% { opacity: 0.16; }
-    100% { opacity: 0; }
-  }
-}
-
-.closing {
-  display: grid;
+.close .order {
+  position: relative;
+  margin-top: 10px;
+  padding-inline: var(--left) var(--right);
 }
 
 .close h2 {
   max-width: 11em;
-  font-size: clamp(34px, 3.6vw, 60px);
-}
-
-.close .order {
-  width: min(100%, 480px);
-  padding: 22px 0 0;
+  margin-bottom: 22px;
 }
 
 /* ---------- The bar that follows you down ---------- */
@@ -477,62 +416,48 @@
   margin: 8px 0 0;
 }
 
-@media (min-width: 700px) {
-  .facts {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-/* Wide screens: the whole print on the left, with its name where the print has it, and the order beside it on plain black. */
+/* Wide screens: the print on the left, and the order beside it on the dark side of the wall. */
 @media (min-aspect-ratio: 1) {
   .hero {
-    flex-direction: row;
+    display: flex;
     align-items: center;
     justify-content: flex-end;
     min-height: 100svh;
     padding: var(--header) var(--right) 0 var(--left);
   }
 
-  .hero h1 {
-    position: absolute;
-    top: calc(var(--top) + 1.2262 * var(--unit));
-    left: calc(var(--mid) + 0.004 * var(--unit));
-    margin-right: 0;
-    font-size: calc(0.15 * var(--unit));
-    line-height: 0.72;
-    transform: translateX(-50%);
-  }
-
-  .label::after {
-    content: none;
-  }
-
   .label {
     flex: none;
     width: var(--card);
-    margin: 0;
     padding: 0;
-    background: none;
+  }
+
+  .label h1 {
+    font-size: clamp(46px, 4.6vw, 84px);
   }
 
   .lead {
-    padding-top: 0;
-    font-size: clamp(19px, 1.6vw, 24px);
+    margin-top: 12px;
+    font-size: clamp(17px, 1.3vw, 20px);
   }
 
   .lead + .sizes {
-    margin-top: 26px;
+    margin-top: 30px;
+  }
+
+  .label .delivery {
+    margin-top: 16px;
   }
 }
 
 /* Sideways phones: the picture and the order share the short screen. */
 @media (max-width: 899px) and (orientation: landscape) {
-  .lead {
-    font-size: 16px;
+  .label h1 {
+    font-size: 30px;
   }
 
-  .lead + .sizes {
-    margin-top: 10px;
+  .lead {
+    display: none;
   }
 
   .sofa {
@@ -552,16 +477,21 @@
   }
 }
 
-@media (min-width: 900px) {
+/* A short phone keeps the buy button on the first screen by dropping the line under the name. */
+@media (max-aspect-ratio: 1) and (max-height: 600px) {
+  .lead {
+    display: none;
+  }
+}
 
+@media (min-width: 900px) {
   .craft {
-    grid-template-columns: 1fr 1fr;
-    align-items: center;
-    gap: 0;
+    grid-template-columns: 5fr 7fr;
   }
 
-  .craft > div {
-    padding-left: clamp(40px, 5vw, 96px);
+  .facts > div {
+    grid-template-columns: 150px 1fr;
+    padding-block: 24px;
   }
 
   .guide {
@@ -571,7 +501,11 @@
   }
 
   .sofa {
-    aspect-ratio: 1.28;
+    aspect-ratio: 1.2;
+  }
+
+  .hung::after {
+    background: linear-gradient(#000, transparent 15%), linear-gradient(270deg, #000, transparent 16%);
   }
 
   .view {
@@ -591,23 +525,23 @@
     padding-left: clamp(36px, 4vw, 76px);
   }
 
-  .close {
-    display: flex;
-    align-items: flex-end;
-    /* Short enough that the whole print still shows once the footer is up. */
-    min-height: min(100svh - 110px, 66vw);
-    padding-top: 90px;
-  }
-
-  .close::before {
-    background: linear-gradient(90deg, rgb(0 0 0 / 88%) 8%, transparent 56%);
-  }
-
   .close > picture img {
-    height: 100%;
-    object-position: 100% 0;
+    height: min(62.5vw, 100svh - 40px);
+    object-fit: cover;
+    object-position: 0 50%;
+    -webkit-mask-image: linear-gradient(transparent, #000 9%, #000 88%, transparent);
+    mask-image: linear-gradient(transparent, #000 9%, #000 88%, transparent);
   }
 
+  .close .order {
+    position: absolute;
+    top: 50%;
+    right: var(--right);
+    width: var(--card);
+    margin: 0;
+    padding: 0;
+    transform: translateY(-54%);
+  }
 }
 
 @media (min-width: 900px), (orientation: landscape) {

@@ -20,8 +20,8 @@ const QUESTIONS: Array<{ q: string; a: ReactNode }> = [
     ),
   },
   {
-    q: "Is the glass actually cracked?",
-    a: <>No. The bullet and the cracks are printed. The front of the frame is clear acrylic.</>,
+    q: "Is the glass cracked?",
+    a: <>No. The bullet and the cracks are printed. The front of the frame is one clear sheet of acrylic.</>,
   },
   {
     q: "What if I change my mind?",
@@ -74,9 +74,7 @@ const QUESTIONS: Array<{ q: string; a: ReactNode }> = [
 export default function Questions() {
   return (
     <section id="questions" className={styles.questions} aria-labelledby="questions-title" data-testid="questions">
-      <h2 id="questions-title" >
-        Questions
-      </h2>
+      <h2 id="questions-title">Questions</h2>
       <div className={styles.list}>
         {QUESTIONS.map(({ q, a }, index) => (
           <details key={q} open={index === 0}>

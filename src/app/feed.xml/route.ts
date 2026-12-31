@@ -18,7 +18,7 @@ export function GET() {
       title: `${PRODUCT.name} framed art print, banknote portrait behind cracked glass, ${dimensions}`,
       description: `A framed art print of Benjamin Franklin, engraved in fine lines like a banknote, on black. The cracked glass and the bullet over him are printed: the front of the frame is clear, unbroken acrylic. Archival pigment print on fine-art paper, ${dimensions}, in a 20 mm matte black wood frame. Framed to order in the UK.`,
       link: canonicalUrl(`/?size=${size.id}&from=google-shopping`),
-      image_link: canonicalUrl("/images/print/order.jpg"),
+      image_link: canonicalUrl("/images/franklin/order.jpg"),
       availability: "in_stock",
       price: `${(size.pricePence / 100).toFixed(2)} GBP`,
       brand: SITE_NAME,
@@ -29,7 +29,7 @@ export function GET() {
       material: "Wood",
       google_product_category: "Home & Garden > Decor > Artwork > Posters, Prints, & Visual Artwork",
     };
-    const more = ["desk-noir-1400.webp", "sofa-large-noir-1400.webp", "corner-noir-1400.webp"].map((file) => `<g:additional_image_link>${esc(canonicalUrl(`/images/print/${file}`))}</g:additional_image_link>`).join("");
+    const more = ["cabinet-1400.webp", "sofa-large-1400.webp", "corner-1400.webp"].map((file) => `<g:additional_image_link>${esc(canonicalUrl(`/images/franklin/${file}`))}</g:additional_image_link>`).join("");
     const tags = Object.entries(fields).map(([name, value]) => `<g:${name}>${esc(value)}</g:${name}>`);
     return `<item>${tags.join("")}${more}<g:shipping><g:country>GB</g:country><g:price>0.00 GBP</g:price></g:shipping></item>`;
   });

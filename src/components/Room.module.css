@@ -1,0 +1,189 @@
+/* The room fills the screen and stays put while the words pass. `--unit` is how wide the print is on the first screen. */
+.ride {
+  /* What the order needs under the picture. */
+  --order: 262px;
+  --unit: min(66vw, (100svh - var(--header) - var(--safe-top) - var(--order) - 26px) / 1.48);
+  position: relative;
+  isolation: isolate;
+  background: var(--bg);
+}
+
+/* Where the picture lets go, it goes into black. */
+.ride::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 38svh;
+  background: linear-gradient(transparent, #000);
+  pointer-events: none;
+}
+
+.hold {
+  position: sticky;
+  top: 0;
+  height: 100lvh;
+  overflow: hidden;
+}
+
+/* The print itself, without its frame. The live room reads its place from here. */
+.seat {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--header) + var(--safe-top) + 10px + 0.04 * var(--unit));
+  width: var(--unit);
+  aspect-ratio: 5 / 7;
+  transform: translateX(-50%);
+}
+
+/* The still picture reaches past the print on every side. ../artwork/franklin/still.cjs says how far. */
+.seat img {
+  position: absolute;
+  top: -30%;
+  left: -62%;
+  width: 224%;
+  max-width: none;
+  height: auto;
+}
+
+.hold canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 700ms ease;
+}
+
+[data-state="live"] .hold canvas {
+  opacity: 1;
+}
+
+/* Darker towards the top, for the menu, and the corners. */
+.hold::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(rgb(0 0 0 / 82%), rgb(0 0 0 / 60%) calc(var(--header) + var(--safe-top) - 8px), transparent calc(var(--header) + var(--safe-top) + 64px)),
+    radial-gradient(ellipse at 50% 42%, transparent 48%, rgb(0 0 0 / 42%));
+  pointer-events: none;
+}
+
+.shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent calc(100svh - var(--order) - 54px), rgb(0 0 0 / 84%) calc(100svh - var(--order) + 14px), #000 calc(100svh - var(--order) + 90px));
+  /* Keeps its own layer throughout: gaining and losing one drops a frame mid-scroll. */
+  will-change: opacity;
+  pointer-events: none;
+}
+
+.beats {
+  position: relative;
+  z-index: 1;
+  margin-top: -100lvh;
+  pointer-events: none;
+}
+
+.first {
+  position: relative;
+  min-height: 100svh;
+}
+
+.beat {
+  display: flex;
+  align-items: flex-end;
+  height: 165svh;
+  padding: 0 var(--right) calc(32.5svh + var(--sticky-buy-bar) + var(--safe-bottom) + 26px) var(--left);
+}
+
+.last {
+  height: 150svh;
+  padding-bottom: calc(var(--sticky-buy-bar) + var(--safe-bottom) + 26px);
+}
+
+.beat h2 {
+  font-size: clamp(32px, 3.4vw, 60px);
+}
+
+.beat p {
+  max-width: 30ch;
+  margin-top: 10px;
+  color: var(--soft);
+  font-size: clamp(17px, 1.35vw, 22px);
+  line-height: 1.45;
+}
+
+.beat [data-words] > button {
+  margin-top: 20px;
+  pointer-events: auto;
+}
+
+@media (min-aspect-ratio: 1) {
+  /* The print stands in the space left of the order. */
+  .ride {
+    --unit: min((100svh - var(--header) - 72px) / 1.48, 100vw - var(--card) - var(--right) - 130px);
+    --mid: calc((100vw - var(--card) - var(--right) - 24px) / 2);
+  }
+
+  .seat {
+    left: var(--mid);
+    top: calc((100svh + var(--header) - 20px) / 2 - 0.7 * var(--unit));
+  }
+
+  .shade {
+    background: linear-gradient(90deg, rgb(0 0 0 / 74%), rgb(0 0 0 / 52%) 26%, transparent 50%);
+  }
+
+  .beat,
+  .last {
+    align-items: center;
+    height: 175svh;
+    padding-bottom: 0;
+  }
+
+  .last {
+    height: 150svh;
+    padding-top: 50svh;
+  }
+}
+
+@media (orientation: landscape) {
+  .seat img {
+    top: -38.571%;
+    left: -140%;
+    width: 460%;
+  }
+}
+
+/* A short phone, upright and then on its side. */
+@media (max-aspect-ratio: 1) and (max-height: 600px) {
+  .ride {
+    --order: 206px;
+  }
+}
+
+@media (min-aspect-ratio: 1) and (max-height: 500px) {
+  .ride {
+    --unit: calc((100svh - var(--header) - 34px) / 1.48);
+  }
+
+  .last {
+    padding-top: 58svh;
+  }
+
+  .beat p {
+    max-width: 26ch;
+    font-size: 16px;
+  }
+
+  .beat [data-words] > button {
+    margin-top: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hold canvas {
+    transition: none;
+  }
+}

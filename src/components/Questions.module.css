@@ -1,7 +1,7 @@
 .questions {
   display: grid;
-  gap: clamp(36px, 6svh, 64px);
-  padding: clamp(64px, 7vw, 120px) var(--right) 0 var(--left);
+  gap: 28px;
+  padding: var(--gap) var(--right) 0 var(--left);
 }
 
 .list {
