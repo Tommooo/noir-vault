@@ -2,7 +2,7 @@
 
 Franklin: a framed art print of Benjamin Franklin, engraved the way a banknote is, with a steel bullet stopped at his forehead. The bullet and the cracks are printed. The real front is one clear sheet of acrylic, and the site must always make that plain.
 
-Sizes: Small A4 (21 × 30 cm) £59, Large 50 × 70 cm £169. Large is the default. Framed to order with free tracked UK mainland delivery in 3–5 working days.
+Sizes: Small A4 (21 × 30 cm) £59, Large 50 × 70 cm £169. Large is the default. Framed to order with free tracked UK mainland delivery in 4–7 working days.
 
 ## Run
 

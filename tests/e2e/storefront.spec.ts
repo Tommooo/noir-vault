@@ -47,7 +47,7 @@ test.describe("storefront", () => {
       await expect(page.locator("#size-guide")).toContainText(words);
     }
     await expect(page.getByTestId("details-specs")).toContainText("Matte black wood, 20 mm wide");
-    await expect(page.getByTestId("details-specs")).toContainText("3–5 working days");
+    await expect(page.getByTestId("details-specs")).toContainText("4–7 working days");
     await expect(page.getByTestId("size-drawing")).toHaveAttribute("data-size", "50x70");
     await expect(page.getByTestId("dimension-indicator")).toContainText("50 × 70 cm");
     await expect(page.getByRole("button").and(page.getByTestId(/^size-/))).toHaveCount(2);
@@ -345,7 +345,7 @@ test.describe("storefront", () => {
     await page.goto("/");
     const questions = page.getByTestId("questions");
     await expect(questions.locator("details")).toHaveCount(8);
-    await expect(questions).toContainText("3–5 working days, framing included.");
+    await expect(questions).toContainText("4–7 working days, framing included.");
     const answer = questions.getByText("You have 14 days from delivery to cancel, for any reason.");
     await expect(answer).toBeHidden();
     await questions.getByText("What if I change my mind?").click();
@@ -432,7 +432,7 @@ test.describe("storefront", () => {
     await page.goto("/checkout/success?session_id=cs_test_done");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Order confirmed");
     const main = page.getByRole("main");
-    for (const words of ["Thank you, Sam.", "NV-204518", "Large 50 × 70 cm, one print", "£169", "14 Mill Lane, Leeds LS1 4AB in 3–5 working days"]) {
+    for (const words of ["Thank you, Sam.", "NV-204518", "Large 50 × 70 cm, one print", "£169", "14 Mill Lane, Leeds LS1 4AB in 4–7 working days"]) {
       await expect(main).toContainText(words);
     }
     await expect(page.getByRole("button", { name: /^Bag/ })).not.toContainText("1");

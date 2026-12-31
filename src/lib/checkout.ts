@@ -113,7 +113,7 @@ export function stripeLineItems(quote: CartQuote, imageUrl?: string) {
         unit_amount: line.unitPence,
         product_data: {
           name: `${line.name}, ${line.sizeId === "a4" ? "Small A4" : "Large 50 × 70 cm"}, framed`,
-          description: `Archival pigment print, ${finish.moulding}, no mount, Clarity+ acrylic. Print ${line.widthMm}×${line.heightMm}mm.`,
+          description: `Archival pigment print, ${finish.moulding}, no mount, clear acrylic front. Print ${line.widthMm}×${line.heightMm}mm.`,
           ...(imageUrl ? { images: [imageUrl] } : {}),
           metadata: {
             sku: skuFor(line.slug, line.sizeId, line.finishId),

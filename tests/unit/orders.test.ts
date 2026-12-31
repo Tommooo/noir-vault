@@ -62,7 +62,7 @@ it("emails the buyer and the shop once an order is paid", async () => {
   expect(sent).toHaveLength(2);
   expect(buyer).toMatchObject({ key: "cs_test_1-buyer", subject: "Order confirmed: NV-204518" });
   expect(buyer.text).toContain("1 × Franklin, Large 50 × 70 cm, framed in matte black: £169");
-  expect(buyer.text).toContain("Expect it by Mon 8 Feb");
+  expect(buyer.text).toContain("Expect it by Wed 10 Feb");
   expect(buyer.html).not.toContain("<b>Carter");
   expect(`${buyer.text}${buyer.html}`).not.toMatch(/eframe/i);
   expect(shop.subject).toBe("TEST Order NV-204518: £169");
@@ -105,7 +105,7 @@ it("shows an order only to someone who knows its number and email", async () => 
   const payment = { id: "pi_1", created: SESSION.created, metadata: { items: "Franklin Large × 1", tracking: "" }, latest_charge: { refunded: false } };
   stripe.search.mockResolvedValue({ data: [payment] });
   stripe.list.mockResolvedValue({ data: [SESSION] });
-  expect(await (await ask("nv-204518", " SAM@example.com ")).json()).toMatchObject({ state: "framing", due: "Mon 8 Feb", trackingUrl: null });
+  expect(await (await ask("nv-204518", " SAM@example.com ")).json()).toMatchObject({ state: "framing", due: "Wed 10 Feb", trackingUrl: null });
 
   payment.metadata.tracking = "https://track.example/abc";
   expect(await (await ask("NV-204518", "sam@example.com")).json()).toMatchObject({ state: "sent", trackingUrl: "https://track.example/abc" });

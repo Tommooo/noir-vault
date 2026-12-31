@@ -84,8 +84,8 @@ describe("product JSON-LD", () => {
         currency: "GBP",
       });
       expect(offer.shippingDetails.shippingDestination.addressCountry).toBe("GB");
-      expect(offer.shippingDetails.deliveryTime.transitTime.minValue).toBe(3);
-      expect(offer.shippingDetails.deliveryTime.transitTime.maxValue).toBe(5);
+      expect(offer.shippingDetails.deliveryTime.transitTime.minValue).toBe(4);
+      expect(offer.shippingDetails.deliveryTime.transitTime.maxValue).toBe(7);
       expect(offer.hasMerchantReturnPolicy.returnPolicyCategory).toBe("https://schema.org/MerchantReturnFiniteReturnWindow");
       expect(offer.hasMerchantReturnPolicy.merchantReturnDays).toBe(14);
       expect(offer.hasMerchantReturnPolicy.merchantReturnLink).toBe("https://noir-vault-cemc.onrender.com/returns");

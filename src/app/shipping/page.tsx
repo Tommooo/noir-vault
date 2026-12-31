@@ -6,7 +6,7 @@ import { pageMetadata } from "@/lib/metadata";
 
 export const metadata = pageMetadata({
   title: "Shipping",
-  description: "Free tracked UK mainland delivery on every Noir Vault print, framed to order in 3 to 5 working days.",
+  description: `Free tracked UK mainland delivery on every Noir Vault print. Framed to order and with you in ${DELIVERY_TIME}.`,
   path: "/shipping",
 });
 

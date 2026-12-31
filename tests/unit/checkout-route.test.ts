@@ -48,7 +48,7 @@ it("reports test mode from GET /api/checkout for sk_test keys", async () => {
   });
 });
 
-it("quotes free tracked UK mainland delivery in 3–5 working days in Stripe Checkout", async () => {
+it("quotes free tracked UK mainland delivery in 4–7 working days in Stripe Checkout", async () => {
   vi.stubEnv("STRIPE_SECRET_KEY", "sk_test_mock");
   const url = "https://checkout.stripe.com/c/pay/cs_test_mock";
   create.mockResolvedValue({ url });
@@ -65,8 +65,8 @@ it("quotes free tracked UK mainland delivery in 3–5 working days in Stripe Che
         display_name: "Free UK mainland tracked courier",
         fixed_amount: { amount: 0, currency: "gbp" },
         delivery_estimate: {
-          minimum: { unit: "business_day", value: 3 },
-          maximum: { unit: "business_day", value: 5 },
+          minimum: { unit: "business_day", value: 4 },
+          maximum: { unit: "business_day", value: 7 },
         },
       },
     }],
@@ -85,7 +85,7 @@ it("quotes free tracked UK mainland delivery in 3–5 working days in Stripe Che
     },
     custom_text: {
       shipping_address: { message: "We deliver to UK mainland addresses only." },
-      submit: { message: "Allow 3–5 working days for framing and delivery. You have 14 days from delivery to change your mind." },
+      submit: { message: "Allow 4–7 working days for framing and delivery. You have 14 days from delivery to change your mind." },
     },
     line_items: [{
       price_data: {

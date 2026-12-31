@@ -39,7 +39,7 @@ const HEADERS = [
 
 function noteFor(finishId: string) {
   const finish = isFinishId(finishId) ? getFinish(finishId) : getFinish(DEFAULT_FINISH_ID);
-  return `White-label drop-ship via our UK framing workshop. Archival pigment print on fine-art paper. ${finish.moulding}. No mount. Clarity+ acrylic. Ready to hang. Do not include framer branding. Ship to the customer address.`;
+  return `White-label drop-ship via our UK framing workshop. Archival pigment print on fine-art paper. ${finish.moulding}. No mount. Clear acrylic front. Ready to hang. Do not include framer branding. Ship to the customer address.`;
 }
 
 /** A buyer types their own name and address, and a spreadsheet runs any cell that starts like a formula. */
@@ -81,7 +81,7 @@ export function toFulfilmentCsv(order: OrderSnapshot) {
       FRAME_FACE_MM,
       finish.moulding,
       "None",
-      "Clarity+ acrylic",
+      "Clear acrylic",
       "Archival pigment print",
       line.quantity,
       pounds(line.unitPence),
