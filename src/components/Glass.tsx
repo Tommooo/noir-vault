@@ -338,7 +338,7 @@ export default function Glass({ first, closer }: { first: ReactNode; closer: Rea
         <div className={`${styles.beat} ${styles.last}`} data-beat>
           <div>
             <h2>The frame</h2>
-            <p>Matte black wood. Arrives ready to hang.</p>
+            <p>Satin black wood. Arrives ready to hang.</p>
             {closer}
           </div>
         </div>

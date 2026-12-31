@@ -46,7 +46,7 @@ test.describe("storefront", () => {
     for (const words of ["Small A4", "21 × 30 cm", "£59", "Large", "50 × 70 cm", "£169"]) {
       await expect(page.locator("#size-guide")).toContainText(words);
     }
-    await expect(page.getByTestId("details-specs")).toContainText("Matte black wood, 20 mm wide");
+    await expect(page.getByTestId("details-specs")).toContainText("Satin black wood, 20 mm wide");
     await expect(page.getByTestId("details-specs")).toContainText("4–7 working days");
     await expect(page.getByTestId("size-drawing")).toHaveAttribute("data-size", "50x70");
     await expect(page.getByTestId("dimension-indicator")).toContainText("50 × 70 cm");
@@ -57,7 +57,7 @@ test.describe("storefront", () => {
     await expect(large).toHaveAttribute("aria-pressed", "true");
     await expect(small).toHaveText("Small A4 £59");
     await expect(large).toHaveText("Large £169");
-    await expect(page.getByTestId("buy-dock")).toContainText("matte black wood frame");
+    await expect(page.getByTestId("buy-dock")).toContainText("satin black wood frame");
     await expect(page.getByTestId("finish-matte-black")).toHaveCount(0);
     await expect(page.getByTestId("size-A3")).toHaveCount(0);
     for (const suffix of ["", "-final"]) {
@@ -423,7 +423,7 @@ test.describe("storefront", () => {
           paid: true,
           orderId: "NV-204518",
           customer: { name: "Sam Carter", line1: "14 Mill Lane", city: "Leeds", postcode: "LS1 4AB" },
-          lines: [{ name: "Franklin", sizeLabel: "50×70", finishLabel: "Matte Black", quantity: 1, linePence: 16900 }],
+          lines: [{ name: "Franklin", sizeLabel: "50×70", finishLabel: "Satin Black", quantity: 1, linePence: 16900 }],
           shippingPence: 0,
           totalPence: 16900,
         },

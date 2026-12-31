@@ -14,7 +14,7 @@ export type Email = {
 
 const esc = (value: string) => value.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 const sizeName = (label: string) => (label === "A4" ? "Small A4 (21 × 30 cm)" : "Large 50 × 70 cm");
-const lineText = (line: PaidOrder["lines"][number]) => `${line.quantity} × ${line.name}, ${sizeName(line.sizeLabel)}, framed in matte black`;
+const lineText = (line: PaidOrder["lines"][number]) => `${line.quantity} × ${line.name}, ${sizeName(line.sizeLabel)}, framed in satin black`;
 const place = ({ customer: c }: PaidOrder) => [c.name, c.line1, c.line2, c.city, c.postcode].filter(Boolean);
 
 /** What the buyer gets. It carries the details UK law wants them to have in writing. */
@@ -52,7 +52,7 @@ export function buyerEmail(order: PaidOrder): Email {
 <p style="margin:0 0 28px;font-size:19px;font-weight:800;letter-spacing:-0.03em">Noir Vault</p>
 <h1 style="margin:0 0 20px;font-size:32px;line-height:1.1;letter-spacing:-0.035em">Order confirmed</h1>
 ${parts.map((part) => `<p style="margin:0 0 14px">${esc(part)}</p>`).join("\n")}
-<img src="${canonicalUrl("/images/franklin/order.jpg")}" width="560" alt="The print in its matte black frame" style="display:block;width:100%;height:auto;margin:26px 0">
+<img src="${canonicalUrl("/images/franklin/order.jpg")}" width="560" alt="The print in its satin black frame" style="display:block;width:100%;height:auto;margin:26px 0">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
 ${order.lines.map((line) => row(esc(lineText(line)), formatGBP(line.linePence))).join("\n")}
 ${row("Tracked UK delivery", order.shippingPence ? formatGBP(order.shippingPence) : "Free")}

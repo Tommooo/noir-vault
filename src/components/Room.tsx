@@ -210,7 +210,7 @@ export default function Room({ first, closer }: { first: ReactNode; closer: Reac
         <div className={`${styles.beat} ${styles.last}`} data-beat>
           <div data-words>
             <h2>The frame</h2>
-            <p>Matte black wood, ready to hang.</p>
+            <p>Satin black wood, ready to hang.</p>
             {closer}
           </div>
         </div>

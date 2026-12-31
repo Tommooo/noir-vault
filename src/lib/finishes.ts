@@ -1,10 +1,10 @@
 export const FINISHES = [
   {
     id: "matte-black",
-    label: "Matte Black",
+    label: "Satin Black",
     short: "Black",
-    note: "20 mm matte-black wood frame.",
-    moulding: "Matte black wood gallery moulding, 20mm face",
+    note: "20 mm satin black wood frame.",
+    moulding: "Satin black wood gallery moulding, 20mm face",
     swatch: "#121214",
     edge: "#0a0a0b",
     confirmed: true,

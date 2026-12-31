@@ -52,7 +52,7 @@ it("never lets a buyer's name or address run as a formula in the framer's spread
   const csv = toFulfilmentCsv({
     id: "NV-100001", demo: false, createdAt: "2027-02-01T10:00:00.000Z", goodsPence: 5900, shippingPence: 0, totalPence: 5900,
     customer: { name: '=HYPERLINK("http://bad.test","Sam")', email: "@sum", phone: "+447700900123", line1: " -1+1", line2: "\t=1", city: "Leeds", postcode: "LS1 4AB", country: "GB" },
-    lines: [{ slug: "franklin", sizeId: "a4", finishId: "matte-black", name: "Franklin", sizeLabel: "A4", finishLabel: "Matte black", widthMm: 210, heightMm: 297, quantity: 1, unitPence: 5900, linePence: 5900 }],
+    lines: [{ slug: "franklin", sizeId: "a4", finishId: "matte-black", name: "Franklin", sizeLabel: "A4", finishLabel: "Satin black", widthMm: 210, heightMm: 297, quantity: 1, unitPence: 5900, linePence: 5900 }],
   });
   expect(csv).toContain(`"'=HYPERLINK(""http://bad.test"",""Sam"")"`);
   for (const safe of [`"'@sum"`, `"'+447700900123"`, `"' -1+1"`, `"'\t=1"`, `"Leeds"`, `"59.00"`]) expect(csv).toContain(safe);

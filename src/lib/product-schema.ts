@@ -58,7 +58,7 @@ export function productJsonLd() {
     name: PRODUCT.name,
     description: SITE_DESCRIPTION,
     image: PRODUCT_IMAGES,
-    material: "Archival pigment print on fine-art paper, matte black wood frame, clear acrylic",
+    material: "Archival pigment print on fine-art paper, satin black wood frame, clear acrylic",
     color: "Black",
     brand: { "@type": "Brand", name: SITE_NAME },
     sku: skuFor(PRODUCT.slug, "50x70", DEFAULT_FINISH_ID),

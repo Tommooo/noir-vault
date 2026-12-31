@@ -61,7 +61,7 @@ it("emails the buyer and the shop once an order is paid", async () => {
   const shop = sent.find((email) => email.to[0] === "thomas@shop.test");
   expect(sent).toHaveLength(2);
   expect(buyer).toMatchObject({ key: "cs_test_1-buyer", subject: "Order confirmed: NV-204518" });
-  expect(buyer.text).toContain("1 × Franklin, Large 50 × 70 cm, framed in matte black: £169");
+  expect(buyer.text).toContain("1 × Franklin, Large 50 × 70 cm, framed in satin black: £169");
   expect(buyer.text).toContain("Expect it by Wed 10 Feb");
   expect(buyer.html).not.toContain("<b>Carter");
   expect(`${buyer.text}${buyer.html}`).not.toMatch(/eframe/i);

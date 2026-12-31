@@ -36,7 +36,7 @@ describe("single product", () => {
 });
 
 describe("finishes", () => {
-  it("only Matte Black is purchasable", () => {
+  it("only the black frame is purchasable", () => {
     expect(isPurchasableFinish("matte-black")).toBe(true);
     expect(isPurchasableFinish("natural-oak")).toBe(false);
     expect(isPurchasableFinish("smoked-walnut")).toBe(false);
@@ -132,7 +132,7 @@ describe("fulfilment CSV helper", () => {
           finishId: "matte-black",
           name: "Franklin",
           sizeLabel: "50×70",
-          finishLabel: "Matte Black",
+          finishLabel: "Satin Black",
           widthMm: 500,
           heightMm: 700,
           quantity: 1,
@@ -145,7 +145,7 @@ describe("fulfilment CSV helper", () => {
           finishId: "matte-black",
           name: "Franklin",
           sizeLabel: "A4",
-          finishLabel: "Matte Black",
+          finishLabel: "Satin Black",
           widthMm: 210,
           heightMm: 300,
           quantity: 1,
@@ -156,7 +156,7 @@ describe("fulfilment CSV helper", () => {
     });
     expect(csv).toContain("NV-franklin-50x70-matte-black");
     expect(csv).toContain("NV-franklin-a4-matte-black");
-    expect(csv).toContain("Matte black wood gallery moulding");
+    expect(csv).toContain("Satin black wood gallery moulding");
     expect(csv.toLowerCase()).not.toContain("led");
     expect(csv.toLowerCase()).not.toContain("lighting");
     expect(csv.toLowerCase()).not.toContain("eframe");

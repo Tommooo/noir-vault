@@ -80,8 +80,8 @@ it("quotes free tracked UK mainland delivery in 4–7 working days in Stripe Che
       border_style: "pill",
     },
     payment_intent_data: {
-      description: expect.stringMatching(/^NV-\d{6}: 1 × Franklin, Large 50 × 70 cm, Matte Black$/),
-      metadata: { items: "1 × Franklin, Large 50 × 70 cm, Matte Black" },
+      description: expect.stringMatching(/^NV-\d{6}: 1 × Franklin, Large 50 × 70 cm, Satin Black$/),
+      metadata: { items: "1 × Franklin, Large 50 × 70 cm, Satin Black" },
     },
     custom_text: {
       shipping_address: { message: "We deliver to UK mainland addresses only." },
@@ -122,7 +122,7 @@ it("lists every print on the payment, and names no single size for a mixed bag",
   const session = create.mock.calls[0][0];
   expect(session.cancel_url).toBe("https://example.org/?checkout=cancelled");
   expect(session.payment_intent_data.metadata.items).toBe(
-    "2 × Franklin, Small A4, Matte Black; 1 × Franklin, Large 50 × 70 cm, Matte Black",
+    "2 × Franklin, Small A4, Satin Black; 1 × Franklin, Large 50 × 70 cm, Satin Black",
   );
   expect(session.payment_intent_data.metadata.order_id).toBe(session.client_reference_id);
 });

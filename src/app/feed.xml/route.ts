@@ -16,7 +16,7 @@ export function GET() {
       id: skuFor(PRODUCT.slug, size.id, DEFAULT_FINISH_ID),
       item_group_id: PRODUCT.slug,
       title: `${PRODUCT.name} framed art print, banknote portrait behind cracked glass, ${dimensions}`,
-      description: `A framed art print of Benjamin Franklin, engraved in fine lines like a banknote, on black. The cracked glass and the bullet over him are printed: the front of the frame is clear, unbroken acrylic. Archival pigment print on fine-art paper, ${dimensions}, in a 20 mm matte black wood frame. Framed to order in the UK.`,
+      description: `A framed art print of Benjamin Franklin, engraved in fine lines like a banknote, on black. The cracked glass and the bullet over him are printed: the front of the frame is clear, unbroken acrylic. Archival pigment print on fine-art paper, ${dimensions}, in a 20 mm satin black wood frame. Framed to order in the UK.`,
       link: canonicalUrl(`/?size=${size.id}&from=google-shopping`),
       image_link: canonicalUrl("/images/franklin/order.jpg"),
       availability: "in_stock",

@@ -46,10 +46,10 @@ export function normalizeCheckoutItems(items: CheckoutItem[]): CheckoutBuild {
       return { ok: false, error: "Choose Small A4 or Large 50 × 70 cm.", status: 400 };
     }
     if (item.finish != null && (typeof item.finish !== "string" || !isFinishId(item.finish))) {
-      return { ok: false, error: "Choose the matte-black frame.", status: 400 };
+      return { ok: false, error: "Choose the black frame.", status: 400 };
     }
     if (item.finish != null && !isPurchasableFinish(item.finish)) {
-      return { ok: false, error: "Choose the matte-black frame.", status: 400 };
+      return { ok: false, error: "Choose the black frame.", status: 400 };
     }
     const quantity = Number(item.quantity);
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QTY) {
@@ -57,7 +57,7 @@ export function normalizeCheckoutItems(items: CheckoutItem[]): CheckoutBuild {
     }
     const finishId = item.finish == null ? DEFAULT_FINISH_ID : item.finish;
     if (!isPurchasableFinish(finishId)) {
-      return { ok: false, error: "Choose the matte-black frame.", status: 400 };
+      return { ok: false, error: "Choose the black frame.", status: 400 };
     }
     const key = `${item.artworkId}:${sizeId}:${finishId}`;
     const existing = merged.get(key);

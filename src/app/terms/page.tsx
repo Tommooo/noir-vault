@@ -20,7 +20,7 @@ export default function TermsPage() {
       ) : null}
       <h2>The print</h2>
       <p>
-        The current piece is Franklin, an archival print framed in 20 mm matte-black wood. It is sold as Small
+        The current piece is Franklin, an archival print framed in 20 mm satin black wood. It is sold as Small
         A4 (21 × 30 cm) or Large 50 × 70 cm, and made to order in the UK.
       </p>
       <h2>Prices and payment</h2>

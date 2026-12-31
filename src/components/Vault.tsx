@@ -278,7 +278,7 @@ export default function Vault({ first, closer }: { first: ReactNode; closer: Rea
         <div className={`${styles.beat} ${styles.last}`} data-beat>
           <div>
             <h2>Framed</h2>
-            <p>That view, printed on fine-art paper and framed in matte black.</p>
+            <p>That view, printed on fine-art paper and framed in satin black.</p>
             {closer}
           </div>
         </div>

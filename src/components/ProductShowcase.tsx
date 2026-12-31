@@ -207,7 +207,7 @@ export default function ProductShowcase({ questions, phoneCode }: { questions: R
                 error={error?.source === "hero" ? error.message : undefined}
                 notice={cancelled ? "Checkout closed. You haven’t been charged." : undefined}
               >
-                <span data-testid="dimension-indicator">{formatDimensions(size, PRODUCT.orientation)}</span> in a matte black wood frame.
+                <span data-testid="dimension-indicator">{formatDimensions(size, PRODUCT.orientation)}</span> in a satin black wood frame.
               </PurchaseControls>
             </div>
           </div>
@@ -285,7 +285,7 @@ export default function ProductShowcase({ questions, phoneCode }: { questions: R
           </div>
           <div>
             <dt>Frame</dt>
-            <dd>Matte black wood, 20&nbsp;mm wide, with a clear acrylic front.</dd>
+            <dd>Satin black wood, 20&nbsp;mm wide, with a clear acrylic front.</dd>
           </div>
           <div>
             <dt>Delivery</dt>

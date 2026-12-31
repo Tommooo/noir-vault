@@ -27,7 +27,7 @@ export default function OfficePage() {
     >
       <h2>Where it works</h2>
       <p>
-        The Large is 50 × 70 cm, big enough to hang on a wall by itself. Matte black wood frame, clear acrylic front.
+        The Large is 50 × 70 cm, big enough to hang on a wall by itself. Satin black wood frame, clear acrylic front.
       </p>
       <h2>One to four</h2>
       <p>
