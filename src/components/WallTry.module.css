@@ -45,6 +45,7 @@
   bottom: 0;
   width: 117.4%;
   transform: translate(-7%, 22%);
+  filter: saturate(0.2);
 }
 
 .print {

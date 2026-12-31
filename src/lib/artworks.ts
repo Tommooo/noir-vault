@@ -23,7 +23,7 @@ export const PRODUCT = {
   orientation: "portrait",
   width: ART_WIDTH,
   height: ART_HEIGHT,
-  alt: "Nice Try: Benjamin Franklin engraved in fine lines like a banknote, on black, behind a sheet of cracked glass. A copper bullet has stopped flat on the glass at his forehead. The words Nice Try run along the bottom.",
+  alt: "Nice Try: Benjamin Franklin engraved in fine lines like a banknote, on black, behind a sheet of cracked glass. A dark metal bullet has stopped in the glass at his forehead. The words Nice Try run along the bottom.",
   sizes: ["a4", "50x70"],
 } as const satisfies Artwork;
 
@@ -44,7 +44,7 @@ function fileWidth(width: number) {
 }
 
 export function artworkFile(slug: string, width: number, format: "avif" | "webp") {
-  return `/images/nice/${slug}-${fileWidth(width)}.${format}`;
+  return `/images/print/${slug}-${fileWidth(width)}.${format}`;
 }
 
 export function artworkSrcSet(slug: string, format: "avif" | "webp") {
@@ -52,7 +52,7 @@ export function artworkSrcSet(slug: string, format: "avif" | "webp") {
 }
 
 export function heroPosterSrcSet() {
-  return HERO_POSTER_WIDTHS.map((width) => `/images/nice/${PRODUCT.slug}-${width}.webp ${width}w`).join(", ");
+  return HERO_POSTER_WIDTHS.map((width) => `/images/print/${PRODUCT.slug}-${width}.webp ${width}w`).join(", ");
 }
 
 export function artworkSrc(slug: string, size: "full" | "sm" = "full") {

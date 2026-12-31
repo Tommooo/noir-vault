@@ -1,5 +1,7 @@
 /* The page is the sheet of glass. It stays put while the words scroll past, then shrinks into its frame on the wall. */
+/* `--unit` is how wide the poster is on the first screen. The words over it are placed from the same numbers. */
 .journey {
+  --unit: min(128vw, (100svh - 336px) * 1.11);
   position: relative;
   isolation: isolate;
   background: var(--bg);
@@ -13,6 +15,7 @@
 }
 
 .stage,
+.side,
 .dark {
   position: absolute;
   inset: 0;
@@ -40,7 +43,6 @@
  * On a phone the face, down to the mouth, fits between the header and the name. Tall phones get a bigger face.
  */
 .sheet {
-  --unit: min(128vw, (100svh - 336px) * 1.11);
   position: absolute;
   left: calc(50vw - 0.53 * var(--unit));
   top: calc(var(--header) - 0.15 * var(--unit) + 6px);
@@ -71,6 +73,12 @@
   background: linear-gradient(transparent 43%, rgb(0 0 0 / 80%) 62%, #000 84%);
   opacity: 0;
   /* Keeps its own layer throughout: gaining and losing one drops a frame mid-scroll. */
+  will-change: opacity;
+  pointer-events: none;
+}
+
+.side {
+  display: none;
   will-change: opacity;
   pointer-events: none;
 }
@@ -116,24 +124,21 @@
 }
 
 .beat h2 {
-  font-size: clamp(56px, 16.4vw, 150px);
-}
-
-.beat.last h2 {
-  font-size: 11.3vw;
-  white-space: nowrap;
+  font-size: clamp(34px, 3.4vw, 58px);
 }
 
 .beat p {
-  max-width: 34ch;
-  margin-top: 14px;
-  font-size: clamp(18px, 1.5vw, 24px);
-  line-height: 1.4;
+  max-width: 32ch;
+  margin-top: 12px;
+  font-size: clamp(18px, 1.4vw, 22px);
+  line-height: 1.42;
   text-shadow: 0 0 14px #000, 0 0 4px #000;
 }
 
 .beat > div > button {
   margin-top: 18px;
+  background: rgb(0 0 0 / 64%);
+  box-shadow: inset 0 0 0 1px rgb(237 238 232 / 45%);
   pointer-events: auto;
 }
 
@@ -160,12 +165,11 @@
 
 .dare button {
   min-height: 44px;
-  padding: 0 16px;
+  padding: 0 14px;
   border-radius: var(--round);
-  background: #000;
-  box-shadow: inset 0 0 0 1px var(--line);
+  background: rgb(0 0 0 / 78%);
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 550;
   pointer-events: auto;
   transition: transform 160ms var(--ease-out);
 }
@@ -182,20 +186,33 @@
 }
 
 @media (min-aspect-ratio: 1) {
+  /* The whole print stands in the space left of the order, from under the header to the bottom of the screen. */
+  .journey {
+    --unit: min((100svh - var(--header) - 24px) / 1.345, 100vw - var(--card) - var(--right) - 56px);
+    --mid: calc((100vw - var(--card) - var(--right) - 24px) / 2);
+    --top: calc(var(--header) + 4px - 0.02 * var(--unit));
+  }
+
   .sheet {
-    --unit: calc(100lvh / 1.14);
-    left: min(50vw - 0.42 * var(--unit), 100vw - var(--right) - var(--card) - 0.93 * var(--unit));
-    /* Low enough for the 100 in the corner of the note to clear the header. */
-    top: calc(var(--header) + 10px - 0.056 * var(--unit));
+    left: calc(var(--mid) - 0.5 * var(--unit));
+    top: var(--top);
+  }
+
+  /* The engraving carries on past the print, and is gone before it reaches the order. */
+  .side {
+    display: block;
+    background: linear-gradient(90deg, #000, transparent max(0px, var(--mid) - 0.5 * var(--unit)), transparent calc(var(--mid) + 0.47 * var(--unit)), #000 calc(100vw - var(--right) - var(--card) - 12px));
   }
 
   .dark {
-    background: linear-gradient(90deg, rgb(0 0 0 / 90%) 14%, rgb(0 0 0 / 66%) 34%, transparent 56%);
+    background:
+      linear-gradient(rgb(0 0 0 / 92%) var(--header), transparent calc(var(--header) + 90px)),
+      linear-gradient(90deg, rgb(0 0 0 / 92%) 14%, rgb(0 0 0 / 70%) 34%, transparent 56%);
   }
 
   .hold::after {
-    height: calc(var(--header) + 40px);
-    background: linear-gradient(rgb(0 0 0 / 88%), rgb(0 0 0 / 62%) 50%, transparent);
+    height: calc(var(--header) + 24px);
+    background: linear-gradient(rgb(0 0 0 / 84%) 40%, transparent);
   }
 
   .beat,
@@ -213,26 +230,14 @@
     padding-top: 50svh;
   }
 
-  .beat h2,
-  .beat.last h2 {
-    max-width: 5.2em;
-    white-space: normal;
-    font-size: clamp(60px, min(8.6vw, 17svh), 190px);
-  }
-
-  .beat p {
-    margin-top: 22px;
-  }
-
   .beat > div > button {
     margin-top: 28px;
   }
 
+  /* In the poster's empty corner, across from the 100. */
   .dare {
-    top: calc(var(--header) + 18px);
-    right: auto;
-    left: var(--left);
-    align-items: flex-start;
+    top: calc(var(--top) + 0.035 * var(--unit));
+    right: calc(100vw - var(--mid) - 0.44 * var(--unit));
   }
 }
 
@@ -249,13 +254,6 @@
     padding-top: 58svh;
   }
 
-  .beat h2,
-  .beat.last h2 {
-    max-width: none;
-    font-size: 13svh;
-    white-space: nowrap;
-  }
-
   .beat p {
     max-width: 26ch;
     margin-top: 10px;
@@ -266,9 +264,6 @@
     margin-top: 12px;
   }
 
-  .dare {
-    top: calc(var(--header) + 58px);
-  }
 }
 
 /* A short phone keeps the print clear by dropping the line under the heading. */

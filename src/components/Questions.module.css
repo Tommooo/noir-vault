@@ -4,10 +4,6 @@
   padding: clamp(64px, 7vw, 120px) var(--right) 0 var(--left);
 }
 
-.questions h2 {
-  font-size: clamp(44px, 5.4vw, 104px);
-}
-
 .list {
   interpolate-size: allow-keywords;
   border-bottom: 1px solid var(--line);
@@ -48,9 +44,11 @@
 }
 
 .list h3 {
-  font-size: clamp(20px, 1.9vw, 28px);
-  letter-spacing: -0.03em;
-  line-height: 1.15;
+  font-size: clamp(18px, 1.5vw, 23px);
+  font-weight: 550;
+  font-stretch: 100%;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
 }
 
 .mark {
@@ -95,13 +93,6 @@ details[open] .mark::after {
     grid-template-columns: 5fr 7fr;
   }
 
-  .questions h2 {
-    max-width: 7em;
-  }
-
-  .list p {
-    font-size: 18px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

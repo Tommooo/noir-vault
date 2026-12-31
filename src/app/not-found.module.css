@@ -5,10 +5,6 @@
   padding: 48px var(--right) 72px var(--left);
 }
 
-.lost h1 {
-  font-size: clamp(60px, 14vw, 230px);
-}
-
 .lost p {
   margin: 18px 0 28px;
   color: var(--muted);

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, canonicalUrl, isSearchIndexable } from "@/lib/site";
 
 const OG_IMAGE = {
-  url: "/images/nice/og.jpg",
+  url: "/images/print/og.jpg",
   width: 1200,
   height: 630,
   alt: "Nice Try, a banknote portrait behind cracked glass, framed on a concrete wall over a black sofa",
@@ -38,7 +38,7 @@ export function pageMetadata({
       card: "summary_large_image",
       title: fullTitle,
       description,
-      images: ["/images/nice/og.jpg"],
+      images: ["/images/print/og.jpg"],
     },
   };
 }

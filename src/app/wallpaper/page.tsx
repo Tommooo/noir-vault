@@ -7,7 +7,7 @@ import styles from "./page.module.css";
 
 export const metadata = pageMetadata({
   title: "Free money wallpaper for phone and computer",
-  description: "Nice Try as a free wallpaper for your phone or computer. Benjamin Franklin, cracked glass, one bullet. No sign-up.",
+  description: "Nice Try as a free wallpaper for your phone or computer. Benjamin Franklin behind cracked glass. No sign-up.",
   path: "/wallpaper",
 });
 
@@ -16,13 +16,13 @@ export default function WallpaperPage() {
     <GuidePage title="Free wallpaper" lead="Nice Try for your phone and your computer. No sign-up.">
       <div className={styles.pair}>
         <figure>
-          <img src="/images/nice/wallpaper-phone.webp" width={600} height={1300} alt="Nice Try as a phone wallpaper, with plain black above it for the clock" />
+          <img src="/images/print/wallpaper-phone.webp" width={600} height={1300} alt="Nice Try as a phone wallpaper, with plain black above it for the clock" />
           <a className="cta" href="/downloads/nice-try-phone.jpg" download>
             Save for your phone
           </a>
         </figure>
         <figure>
-          <img src="/images/nice/wallpaper-computer.webp" width={1400} height={788} alt="Nice Try filling a wide screen" />
+          <img src="/images/print/wallpaper-computer.webp" width={1400} height={788} alt="Nice Try filling a wide screen" />
           <a className="cta" href="/downloads/nice-try-computer.jpg" download>
             Save for your computer
           </a>

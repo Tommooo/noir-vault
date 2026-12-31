@@ -63,7 +63,7 @@ export function SuccessView() {
   if (!sessionId) {
     return (
       <main id="main" tabIndex={-1} className="confirm">
-        <h1 className="cut">No order here</h1>
+        <h1>No order here</h1>
         <p>Your order shows up on this page once you’ve paid.</p>
         <Link className="cta" href="/">
           See Nice Try
@@ -74,7 +74,7 @@ export function SuccessView() {
 
   return (
     <main id="main" tabIndex={-1} className="confirm">
-      <h1 className="cut">{paid ? "It’s yours." : error ? "We couldn’t open your order." : order ? "Payment not finished." : "Finding your order…"}</h1>
+      <h1>{paid ? "Order confirmed" : error ? "We couldn’t open your order" : order ? "Payment not finished" : "Finding your order…"}</h1>
       {error && (
         <p role="alert">
           {error} Email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> and we’ll check it for you.
@@ -92,7 +92,7 @@ export function SuccessView() {
             {order.lines.map((line) => (
               <li key={`${line.name}-${line.sizeLabel}-${line.finishLabel ?? ""}`}>
                 <span className="confirm-print">
-                  <img src="/images/nice/front-sm.webp" alt="" width={72} height={99} />
+                  <img src="/images/print/front-sm.webp" alt="" width={72} height={99} />
                 </span>
                 <span>
                   {line.name}

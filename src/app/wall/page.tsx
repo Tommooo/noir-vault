@@ -11,7 +11,7 @@ export default function WallPage() {
   return (
     <main id="main" tabIndex={-1} className="wide-page">
       <header>
-        <h1 className="cut">Try it on your wall</h1>
+        <h1>Try it on your wall</h1>
         <p>Pick a wall colour, or use a photo of your own room.</p>
       </header>
       <WallTry />

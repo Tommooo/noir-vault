@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MOST_HITS } from "@/lib/glass/engine";
-import { between, cover, follow, placeOf, REPLIES, stops, type Stop } from "@/lib/glass/journey";
+import { between, cover, follow, MOST_CRACKS, placeOf, stops, type Stop } from "@/lib/glass/journey";
 import { WALL } from "@/lib/glass/wall";
 
 const SCREENS = [[1440, 900], [2560, 1080], [390, 745], [360, 600], [820, 1106]] as const;
@@ -54,7 +54,7 @@ describe("the ride through the glass", () => {
     }
   });
 
-  it("has something to say about every hit the glass can take", () => {
-    expect(REPLIES).toHaveLength(MOST_HITS - 1);
+  it("has room for the printed shot and every crack a visitor can add", () => {
+    expect(MOST_CRACKS).toBe(MOST_HITS - 1);
   });
 });

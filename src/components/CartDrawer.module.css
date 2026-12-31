@@ -38,7 +38,6 @@
   overscroll-behavior: contain;
   border-radius: 22px 22px 0 0;
   background: var(--bg);
-  font-variant-numeric: tabular-nums;
 }
 
 .header,

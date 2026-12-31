@@ -27,7 +27,7 @@ export const MOST_HITS = 6;
 /** The words' own shape, height over width, and their place on the poster. */
 export const WORDS = { x: 0.06275, y: 1.215, width: 0.8825, shape: 0.151 };
 const SHEET = { wide: [-1.05, -0.05, 2.8, 1.5], tall: [-0.35, -0.05, 1.75, 1.5] } as const;
-const FOLDER = "/images/nice/glass/";
+const FOLDER = "/images/print/glass/";
 
 const VERTEX = `#version 300 es
 void main(){ gl_Position = vec4(vec2(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1.), 0., 1.); }`;
@@ -44,7 +44,7 @@ precision highp float; precision highp sampler2DArray;
 uniform sampler2D uSheet, uFar, uWords, uTilt; uniform sampler2DArray uWide, uNear;
 uniform vec2 uRes, uLean; uniform vec3 uCam, uLight, uWordsAt; uniform vec4 uArea; uniform vec4 uHit[${MOST_HITS}]; uniform vec2 uState[${MOST_HITS}]; uniform int uHits; uniform float uFlash;
 out vec4 o;
-const vec3 PAPER = vec3(.735, .745, .600), INK = vec3(.0012, .0020, .0018), COPPER = vec3(1.25, .50, .19), ICE = vec3(.88, .97, .95);
+const vec3 PAPER = vec3(.800, .806, .735), INK = vec3(.0012, .0015, .0014), METAL = vec3(.46, .47, .49), ICE = vec3(.88, .97, .95);
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y); }
 /* Four looks blended into one, so close-ups have curves where plain sampling has corners. */
@@ -64,12 +64,14 @@ void main(){
     float seen = smoothstep(reach, reach - .10, r / size) * smoothstep(1.34, 1.0, r / size) * there; if (seen <= 0.) continue;
     vec2 to = normalize(turn * (uLight.xy - uHit[i].xy) + 1e-5) * vec2(1., -1.);
     vec4 m = max(vec4(0.), vec4(to.x + to.y, to.y - to.x, -to.x - to.y, to.x - to.y) * .7071); m *= m;
-    vec2 a = w / 2.7 + .5; float near = 1. - smoothstep(.115, .165, length(n)); vec4 l = vec4(0.); float t = 1., copper = 0.;
+    vec2 a = w / 2.7 + .5; float near = 1. - smoothstep(.115, .165, length(n)); vec4 l = vec4(0.); float t = 1., metal = 0.;
     if (near < 1.) { l = vec4(texture(uWide, vec3(a, 0.)).r, texture(uWide, vec3(a, 1.)).r, texture(uWide, vec3(a, 2.)).r, texture(uWide, vec3(a, 3.)).r); t = texture(uWide, vec3(a, 4.)).r; }
     if (near > 0.) { vec2 b = n / .34 + .5; l = mix(l, vec4(texture(uNear, vec3(b, 0.)).r, texture(uNear, vec3(b, 1.)).r, texture(uNear, vec3(b, 2.)).r, texture(uNear, vec3(b, 3.)).r), near);
-      t = mix(t, texture(uNear, vec3(b, 4.)).r, near); copper = texture(uNear, vec3(b, 5.)).r * near; }
+      t = mix(t, texture(uNear, vec3(b, 4.)).r, near); metal = texture(uNear, vec3(b, 5.)).r * near; }
     vec2 tilt = ((texture(uTilt, a).rg - .502) * .8) * turn; lean += tilt * seen; bend += tilt * seen * .055;
-    vec4 p4 = pow(l, vec4(2.2)); float lit = dot(p4, m), all4 = dot(p4, vec4(.25)); shine += seen * mix(ICE * (lit * 1.7 + all4 * .9), COPPER * (lit * 1.15 + all4 * .62) + vec3(.55, .42, .32) * lit * lit, copper);
+    /* The back of the bullet is slightly domed, so one side catches the light and the other falls away. */
+    float side = dot(n, normalize(turn * (uLight.xy - uHit[i].xy) + 1e-5)), dome = mix(1., .10 + 1.9 * smoothstep(-.026, .040, side) * smoothstep(-.026, .040, side), 1. - smoothstep(.031, .034, length(n)));
+    vec4 p4 = pow(l, vec4(2.2)); float lit = dot(p4, m), all4 = dot(p4, vec4(.25)); shine += seen * dome * mix(ICE * (lit * 1.7 + all4 * .9), METAL * (lit * 1.2 + all4 * .06) + vec3(1.0, 1.02, 1.05) * lit * lit * 1.4, metal);
     t = pow(t, 2.2); clear *= mix(1., t, seen); broken = max(broken, seen * (1. - t));
     vec2 back = n + normalize(turn * (uLight.xy - uHit[i].xy) + 1e-5) * .030; shade *= mix(1., pow(textureLod(uNear, vec3(back / .34 + .5, 4.), 4.6).r, 1.6), .8 * seen * (1. - smoothstep(.10, .165, length(back))));
   }
@@ -85,12 +87,12 @@ void main(){
     words = face; ink = max(ink, edge) * (1. - face); slope *= 1. - max(edge, face); }
   /* Paper, and ink standing slightly proud of it. */
   float grain = (noise(at * 900.) - .5) * .05 + (noise(at * vec2(130., 210.)) - .5) * .05 + (noise(at * 7.) - .5) * .16; grain *= 1. - .5 * smoothstep(.8, 2.5, px);
-  float wave = abs(fract(at.y * 95. + .30 * sin(at.x * 34.) + .22 * sin(at.x * 11. + at.y * 9.)) * 2. - 1.); vec3 paper = PAPER * (1. + grain); paper = mix(paper, vec3(.42, .47, .37), clamp((.20 - wave) * 6. + .5, 0., 1.) * .20);
+  float wave = abs(fract(at.y * 95. + .30 * sin(at.x * 34.) + .22 * sin(at.x * 11. + at.y * 9.)) * 2. - 1.); vec3 paper = PAPER * (1. + grain); paper = mix(paper, vec3(.50, .52, .47), clamp((.20 - wave) * 6. + .5, 0., 1.) * .20);
   vec3 d = vec3(uLight.xy - at, .52); float far = length(d); vec3 n3 = normalize(vec3(slope * -.9, 1.)); d /= far;
-  float pool = pow(1. / (1. + dot(uLight.xy - at, uLight.xy - at) / .34), 1.75) * uLight.z, face = max(0., dot(n3, d)) / .9;
-  vec3 warm = vec3(1.0, 1.0, .885), col = mix(paper, INK, ink * .996) * face * warm;
+  float pool = pow(1. / (1. + dot(uLight.xy - at, uLight.xy - at) / .52), 1.75) * uLight.z, face = max(0., dot(n3, d)) / .9;
+  vec3 warm = vec3(1.0, 1.0, .965), col = mix(paper, INK, ink * .996) * face * warm;
   col += ink * pow(max(0., dot(n3, normalize(d + vec3(-uLean * .35, 1.)))), 40.) * min(1., length(slope) * 5.) * vec3(.030, .036, .032);
-  col = col * max(pool * shade * 1.5, words * .62 * uLight.z * (.7 + .3 * shade)) + mix(paper, INK, ink) * .0022;
+  col = col * max(pool * shade * 1.9, words * 1.15 * uLight.z * (.7 + .3 * shade)) + mix(paper, INK, ink) * .0022;
   col *= mix(.0, 1., sheet);
   float wide = pow(1. / (1. + dot(uLight.xy - g, uLight.xy - g) / 1.1), 1.3) * uLight.z; col = col * clear + shine * (wide * 1.05 + .012);
   /* A window somewhere behind you, broken up by the leaning pieces. */
@@ -144,7 +146,7 @@ export async function loadGlass(tall: boolean, avif: boolean) {
   const grey = (name: string) => (avif ? picture(`${name}.avif`).catch(() => picture(`${name}.webp`)) : picture(`${name}.webp`));
   const [tilt, sheet, words, ...rest] = await Promise.all([
     picture("tilt.webp"),
-    ...[tall ? "sheet-tall" : "sheet", "words", ...lights.map((n) => `wide-${n}`), ...[...lights, "copper"].map((n) => `near-${n}`)].map(grey),
+    ...[tall ? "sheet-tall" : "sheet", "words", ...lights.map((n) => `wide-${n}`), ...[...lights, "metal"].map((n) => `near-${n}`)].map(grey),
   ]);
   return { sheet, words, tilt, wide: rest.slice(0, 5), near: rest.slice(5), area: tall ? SHEET.tall : SHEET.wide };
 }

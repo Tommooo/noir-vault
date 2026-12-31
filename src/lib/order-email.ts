@@ -31,7 +31,7 @@ export function buyerEmail(order: PaidOrder): Email {
   const track = `${canonicalUrl("/orders")}`;
   const hang = `${canonicalUrl("/hanging")}`;
   const text = [
-    "It’s yours.",
+    "Order confirmed",
     ...parts,
     order.lines.map((line) => `${lineText(line)}: ${formatGBP(line.linePence)}`).join("\n"),
     `Delivery: ${order.shippingPence ? formatGBP(order.shippingPence) : "free"}\nTotal paid: ${formatGBP(order.totalPence)}`,
@@ -50,9 +50,9 @@ export function buyerEmail(order: PaidOrder): Email {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 20px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;text-align:left"><tr><td>
 <p style="margin:0 0 28px;font-size:19px;font-weight:800;letter-spacing:-0.03em">Noir Vault</p>
-<h1 style="margin:0 0 20px;font-size:46px;line-height:1;letter-spacing:-0.045em">It’s yours.</h1>
+<h1 style="margin:0 0 20px;font-size:32px;line-height:1.1;letter-spacing:-0.035em">Order confirmed</h1>
 ${parts.map((part) => `<p style="margin:0 0 14px">${esc(part)}</p>`).join("\n")}
-<img src="${canonicalUrl("/images/nice/order.jpg")}" width="560" alt="Nice Try in its matte black frame" style="display:block;width:100%;height:auto;margin:26px 0">
+<img src="${canonicalUrl("/images/print/order.jpg")}" width="560" alt="Nice Try in its matte black frame" style="display:block;width:100%;height:auto;margin:26px 0">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
 ${order.lines.map((line) => row(esc(lineText(line)), formatGBP(line.linePence))).join("\n")}
 ${row("Tracked UK delivery", order.shippingPence ? formatGBP(order.shippingPence) : "Free")}
@@ -64,7 +64,7 @@ ${row("Total paid", formatGBP(order.totalPence), true)}
 <p style="margin:0 0 28px">${damage}</p>
 <p style="margin:0;color:#545a60;font-size:15px">Noir Vault, ${esc(CONTACT_EMAIL)}${seller ? `<br>${esc(seller)}` : ""}</p>
 </td></tr></table></td></tr></table></body></html>`;
-  return { to: order.customer.email, subject: `It’s yours: order ${order.id}`, text, html };
+  return { to: order.customer.email, subject: `Order confirmed: ${order.id}`, text, html };
 }
 
 /** What the shop gets: everything the framer needs, plus the same as a sheet. */

@@ -25,7 +25,7 @@ export function stops(w: number, h: number, hero: Place, words: { wx: number; wy
   return [
     { ...lookFrom(hero, w, h), ...words, lx: 0.4, ly: 0.42, light: 1, frame: 0 },
     { ...aim(0.532, 0.352, wide ? 0.34 / near : 0.44, wide ? 0.68 : 0.5, wide ? 0.5 : 0.36, w, h), ...POSTER_WORDS, lx: 0.3, ly: 0.14, light: 1, frame: 0 },
-    { ...aim(0.758, 0.648, wide ? 0.24 / near : 0.34, wide ? 0.7 : 0.5, wide ? 0.48 : 0.34, w, h), ...POSTER_WORDS, lx: 0.6, ly: 0.48, light: 0.95, frame: 0 },
+    { ...aim(wide ? 0.74 : 0.66, 0.64, wide ? 0.4 / near : 0.56, wide ? 0.7 : 0.5, wide ? 0.5 : 0.36, w, h), ...POSTER_WORDS, lx: 0.6, ly: 0.48, light: 0.95, frame: 0 },
     { ...lookFrom(print, w, h), ...POSTER_WORDS, lx: 0.5, ly: 0.34, light: 1.3, frame: 1 },
   ];
 }
@@ -73,6 +73,5 @@ export function follow(now: Stop, speed: Stop, to: Stop, stiff: number, dt: numb
   return moving;
 }
 
-/** What the counter says after each hit you land. After the last one the glass is replaced. */
-export const REPLIES = ["4 shots left", "3 shots left", "2 shots left", "Last shot", "Still standing."] as const;
-export const NEW_GLASS = "Reloaded.";
+/** Cracks the visitor can add before the glass is cleared. */
+export const MOST_CRACKS = 5;

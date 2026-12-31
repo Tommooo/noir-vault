@@ -40,7 +40,7 @@ export const metadata: Metadata = {
     description: SITE_DESCRIPTION,
     images: [
       {
-        url: "/images/nice/og.jpg",
+        url: "/images/print/og.jpg",
         width: 1200,
         height: 630,
         alt: "Nice Try, a banknote portrait behind cracked glass, framed on a concrete wall over a black sofa",
@@ -51,7 +51,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    images: ["/images/nice/og.jpg"],
+    images: ["/images/print/og.jpg"],
   },
 };
 

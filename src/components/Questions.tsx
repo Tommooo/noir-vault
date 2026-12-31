@@ -20,8 +20,8 @@ const QUESTIONS: Array<{ q: string; a: ReactNode }> = [
     ),
   },
   {
-    q: "Is the glass really broken?",
-    a: <>No. The bullet and the cracks are part of the print. The front is clear acrylic and arrives whole.</>,
+    q: "Is the glass actually cracked?",
+    a: <>No. The bullet and the cracks are printed. The front of the frame is clear acrylic.</>,
   },
   {
     q: "What if I change my mind?",
@@ -36,8 +36,8 @@ const QUESTIONS: Array<{ q: string; a: ReactNode }> = [
     q: "Which size should I get?",
     a: (
       <>
-        Go Large for a sofa, a bed or a bare wall. It’s about {framed("50x70")} with the frame. The Small A4 is about{" "}
-        {framed("a4")}, right for a desk, a shelf or a narrow wall.
+        Large suits a sofa, a bed or a bare wall. With the frame it’s about {framed("50x70")}. The Small A4 is about{" "}
+        {framed("a4")} and suits a desk, a shelf or a narrow wall.
       </>
     ),
   },
@@ -67,15 +67,15 @@ const QUESTIONS: Array<{ q: string; a: ReactNode }> = [
   },
   {
     q: "Is it a real banknote?",
-    a: <>No. It’s original artwork, engraved in the style of one. It doesn’t copy any banknote.</>,
+    a: <>No. It’s our own artwork, engraved in the style of one. It doesn’t copy any banknote.</>,
   },
 ];
 
 export default function Questions() {
   return (
     <section id="questions" className={styles.questions} aria-labelledby="questions-title" data-testid="questions">
-      <h2 id="questions-title" className="cut">
-        Straight answers
+      <h2 id="questions-title" >
+        Questions
       </h2>
       <div className={styles.list}>
         {QUESTIONS.map(({ q, a }, index) => (

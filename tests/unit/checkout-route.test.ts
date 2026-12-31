@@ -90,7 +90,7 @@ it("quotes free tracked UK mainland delivery in 3–5 working days in Stripe Che
     line_items: [{
       price_data: {
         currency: "gbp",
-        product_data: { images: ["https://example.org/images/nice/order.jpg"] },
+        product_data: { images: ["https://example.org/images/print/order.jpg"] },
       },
     }],
   });

@@ -1,11 +1,10 @@
-/* The poster's own colours: black ink, banknote paper, and the copper of the bullet. Copper is for buying, and nothing else. */
+/* Black, and the paper of the print. No other colour: the brightest thing on any screen is the print or the buy button. */
 :root {
   --bg: #000;
-  --ink: #e6e3d3;
-  --copper: #dc7f45;
-  --surface: #131714;
-  --muted: #a3ae9f;
-  --line: rgb(226 222 200 / 24%);
+  --ink: #edeee8;
+  --surface: #1b1c1c;
+  --muted: #a4a6a2;
+  --line: rgb(237 238 232 / 20%);
   --alert: #ff9b91;
   --round: 5px;
   --edge: clamp(22px, 3.4vw, 64px);
@@ -36,7 +35,7 @@ html {
   font: 400 17px/1.5 var(--sans), "Helvetica Neue", Arial, sans-serif;
   -webkit-text-size-adjust: 100%;
   -webkit-font-smoothing: antialiased;
-  scrollbar-color: #4b524a var(--bg);
+  scrollbar-color: #4a4c4b var(--bg);
   overflow-x: clip;
   scroll-padding-top: calc(var(--header) + var(--safe-top) + 12px);
   /* Keeps whatever the keyboard lands on clear of the buy bar. */
@@ -108,17 +107,25 @@ button {
 
 h1,
 h2 {
-  font: 900 1em/0.94 var(--note), "Bodoni 72", Didot, Georgia, serif;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
+  font-weight: 600;
+  font-size: clamp(30px, 3vw, 50px);
+  letter-spacing: -0.035em;
+  line-height: 1.06;
   text-wrap: balance;
 }
 
-/* The poster's own lettering: solid at the top, lines ruled through the lower part. Each line of a heading gets its own. */
+h1 {
+  font-size: clamp(36px, 4vw, 66px);
+}
+
+/* The poster's own lettering, for the poster's own name and nowhere else: solid at the top, lines ruled through the lower part. */
 .cut {
+  font: 900 1em/0.94 var(--note), "Bodoni 72", Didot, Georgia, serif;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
   background:
     linear-gradient(var(--ink) 48%, transparent 48%) 0 0 / 100% 0.94em,
-    repeating-linear-gradient(var(--ink) 0 0.0235em, rgb(230 227 211 / 26%) 0.0235em 0.036em) 0 0 / 100% 0.94em;
+    repeating-linear-gradient(var(--ink) 0 0.0235em, rgb(237 238 232 / 26%) 0.0235em 0.036em) 0 0 / 100% 0.94em;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -145,20 +152,19 @@ h3 {
   padding: 0 32px;
   border-radius: var(--round);
   font-size: 18px;
-  font-weight: 650;
-  font-stretch: 92%;
-  letter-spacing: -0.015em;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   white-space: nowrap;
   transition: background-color 180ms ease, transform 160ms var(--ease-out);
 }
 
 .cta {
-  background-color: var(--copper);
+  background-color: var(--ink);
   color: #000;
 }
 
 .quiet-btn {
-  box-shadow: inset 0 0 0 1.5px var(--ink);
+  background-color: var(--surface);
 }
 
 .quiet-btn:disabled {
@@ -172,7 +178,7 @@ h3 {
 
 /* While checkout opens, the button fills. */
 .cta[data-busy] {
-  background: linear-gradient(var(--copper), var(--copper)) 0 0 / 100% 100% no-repeat #f0b48f;
+  background: linear-gradient(var(--ink), var(--ink)) 0 0 / 100% 100% no-repeat #a9aaa5;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -321,7 +327,6 @@ main.home {
   font-weight: 600;
   line-height: 22px;
   text-align: center;
-  font-variant-numeric: tabular-nums;
 }
 
 .site-footer {
@@ -354,26 +359,12 @@ main.home {
   color: var(--ink);
 }
 
-/* The shop's name across the bottom, in the poster's lettering. */
-.site-footer .sign {
-  margin-top: 8px;
-  font: 900 calc((100vw - var(--left) - var(--right)) / 7.05) / 0.94 var(--note), "Bodoni 72", Didot, Georgia, serif;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
 .legal-page,
 .confirm {
   margin: 0 auto;
   width: min(100%, 42rem + var(--left) + var(--right));
   padding: clamp(36px, 9svh, 104px) var(--right) 96px var(--left);
   overflow-wrap: anywhere;
-}
-
-.legal-page h1,
-.confirm h1 {
-  font-size: clamp(40px, 5.4vw, 84px);
 }
 
 .legal-page h1 {
@@ -389,10 +380,9 @@ main.home {
 
 .legal-copy h2,
 .confirm-card h2 {
-  color: var(--ink);
-  font: 650 23px/1.2 var(--sans), "Helvetica Neue", Arial, sans-serif;
+  font-size: 23px;
   letter-spacing: -0.02em;
-  text-transform: none;
+  line-height: 1.2;
   margin-top: 22px;
 }
 
@@ -491,18 +481,18 @@ main.home {
     min-height: 38px;
   }
 
-  .site-footer p:not(.sign) {
+  .site-footer p {
     grid-area: 1 / 1;
   }
 }
 
 @media (hover: hover) and (pointer: fine) {
   .cta:hover {
-    background-color: #ec9459;
+    background-color: #fff;
   }
 
   .quiet-btn:hover {
-    background-color: var(--surface);
+    background-color: #292b2b;
   }
 
   .site-header a:hover,
@@ -541,13 +531,10 @@ main.home {
   padding-block: clamp(36px, 9svh, 104px) clamp(32px, 6svh, 60px);
 }
 
-.guide-page h1 {
-  font-size: clamp(44px, 5.4vw, 96px);
-}
-
 .guide-page > header p {
-  margin-top: 22px;
-  font-size: 21px;
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 20px;
   letter-spacing: -0.012em;
   line-height: 1.45;
 }
@@ -624,7 +611,6 @@ main.home {
 .legal-copy table {
   width: 100%;
   border-collapse: collapse;
-  font-variant-numeric: tabular-nums;
 }
 
 .legal-copy th,
@@ -645,7 +631,7 @@ main.home {
   width: 100%;
   min-height: 54px;
   padding: 0 16px;
-  border: 1.5px solid var(--line);
+  border: 1.5px solid rgb(237 238 232 / 45%);
   border-radius: var(--round);
   background: transparent;
   color: var(--ink);
@@ -664,10 +650,6 @@ main.home {
 
 .wide-page > header {
   padding: clamp(36px, 7svh, 72px) var(--right) clamp(24px, 4svh, 44px) var(--left);
-}
-
-.wide-page h1 {
-  font-size: clamp(40px, 5.4vw, 84px);
 }
 
 .wide-page > header p {

@@ -18,16 +18,16 @@ export const metadata = pageMetadata({
 export default function GiftsPage() {
   return (
     <GuidePage
-      title="A gift with nerve"
-      lead="New flat, new business, big birthday. It arrives framed, so all they do is hang it."
+      title="Giving it as a gift"
+      lead="It arrives framed and ready to hang. We can send it straight to them."
       picture={
         <Photo name="desk-noir" tall width={2400} height={1600} sizes="100vw" alt="The Large print on a dark wall over a desk, under a black lamp" />
       }
     >
       <h2>Which size to give</h2>
       <p>
-        Don’t know their walls? Go Small A4 at {formatGBP(getSize("a4").pricePence)}. It fits a shelf, a desk or a narrow space. Know
-        exactly where it’s going? Go Large at {formatGBP(getSize("50x70").pricePence)}.
+        If you don’t know their walls, choose the Small A4 at {formatGBP(getSize("a4").pricePence)}. It fits a shelf, a desk or a narrow space. If you
+        know where it’s going, choose the Large at {formatGBP(getSize("50x70").pricePence)}.
       </p>
       <h2>Send it straight to them</h2>
       <p>
@@ -35,10 +35,10 @@ export default function GiftsPage() {
       </p>
       <h2>Need it by a date?</h2>
       <p>
-        Order today and it should arrive <ArrivalDate />. <LastOrder /> Cutting it closer than that? <Link href="/contact">Ask us</Link>{" "}
+        Order today and it should arrive <ArrivalDate />. <LastOrder /> If you need it sooner, <Link href="/contact">ask us</Link>{" "}
         before you order.
       </p>
-      <h2>If it’s not their thing</h2>
+      <h2>If they don’t want it</h2>
       <p>
         You have {RETURN_DAYS} days from delivery to send it back.{" "}
         <Link href="/returns">How returns work</Link>

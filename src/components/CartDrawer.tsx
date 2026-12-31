@@ -140,7 +140,7 @@ export default function CartDrawer() {
               </p>
               {line.size === "a4" ? (
                 <button type="button" className={styles.swap} data-testid="go-large" disabled={busy} onClick={() => goLarge(line)}>
-                  Go Large for {formatGBP((getSize("50x70").pricePence - size.pricePence) * line.quantity)} more
+                  Switch to Large for {formatGBP((getSize("50x70").pricePence - size.pricePence) * line.quantity)} more
                 </button>
               ) : null}
               <div className={styles.row}>
@@ -190,7 +190,7 @@ export default function CartDrawer() {
               Total <strong>{formatGBP(goods)}</strong>
             </div>
             <p>
-              Free tracked UK mainland delivery <ArrivalDate />. {RETURN_DAYS} days to return it.
+              Free tracked UK mainland delivery <ArrivalDate />. {RETURN_DAYS}-day returns.
             </p>
             {error ? <p role="alert" className="alert">{error}</p> : modeNote && <p>{modeNote}</p>}
             <button type="button" className="cta" data-testid="checkout-btn" disabled={busy} onClick={startCheckout}>

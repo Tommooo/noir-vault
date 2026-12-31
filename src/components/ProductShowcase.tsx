@@ -23,7 +23,7 @@ import styles from "./ProductShowcase.module.css";
 type BuySource = "hero" | "guide" | "sticky" | "final";
 
 const SIZE_NAMES: Record<SizeId, string> = { a4: "Small A4", "50x70": "Large" };
-const SIZE_FOR: Record<SizeId, string> = { a4: "Desk, shelf, hallway.", "50x70": "Owns the wall." };
+const SIZE_FOR: Record<SizeId, string> = { a4: "Fits a desk, a shelf or a narrow wall.", "50x70": "Fits above a sofa, a bed or a desk." };
 /** Opens the line to Stripe's page as a hand reaches for the button. */
 const warm = () => preconnect(STRIPE_CHECKOUT);
 type Controls = {
@@ -101,7 +101,7 @@ function PurchaseControls({
         Free UK mainland delivery <ArrivalDate />
       </Link>
       <p className={styles.dims}>
-        {children} <Link href="/returns">{RETURN_DAYS} days to return it</Link>.
+        {children} <Link href="/returns">{RETURN_DAYS}-day returns</Link>.
       </p>
     </>
   );
@@ -221,7 +221,7 @@ export default function ProductShowcase({ questions, phoneCode }: { questions: R
             </h1>
             <div className={styles.label} data-testid="buy-dock" data-order>
               <p className={styles.lead}>
-                <strong>Shot at. Still standing.</strong> Framed art print, ready to hang.
+                A framed print of Benjamin Franklin. The bullet and cracks are printed.
               </p>
               <PurchaseControls
                 {...controls}
@@ -229,7 +229,7 @@ export default function ProductShowcase({ questions, phoneCode }: { questions: R
                 error={error?.source === "hero" ? error.message : undefined}
                 notice={cancelled ? "Checkout closed. You haven’t been charged." : undefined}
               >
-                <span data-testid="dimension-indicator">{formatDimensions(size, PRODUCT.orientation)}</span> in a matte black wood frame.
+                <span data-testid="dimension-indicator">{formatDimensions(size, PRODUCT.orientation)}</span> in a matte black wood frame, ready to hang.
               </PurchaseControls>
             </div>
           </div>
@@ -246,15 +246,15 @@ export default function ProductShowcase({ questions, phoneCode }: { questions: R
           alt="A corner of the frame up close: black wood, clear acrylic, and the fine lines of the engraving behind it"
         />
         <div>
-          <h2 id="craft-title" className="cut">What you get</h2>
+          <h2 id="craft-title">Details</h2>
           <dl className={styles.facts}>
             <div>
               <dt>The print</dt>
-              <dd>Our own engraving of Franklin, after the painting by Duplessis. The glass and the bullet are built in 3D. It’s all printed together, in archival pigment ink on fine-art paper.</dd>
+              <dd>Our own engraving of Franklin, after the portrait by Duplessis. The glass and the bullet were made in 3D and printed with it, in archival pigment ink on fine-art paper.</dd>
             </div>
             <div>
               <dt>The frame</dt>
-              <dd>Matte black wood, 20&nbsp;mm wide. Clear acrylic front, no cracks. Ready to hang.</dd>
+              <dd>Matte black wood, 20&nbsp;mm wide, with a clear acrylic front. It arrives ready to hang.</dd>
             </div>
             <div>
               <dt>Delivery</dt>
@@ -297,9 +297,7 @@ export default function ProductShowcase({ questions, phoneCode }: { questions: R
           </div>
         </div>
         <div className={styles.choose}>
-          <h2 id="size-title" className="cut">
-            Two sizes
-          </h2>
+          <h2 id="size-title">Sizes</h2>
           <div className={styles.options} role="group" aria-label="Compare sizes">
             {SIZES.map((option) => (
               <button
@@ -320,13 +318,13 @@ export default function ProductShowcase({ questions, phoneCode }: { questions: R
           <WallView sizeId={sizeId} name={SIZE_NAMES[sizeId]} onBuy={buyFromWall} />
           <div className={styles.phoneCode} data-testid="phone-code">
             {phoneCode}
-            <p>Scan this to see it on your own wall, at true size.</p>
+            <p>Scan to see it on your own wall, at true size.</p>
           </div>
           <p className={styles.more}>
             <Link href="/wall">Try it on your wall colour</Link>
             <ShareButton />
           </p>
-          <p className={styles.note}>Rooms are computer renders. The print is shown at true size.</p>
+          <p className={styles.note}>The rooms are computer renders. The print is to scale.</p>
           {error?.source === "guide" ? (
             <p role="alert" className={`alert ${styles.guideAlert}`}>
               {error.message}
@@ -341,12 +339,12 @@ export default function ProductShowcase({ questions, phoneCode }: { questions: R
         <Photo name="desk-noir" tall width={2400} height={1600} sizes="100vw" alt="" />
         <span className={styles.lamp} ref={lamp} aria-hidden="true" />
         <div className={styles.closing}>
-          <h2 id="close-title" className="cut" ref={closing}>
-            Your move
+          <h2 id="close-title" ref={closing}>
+            Framed and delivered for {formatGBP(size.pricePence)}
           </h2>
           <div className={styles.order}>
             <PurchaseControls {...controls} final error={error?.source === "final" ? error.message : undefined}>
-              Print, frame and delivery, all in the price. Card, Apple Pay or Google Pay.
+              Pay by card, Apple Pay or Google Pay.
             </PurchaseControls>
           </div>
         </div>

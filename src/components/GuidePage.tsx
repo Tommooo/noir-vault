@@ -5,7 +5,7 @@ export default function GuidePage({ title, lead, picture, children }: { title: s
   return (
     <main id="main" tabIndex={-1} className="guide-page" data-picture={picture ? true : undefined}>
       <header>
-        <h1 className="cut">{title}</h1>
+        <h1>{title}</h1>
         <p>{lead}</p>
       </header>
       {picture ? <div className="guide-picture">{picture}</div> : null}

@@ -42,7 +42,7 @@ test("the first screen stays under its weight limit", async ({ browser, browserN
   // The live glass and the wall come after the page is up and buyable, so they have a limit of their own.
   const later = new Set<string>();
   const kb = { page: 0, later: 0 };
-  session.on("Network.requestWillBeSent", (event) => /nice\/(glass|wall)/.test(event.request.url) && later.add(event.requestId));
+  session.on("Network.requestWillBeSent", (event) => /print\/(glass|wall)/.test(event.request.url) && later.add(event.requestId));
   session.on("Network.loadingFinished", (event) => (kb[later.has(event.requestId) ? "later" : "page"] += event.encodedDataLength / 1024));
   await page.goto("/", { waitUntil: "load" });
   await expect(page.locator("[data-state=live]")).toBeVisible({ timeout: 20000 });
@@ -64,7 +64,7 @@ test("the glass leads down to the print on its wall, and opens it", async ({ pag
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
-  for (const [i, name] of ["One shot", "Stone cold", "Dead centre"].entries()) {
+  for (const [i, name] of ["The bullet", "The engraving", "The frame"].entries()) {
     await stopAt(page, i + 1);
     await expect(page.getByRole("heading", { name })).toBeInViewport({ ratio: 1 });
   }
@@ -91,15 +91,15 @@ test("the glass can be hit, answers back, and gets replaced", async ({ page }) =
   await page.goto("/");
   await expect(page.locator("[data-state=live]")).toBeVisible({ timeout: 20000 });
   // After the last hit the same button swaps the glass.
-  const hit = page.getByRole("button", { name: /^(Hit the glass|New glass)$/ });
+  const hit = page.getByRole("button", { name: /^(Crack|Clear) the glass$/ });
   await expect(hit).toBeVisible();
-  for (const words of ["4 shots left", "3 shots left", "2 shots left", "Last shot", "Still standing.", "Reloaded."]) {
+  for (const words of ["1 of 5", "2 of 5", "3 of 5", "4 of 5", "5 of 5", "Cleared"]) {
     await hit.click();
     await expect(page.getByRole("status").filter({ hasText: words })).toBeVisible();
   }
   // The glass itself takes a tap too.
   await page.mouse.click(60, 260);
-  await expect(page.getByRole("status").filter({ hasText: "4 shots left" })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "1 of 5" })).toBeVisible();
 });
 
 test("a browser that can't draw the glass keeps the picture and the words", async ({ page }) => {
@@ -113,9 +113,9 @@ test("a browser that can't draw the glass keeps the picture and the words", asyn
   // Upright phones need the upright crop in either format: the wide one leaves half the screen black.
   await expect.poll(() => picture.evaluate((img: HTMLImageElement) => [img.naturalWidth > 0, img.currentSrc.includes(innerHeight > innerWidth ? "shot-tall." : "shot.")])).toEqual([true, true]);
   await expect(page.getByRole("heading", { name: "Nice Try" }).first()).toHaveCSS("opacity", "1");
-  await expect(page.getByRole("button", { name: "Hit the glass" })).toBeHidden();
+  await expect(page.getByRole("button", { name: "Crack the glass" })).toBeHidden();
   await stopAt(page, 3);
-  await expect(page.getByRole("heading", { name: "Dead centre" })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("heading", { name: "The frame" })).toBeInViewport({ ratio: 1 });
   expect(errors).toEqual([]);
 });
 
@@ -150,7 +150,7 @@ test("the print can be tried on a paint colour and a photo, then bought", async 
   await page.getByRole("button", { name: /Small A4/ }).click();
   await expect.poll(async () => (await print.boundingBox())!.width).toBeLessThan(large * 0.6);
 
-  await page.getByTestId("wall-photo").setInputFiles("public/images/nice/desk-800.webp");
+  await page.getByTestId("wall-photo").setInputFiles("public/images/print/desk-800.webp");
   await expect(page.getByTestId("wall-stage")).toHaveAttribute("data-photo", "true");
   const before = (await print.boundingBox())!.x;
   await print.focus();
@@ -173,7 +173,7 @@ test("tracking an order says what to do when it can't be found", async ({ page }
 test("a page that doesn't exist says so and leads back to the print", async ({ page }) => {
   const response = await page.goto("/no-such-page");
   expect(response?.status()).toBe(404);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nice try");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Page not found");
   await page.locator("main").getByRole("link").click();
   await expect(page).toHaveURL(/\/$/);
 });
@@ -181,7 +181,7 @@ test("a page that doesn't exist says so and leads back to the print", async ({ p
 test("the product feed and downloads are there", async ({ page }) => {
   const feed = await page.request.get("/feed.xml");
   expect(await feed.text()).toContain("169.00 GBP");
-  for (const file of ["/downloads/nice-try-phone.jpg", "/downloads/nice-try-computer.jpg", "/images/nice/order.jpg", "/images/nice/og.jpg"]) {
+  for (const file of ["/downloads/nice-try-phone.jpg", "/downloads/nice-try-computer.jpg", "/images/print/order.jpg", "/images/print/og.jpg"]) {
     expect((await page.request.get(file)).ok(), file).toBeTruthy();
   }
   // Without the email keys the sign-up stays off instead of losing people's addresses.

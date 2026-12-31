@@ -25,9 +25,6 @@ export default function SiteFooter() {
         Framed to order in the UK. Payments by Stripe.
         <br />© {new Date().getFullYear()} Noir Vault
       </p>
-      <p className="sign cut" aria-hidden="true">
-        Noir Vault
-      </p>
     </footer>
   );
 }

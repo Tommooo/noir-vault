@@ -156,7 +156,7 @@ test.describe("storefront", () => {
     await page.getByTestId("size-a4").click();
     await page.getByTestId("add-to-bag").click();
     await expect(page.getByTestId("checkout-btn")).toHaveText("Pay £228");
-    await expect(page.getByTestId("go-large")).toHaveText("Go Large for £110 more");
+    await expect(page.getByTestId("go-large")).toHaveText("Switch to Large for £110 more");
     await page.getByTestId("go-large").click();
     await expect(page.getByTestId("go-large")).toHaveCount(0);
     await expect(page.getByTestId("bag-drawer").getByRole("article")).toHaveCount(1);
@@ -259,7 +259,7 @@ test.describe("storefront", () => {
     await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     await expect(sticky).toHaveAttribute("data-visible", "true");
     const bar = await sticky.boundingBox();
-    const title = await page.getByRole("heading", { name: "What you get" }).boundingBox();
+    const title = await page.getByRole("heading", { name: "Details" }).boundingBox();
     // The bar is under it on a phone, and up in the menu bar on a computer.
     expect(title!.y + title!.height <= bar!.y || bar!.y + bar!.height <= title!.y).toBe(true);
     await expectStripeRedirect(page, "buy-now-sticky", "a4");
@@ -430,7 +430,7 @@ test.describe("storefront", () => {
       }),
     );
     await page.goto("/checkout/success?session_id=cs_test_done");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("It’s yours.");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Order confirmed");
     const main = page.getByRole("main");
     for (const words of ["Thank you, Sam.", "NV-204518", "Large 50 × 70 cm, one print", "£169", "14 Mill Lane, Leeds LS1 4AB in 3–5 working days"]) {
       await expect(main).toContainText(words);
@@ -442,7 +442,7 @@ test.describe("storefront", () => {
   test("an unpaid or unreadable order never claims to be confirmed", async ({ page }) => {
     await page.route("**/api/orders/session*", (route) => route.fulfill({ status: 502, json: { error: "no" } }));
     await page.goto("/checkout/success?session_id=cs_test_lost");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("We couldn’t open your order.");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("We couldn’t open your order");
     await expect(page.getByRole("main").getByRole("alert")).toContainText("If you’ve paid, it’s still safe with us.");
   });
 
@@ -502,7 +502,7 @@ test.describe("trust, legal, and technical pages", () => {
     expect(health.ok()).toBeTruthy();
     expect(await health.json()).toEqual({ ok: true });
 
-    const image = await page.request.get("/images/nice/nice-try-640.avif");
+    const image = await page.request.get("/images/print/nice-try-640.avif");
     expect(image.ok()).toBeTruthy();
     expect(image.headers()["cache-control"]).toContain("max-age=31536000");
     expect(image.headers()["cache-control"]).toContain("immutable");

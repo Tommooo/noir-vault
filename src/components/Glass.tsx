@@ -3,11 +3,11 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { haptic } from "@/lib/haptics";
 import { IMPACT, SETTLE, WORDS, type Glass as Engine, type Hit } from "@/lib/glass/engine";
-import { between, cover, follow, NEW_GLASS, placeOf, REPLIES, stops, type Stop } from "@/lib/glass/journey";
+import { between, cover, follow, MOST_CRACKS, placeOf, stops, type Stop } from "@/lib/glass/journey";
 import { WALL } from "@/lib/glass/wall";
 import styles from "./Glass.module.css";
 
-/** Frames slower than this many milliseconds make the picture draw a little smaller. */
+/** Frames slower than this many milliseconds make the moving picture draw a little smaller. */
 const SLOW = 21;
 /** The words on the poster: letter height against poster width, and how far down their baseline is. */
 const LETTERS = { size: 0.15, base: 1.3342 };
@@ -25,6 +25,7 @@ export default function Glass({ first, closer }: { first: ReactNode; closer: Rea
   const canvas = useRef<HTMLCanvasElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
   const wall = useRef<HTMLDivElement>(null);
+  const side = useRef<HTMLDivElement>(null);
   const dark = useRef<HTMLDivElement>(null);
   const strike = useRef<(x?: number, y?: number) => number>(() => 0);
   const [state, setState] = useState<"wait" | "live" | "still">("wait");
@@ -53,9 +54,13 @@ export default function Glass({ first, closer }: { first: ReactNode; closer: Rea
     let print = { x: 0, y: 0, unit: 1 };
     let hits: Crack[] = [SHOT];
     let sharp = 1;
+    let rest = 1;
+    let wander = true;
+    let was = false;
     let slow = 0;
     let last = 0;
     let stirred = 0;
+    let scrolledAt = 0;
     const clock = () => performance.now() / 1000;
 
     const measure = () => {
@@ -107,7 +112,7 @@ export default function Glass({ first, closer }: { first: ReactNode; closer: Rea
       last = at;
       const to = between(list, calm ? Math.round(at) : at);
       const quiet = Math.max(0, 1 - Math.max(0, clock() - stirred - 9) / 4);
-      const drift = calm || !engine ? 0 : quiet * Math.min(1, (clock() - stirred) / 2);
+      const drift = calm || !engine || !wander ? 0 : quiet * Math.min(1, (clock() - stirred) / 2);
       mx += (tx - mx) * (1 - Math.exp(-dt * 7));
       my += (ty - my) * (1 - Math.exp(-dt * 7));
       if (!now || !speed || calm) {
@@ -133,6 +138,7 @@ export default function Glass({ first, closer }: { first: ReactNode; closer: Rea
       const leaving = Math.min(1, Math.max(0, at - 2) * 12);
       const settled = leaving && print.unit / seat.unit > 0.97 ? Math.min(1, (print.unit / seat.unit - 0.97) / 0.025) : 0;
       dark.current!.style.opacity = String(shade);
+      side.current!.style.opacity = String(Math.min(1, Math.max(0, 1.15 - at * 2.4)));
       room.style.visibility = leaving ? "visible" : "hidden";
       if (leaving) {
         room.style.transform = `translate(${(seat.x - print.x).toFixed(2)}px, ${(seat.y - print.y).toFixed(2)}px) scale(${(seat.unit / print.unit).toFixed(4)})`;
@@ -146,22 +152,26 @@ export default function Glass({ first, closer }: { first: ReactNode; closer: Rea
       // The visitor's own cracks belong to the view they were made in. Only the printed shot goes with you.
       for (const crack of hits) if (crack.stop !== undefined) crack.show = Math.min(1, Math.max(0, 1.6 - Math.abs(at - crack.stop) * 3));
       const fresh = hits.length ? time - hits.at(-1)!.at : 99;
+      const busy = moving || fresh < SETTLE || time - scrolledAt < 0.2;
       if (engine && settled < 1) {
-        // Phones draw at most twice their layout size; a slow graphics chip gets fewer dots, never fewer frames.
-        const dots = Math.min(window.devicePixelRatio || 1, 2) * sharp;
+        // On the move, a slow graphics chip gets fewer dots, never fewer frames. Held still, everyone gets every dot their screen has.
+        const dots = busy ? Math.min(window.devicePixelRatio || 1, 2) * sharp : Math.min(window.devicePixelRatio || 1, 3) * rest;
         engine.resize(Math.round(w * dots), Math.round(h * dots));
         const swing = Math.min(1, now.tall) * (1 - now.frame);
         const [ax, ay] = [mx + Math.sin(time * 0.62) * 0.55 * drift, my + Math.sin(time * 0.43 + 1) * 0.35 * drift];
         engine.draw({ ...now, lx: now.lx + ax * 0.5 * swing, ly: now.ly + ay * 0.38 * swing }, calm ? { x: 0, y: 0 } : { x: ax * (1 - now.frame), y: ay * (1 - now.frame) }, hits, time);
-        if ((moving || drift > 0 || fresh < SETTLE) && gap < 100) {
-          slow = slow * 0.9 + gap * 0.1;
-          if (slow > SLOW && sharp > 0.45) {
-            sharp *= 0.84;
-            slow = 12;
-          }
+        if (busy !== was) slow = 12;
+        was = busy;
+        if (gap < 100) slow = slow * 0.9 + gap * 0.1;
+        if (slow > SLOW) {
+          slow = 12;
+          if (busy) sharp = Math.max(0.5, sharp * 0.84);
+          // The light stops wandering before the picture gives up any sharpness.
+          else if (wander) wander = false;
+          else rest = Math.max(0.6, rest * 0.84);
         }
       }
-      if (onScreen && (moving || fresh < SETTLE || (drift > 0 && settled < 1) || Math.abs(tx - mx) + Math.abs(ty - my) > 0.002)) wake();
+      if (onScreen && (busy || (drift > 0 && settled < 1) || Math.abs(tx - mx) + Math.abs(ty - my) > 0.002)) wake();
       else before = 0;
     };
     function wake() {
@@ -187,7 +197,7 @@ export default function Glass({ first, closer }: { first: ReactNode; closer: Rea
       wake();
     };
     const scrolled = () => {
-      stirred = clock();
+      stirred = scrolledAt = clock();
       document.body.toggleAttribute("data-past", window.scrollY > marks[marks.length - 1]);
       wake();
     };
@@ -196,7 +206,7 @@ export default function Glass({ first, closer }: { first: ReactNode; closer: Rea
       if (!engine || !now) return -1;
       const seat = placeOf(now, w, h);
       const [gx, gy] = [px ?? w * (0.2 + Math.random() * 0.6), py ?? h * (0.18 + Math.random() * 0.3)];
-      if (hits.length > REPLIES.length) hits = [SHOT];
+      if (hits.length > MOST_CRACKS) hits = [SHOT];
       else hits = [...hits, { x: (gx - seat.x) / seat.unit, y: (gy - seat.y) / seat.unit, turn: 0.6 + Math.random() * 5, size: 0.4 + Math.random() * 0.16, at: still.matches ? -99 : clock(), stop: last }];
       stirred = clock();
       haptic("select", true);
@@ -282,52 +292,53 @@ export default function Glass({ first, closer }: { first: ReactNode; closer: Rea
           {/* Fetched once the glass is up, so it never slows the first screen. */}
           {state === "wait" ? null : (
             <picture>
-              <source media="(orientation: portrait)" type="image/avif" srcSet="/images/nice/wall-tall.avif" />
-              <source media="(orientation: portrait)" type="image/webp" srcSet="/images/nice/wall-tall.webp" />
-              <source type="image/avif" srcSet="/images/nice/wall-1440.avif 1440w, /images/nice/wall-2880.avif 2880w" sizes="100vw" />
-              <img src="/images/nice/wall-1440.webp" srcSet="/images/nice/wall-1440.webp 1440w, /images/nice/wall-2880.webp 2880w" sizes="100vw" alt="" loading="lazy" decoding="async" />
+              <source media="(orientation: portrait)" type="image/avif" srcSet="/images/print/wall-tall.avif" />
+              <source media="(orientation: portrait)" type="image/webp" srcSet="/images/print/wall-tall.webp" />
+              <source type="image/avif" srcSet="/images/print/wall-1440.avif 1440w, /images/print/wall-2880.avif 2880w" sizes="100vw" />
+              <img src="/images/print/wall-1440.webp" srcSet="/images/print/wall-1440.webp 1440w, /images/print/wall-2880.webp 2880w" sizes="100vw" alt="" loading="lazy" decoding="async" />
             </picture>
           )}
         </div>
         <div className={styles.stage} ref={stage}>
           <div className={styles.sheet} ref={sheet}>
             <picture>
-              <source media="(orientation: portrait)" type="image/avif" srcSet={`/images/nice/${state === "still" ? "shot" : "whole"}-tall.avif`} />
-              <source media="(orientation: portrait)" type="image/webp" srcSet={`/images/nice/${state === "still" ? "shot" : "whole"}-tall.webp`} />
-              <source type="image/avif" srcSet={`/images/nice/${state === "still" ? "shot" : "whole"}.avif`} />
-              <img src={`/images/nice/${state === "still" ? "shot" : "whole"}.webp`} alt="" fetchPriority="high" decoding="async" />
+              <source media="(orientation: portrait)" type="image/avif" srcSet={`/images/print/${state === "still" ? "shot" : "whole"}-tall.avif`} />
+              <source media="(orientation: portrait)" type="image/webp" srcSet={`/images/print/${state === "still" ? "shot" : "whole"}-tall.webp`} />
+              <source type="image/avif" srcSet={`/images/print/${state === "still" ? "shot" : "whole"}.avif`} />
+              <img src={`/images/print/${state === "still" ? "shot" : "whole"}.webp`} alt="" fetchPriority="high" decoding="async" />
             </picture>
           </div>
           <canvas ref={canvas} aria-hidden="true" />
         </div>
+        <div className={styles.side} ref={side} />
         <div className={styles.dark} ref={dark} data-testid="shade" />
       </div>
       <div className={styles.beats}>
         <div className={styles.first} data-beat>
           <p className={styles.dare}>
             <button type="button" onClick={() => hit()}>
-              {count === REPLIES.length ? "New glass" : "Hit the glass"}
+              {count === MOST_CRACKS ? "Clear the glass" : "Crack the glass"}
             </button>
-            <span role="status">{count === null ? "" : count ? REPLIES[count - 1] : NEW_GLASS}</span>
+            <span role="status">{count === null ? "" : count ? `${count} of ${MOST_CRACKS}` : "Cleared"}</span>
           </p>
           {first}
         </div>
         <div className={styles.beat} data-beat>
           <div>
-            <h2 className="cut">One shot</h2>
-            <p>The bullet and every crack are printed, flat on the paper. The real front is clear acrylic, and it arrives whole.</p>
+            <h2>The bullet</h2>
+            <p>Printed, like every crack around it. The front of the frame is clear acrylic and arrives in one piece.</p>
           </div>
         </div>
         <div className={styles.beat} data-beat>
           <div>
-            <h2 className="cut">Stone cold</h2>
-            <p>Engraved in lines, the way banknotes are. From across the room he stares you down. Up close, it’s pure line work.</p>
+            <h2>The engraving</h2>
+            <p>Drawn the way a banknote is, in lines that thicken into shadow.</p>
           </div>
         </div>
         <div className={`${styles.beat} ${styles.last}`} data-beat>
           <div>
-            <h2 className="cut">Dead centre</h2>
-            <p>Matte black wood, clear front, ready to hang.</p>
+            <h2>The frame</h2>
+            <p>Matte black wood. Arrives ready to hang.</p>
             {closer}
           </div>
         </div>

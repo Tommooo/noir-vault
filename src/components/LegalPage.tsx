@@ -9,7 +9,7 @@ export default function LegalPage({
 }) {
   return (
     <main id="main" tabIndex={-1} className="legal-page">
-      <h1 className="cut">{title}</h1>
+      <h1>{title}</h1>
       <div className="legal-copy">{children}</div>
     </main>
   );

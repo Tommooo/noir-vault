@@ -19,16 +19,15 @@ const ORDER = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Office orde
 export default function OfficePage() {
   return (
     <GuidePage
-      title="Behind the desk"
-      lead="Black frame, hard stare. He’ll be over your shoulder on every call."
+      title="Prints for offices"
+      lead="For the wall behind a desk, a meeting room or a reception."
       picture={
         <Photo name="desk-noir" width={2400} height={1600} sizes="100vw" alt="The Large print on a dark wall above a desk, with books and a black lamp" />
       }
     >
       <h2>Where it works</h2>
       <p>
-        Behind a desk, in reception or in a meeting room, the Large holds a wall on its own. Black wood frame, clear acrylic
-        front.
+        The Large is 50 × 70 cm, big enough to hang on a wall by itself. Matte black wood frame, clear acrylic front.
       </p>
       <h2>One to four</h2>
       <p>

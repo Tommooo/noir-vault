@@ -45,18 +45,12 @@
 }
 
 .lead {
-  max-width: 40ch;
-  padding-top: 24px;
-  font-size: 17px;
-  line-height: 1.36;
-}
-
-.lead strong {
-  display: block;
-  font-size: 22px;
-  font-weight: 700;
-  font-stretch: 88%;
-  letter-spacing: -0.025em;
+  max-width: 34ch;
+  padding-top: 22px;
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.32;
 }
 
 /* ---------- Choosing and buying ---------- */
@@ -72,7 +66,8 @@
 .options button {
   border-radius: var(--round);
   box-shadow: inset 0 0 0 1.5px var(--line);
-  transition: background-color 160ms ease, color 160ms ease, transform 160ms var(--ease-out);
+  color: var(--muted);
+  transition: box-shadow 160ms ease, color 160ms ease, transform 160ms var(--ease-out);
 }
 
 .sizes button {
@@ -82,18 +77,18 @@
   gap: 6px;
   min-height: 56px;
   padding: 0 16px;
-  font-weight: 600;
+  font-weight: 550;
 }
 
 .sizes strong,
 .options strong {
-  font-weight: 700;
+  font-weight: 650;
 }
 
 .sizes button[aria-pressed="true"],
 .options button[aria-pressed="true"] {
-  background: var(--ink);
-  color: var(--bg);
+  box-shadow: inset 0 0 0 2px var(--ink);
+  color: var(--ink);
 }
 
 .sizes button:active,
@@ -166,22 +161,15 @@
   padding-inline: var(--left) var(--right);
 }
 
-.craft h2,
-.choose h2 {
-  font-size: clamp(44px, 5.4vw, 104px);
-}
-
 .facts {
   display: grid;
   gap: 24px 48px;
-  margin: 36px 0 0;
+  margin: 30px 0 0;
 }
 
 .facts dt {
-  font-weight: 650;
-  font-size: 21px;
-  letter-spacing: -0.02em;
-  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 .facts dd {
@@ -225,8 +213,8 @@
 
 .hung {
   /* Where the print hangs in the picture, as shares of it. */
-  --w: 26.9%;
-  --h: 29.8%;
+  --w: 31.5%;
+  --h: 34.9%;
   position: absolute;
   inset: 0;
   opacity: 0;
@@ -234,8 +222,8 @@
 }
 
 .hung[data-size="a4"] {
-  --w: 11.3%;
-  --h: 12.8%;
+  --w: 13.2%;
+  --h: 15%;
 }
 
 .hung[data-on="true"] {
@@ -270,17 +258,17 @@
 
 .across {
   left: calc(50% - var(--w) / 2);
-  top: calc(33.8% - var(--h) / 2 - 3.2%);
+  top: calc(32.9% - var(--h) / 2 - 1%);
   width: var(--w);
   height: 42px;
   padding-bottom: 12px;
   background: linear-gradient(currentColor, currentColor) 50% calc(100% - 3px) / 100% 2px no-repeat;
-  transform: translateY(-62%);
+  transform: translateY(calc(-100% - 6px));
 }
 
 .down {
-  left: calc(50% + var(--w) / 2 + 2%);
-  top: calc(33.8% - var(--h) / 2);
+  left: calc(50% + var(--w) / 2 + 1.2% + 8px);
+  top: calc(32.9% - var(--h) / 2);
   height: var(--h);
   justify-items: start;
   padding-left: 10px;
@@ -315,9 +303,8 @@
 
 .options span:last-child {
   grid-area: 1 / 2 / 3 / 3;
-  font-size: 24px;
-  font-weight: 650;
-  font-stretch: 84%;
+  font-size: 21px;
+  font-weight: 600;
 }
 
 .wallView p,
@@ -385,7 +372,7 @@
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: linear-gradient(transparent 62vw, #000 112vw);
+  background: linear-gradient(transparent 56vw, #000 97vw);
 }
 
 .close > picture img {
@@ -431,7 +418,8 @@
 }
 
 .close h2 {
-  font-size: clamp(64px, 18vw, 170px);
+  max-width: 11em;
+  font-size: clamp(34px, 3.6vw, 60px);
 }
 
 .close .order {
@@ -495,24 +483,24 @@
   }
 }
 
-/* Sideways phones: the picture and the order share the short screen. */
-@media (max-width: 899px) and (orientation: landscape) {
+/* Wide screens: the whole print on the left, with its name where the print has it, and the order beside it on plain black. */
+@media (min-aspect-ratio: 1) {
   .hero {
     flex-direction: row;
-    align-items: flex-end;
-    justify-content: space-between;
+    align-items: center;
+    justify-content: flex-end;
     min-height: 100svh;
-    padding: 0 var(--right) 12px var(--left);
+    padding: var(--header) var(--right) 0 var(--left);
   }
 
   .hero h1 {
-    font-size: min((100vw - var(--card) - 3 * var(--edge)) / 6, 24svh);
+    position: absolute;
+    top: calc(var(--top) + 1.2262 * var(--unit));
+    left: calc(var(--mid) + 0.004 * var(--unit));
+    margin-right: 0;
+    font-size: calc(0.15 * var(--unit));
     line-height: 0.72;
-  }
-
-  .lead {
-    padding-top: 12px;
-    font-size: 15px;
+    transform: translateX(-50%);
   }
 
   .label::after {
@@ -523,9 +511,28 @@
     flex: none;
     width: var(--card);
     margin: 0;
-    padding: 0 16px 12px;
-    border-radius: var(--round);
-    background: #000;
+    padding: 0;
+    background: none;
+  }
+
+  .lead {
+    padding-top: 0;
+    font-size: clamp(19px, 1.6vw, 24px);
+  }
+
+  .lead + .sizes {
+    margin-top: 26px;
+  }
+}
+
+/* Sideways phones: the picture and the order share the short screen. */
+@media (max-width: 899px) and (orientation: landscape) {
+  .lead {
+    font-size: 16px;
+  }
+
+  .lead + .sizes {
+    margin-top: 10px;
   }
 
   .sofa {
@@ -537,41 +544,15 @@
   }
 
   .hung {
-    --w: 14.7%;
+    --w: 17.2%;
   }
 
   .hung[data-size="a4"] {
-    --w: 6.2%;
+    --w: 7.2%;
   }
 }
 
 @media (min-width: 900px) {
-  .hero {
-    flex-direction: row;
-    align-items: flex-end;
-    justify-content: space-between;
-    min-height: 100svh;
-    padding: 0 var(--right) var(--edge) var(--left);
-  }
-
-  .hero h1 {
-    font-size: min((100vw - var(--card) - 3 * var(--edge)) / 6, 25svh);
-    line-height: 0.72;
-  }
-
-  .label::after {
-    content: none;
-  }
-
-  .label {
-    flex: none;
-    width: var(--card);
-    margin: 0;
-    padding: 0 24px 22px;
-    border-radius: var(--round);
-    background: #000;
-    box-shadow: 0 0 0 1px var(--line);
-  }
 
   .craft {
     grid-template-columns: 1fr 1fr;
@@ -599,11 +580,11 @@
 
   /* The picture is cropped at the sides here, so the print takes a bigger share of the width. */
   .hung {
-    --w: 19%;
+    --w: 22.3%;
   }
 
   .hung[data-size="a4"] {
-    --w: 8%;
+    --w: 9.4%;
   }
 
   .choose {
@@ -627,10 +608,6 @@
     object-position: 100% 0;
   }
 
-  .close h2 {
-    max-width: 4.4em;
-    font-size: min(8.6vw, 20svh);
-  }
 }
 
 @media (min-width: 900px), (orientation: landscape) {
@@ -689,7 +666,8 @@
 @media (hover: hover) and (pointer: fine) {
   .sizes button[aria-pressed="false"]:hover,
   .options button[aria-pressed="false"]:hover {
-    background: var(--surface);
+    box-shadow: inset 0 0 0 1.5px var(--muted);
+    color: var(--ink);
   }
 }
 
